@@ -14,3 +14,4 @@ before making changes (if they exist).
 - Work ONLY on the current phase. Do not start the next phase.
 - Keep code simple, readable and working.
 - After finishing a task, update docs/memory.md (completed, current file, next, bugs).
+- Do not create new git branches. Work and commit on the current branch (main).
