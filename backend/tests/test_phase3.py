@@ -69,9 +69,48 @@ class PhaseThreeTests(unittest.TestCase):
         self.assertEqual(result["citations"][0]["page"], 2)
         self.assertEqual(result["tokens"]["total"], 21)
 
+    def test_accepts_single_combined_and_full_width_citation_formats(self):
+        second_chunk = {
+            "id": "chunk-2",
+            "text": "The estimate excludes public holidays.",
+            "score": 3.5,
+            "metadata": {
+                "source_file": "data/docs/delivery-faq.md",
+            },
+        }
+        cases = (
+            ("Delivery takes 3-5 working days [1].", ["chunk-1"]),
+            ("Delivery takes 3-5 working days [1][2].", ["chunk-1", "chunk-2"]),
+            ("Delivery takes 3-5 working days [1, 2].", ["chunk-1", "chunk-2"]),
+            ("Delivery takes 3-5 working days 【1】【2】.", ["chunk-1", "chunk-2"]),
+        )
+
+        with patch.object(settings, "rag_min_score", 0.0):
+            for answer, expected_ids in cases:
+                with self.subTest(answer=answer):
+                    self.llm.generate.return_value = LLMResponse(
+                        text=answer,
+                        tokens=TokenUsage(12, 9, 21),
+                        latency_ms=35,
+                        tool_calls=[],
+                        model="test-model",
+                        provider="groq",
+                    )
+                    result = answer_question(
+                        "How long is delivery?",
+                        retriever=FakeRetriever([self.chunk, second_chunk]),
+                        llm_client=self.llm,
+                    )
+
+                    self.assertEqual(result["answer"], answer)
+                    self.assertEqual(
+                        [citation["id"] for citation in result["citations"]],
+                        expected_ids,
+                    )
+
     def test_invalid_citation_fails_closed(self):
         self.llm.generate.return_value = LLMResponse(
-            text="Delivery takes one day [9].",
+            text="Delivery takes 3-5 working days [1, 9].",
             tokens=TokenUsage(10, 7, 17),
             latency_ms=20,
             tool_calls=[],
@@ -88,10 +127,10 @@ class PhaseThreeTests(unittest.TestCase):
         self.assertEqual(result["answer"], "I don't know")
         self.assertEqual(result["citations"], [])
 
-    def test_uncited_followup_sentence_fails_closed(self):
+    def test_answer_without_any_citation_fails_closed(self):
         self.llm.generate.return_value = LLMResponse(
-            text="Delivery takes 3-5 working days [1]. It is always free.",
-            tokens=TokenUsage(10, 11, 21),
+            text="Delivery takes 3-5 working days.",
+            tokens=TokenUsage(10, 7, 17),
             latency_ms=20,
             tool_calls=[],
             model="test-model",
@@ -106,6 +145,52 @@ class PhaseThreeTests(unittest.TestCase):
 
         self.assertEqual(result["answer"], "I don't know")
         self.assertEqual(result["citations"], [])
+
+    def test_citation_at_end_of_answer_is_not_discarded(self):
+        self.llm.generate.return_value = LLMResponse(
+            text="Delivery takes 3-5 working days. Working days exclude public holidays. [1]",
+            tokens=TokenUsage(10, 11, 21),
+            latency_ms=20,
+            tool_calls=[],
+            model="test-model",
+            provider="groq",
+        )
+        with patch.object(settings, "rag_min_score", 0.0):
+            result = answer_question(
+                "How long is delivery?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(
+            result["answer"],
+            "Delivery takes 3-5 working days. Working days exclude public holidays. [1]",
+        )
+        self.assertEqual(result["citations"][0]["id"], "chunk-1")
+
+    def test_debug_callback_reports_raw_output_and_validation_rule(self):
+        self.llm.generate.return_value = LLMResponse(
+            text="Delivery takes 3-5 working days [9].",
+            tokens=TokenUsage(10, 7, 17),
+            latency_ms=20,
+            tool_calls=[],
+            model="test-model",
+            provider="groq",
+        )
+        debug_messages = []
+        with patch.object(settings, "rag_min_score", 0.0):
+            answer_question(
+                "How long is delivery?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+                debug_callback=debug_messages.append,
+            )
+
+        self.assertTrue(any("RAG_MIN_SCORE=0.0000" in message for message in debug_messages))
+        self.assertTrue(any("RAW LLM OUTPUT:" in message for message in debug_messages))
+        self.assertTrue(
+            any("citation id(s) [9] do not exist" in message for message in debug_messages)
+        )
 
     def test_reciprocal_rank_fusion_combines_both_rankings(self):
         first = {"id": "a", "text": "A", "metadata": {}}

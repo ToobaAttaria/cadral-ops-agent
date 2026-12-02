@@ -66,7 +66,7 @@ Overall: Phase 3 complete; 4 of 10 phases complete. About 40% done.
 - [ ] Phase 10: Docker + Deploy + Submission
 
 Current phase: Phase 3 (Hybrid search + Rerank + Citations) - complete
-Currently working on: Nothing; hybrid retrieval, grounded answers, and CLI are complete
+Currently working on: Nothing; debug tracing and citation validation regression are fixed
 Last file touched: backend/rag/ask.py
 Next step: Wait for the next request; do not start Phase 4
 Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them

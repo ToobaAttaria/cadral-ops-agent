@@ -13,6 +13,12 @@ Last updated: 2026-12-03
 - Added BM25 plus Chroma vector retrieval with reciprocal-rank fusion, CPU cross-encoder reranking (top 20 to top 5), score metadata, and source locations.
 - Added retrieved-context-only answer generation, citation-number/location validation, the configurable `RAG_MIN_SCORE` refusal, and the `python -m backend.rag.ask` JSON CLI.
 - Added Phase 3 configuration, provider dependencies, and 10 focused unit tests. Verified hybrid ranking against the persisted index and exercised the unknown-answer CLI path.
+- Added `--debug` output for retrieved source/score pairs, `RAG_MIN_SCORE`, raw LLM output, and explicit fallback reasons.
+- Fixed citation parsing to accept `[1]`, `[1][2]`, `[1, 2]`, and full-width `【1】【2】` markers. Answers now fail closed only when there is no recognized citation or a cited ID is outside the retrieved chunks; citations grouped at the end no longer cause valid answers to be discarded.
+- Diagnosed the three reported failures with live debug runs: reranker scores were all above threshold (8.8728, 8.5758, and 5.3328), while citation format/placement validation rejected the raw outputs.
+- Updated the CLI to emit UTF-8 so valid Unicode model output (including full-width citations and typographic dashes) prints correctly on Windows.
+- Added citation-format, answer-end citation, invalid-ID, no-citation, and debug-reason tests. The 13-test suite, Python compile, Pylance, and whitespace checks pass.
+- Ran the five requested live Groq CLI questions without debug; supported questions now return cited answers, while unsupported questions return the no-citation refusal.
 - Read and used `docs/task.md` as the project source of truth.
 - Created `docs/prd.md`.
 - Created `docs/architecture.md`.
@@ -49,8 +55,8 @@ Last updated: 2026-12-03
 ## Known Bugs
 
 - Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
-- The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live provider API call was made.
-- Live Groq/Gemini requests still require configured provider credentials and have not been tested; SDK responses and retry behavior were tested with mocks.
+- The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live Gemini API call was made.
+- Live Groq requests succeeded for this task; Gemini still requires configured credentials and has not been live-tested. SDK retry behavior is covered by mocks.
 - Default `python` currently resolves to Python 3.13, whose standard-library/pip environment was missing `tempfile` in this workspace. Validation used Python 3.12.
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
