@@ -1,0 +1,403 @@
+# Cadral AI Operations Agent - Architecture
+
+## 1. System Overview
+
+Cadral is a small, modular operations platform. The API receives normalised messages from Telegram, web chat, or email adapters, persists conversations, routes to a specialist, retrieves evidence or calls tools, produces a governed response, and records every step for the dashboard and evaluation system.
+
+The system uses the following control principles:
+
+- deterministic routing and tool safety checks;
+- source-grounded answers with citations;
+- persistent jobs and replay for external failures;
+- human approval for sensitive actions and dashboard corrections;
+- no silently inferred or invented order information;
+- cost and latency telemetry on every model call;
+- versioned prompts, retrieval data, feedback, and fine-tuning datasets.
+
+## 2. Application Flow
+
+```text
+Customer message
+  -> Channel adapter (Telegram / web chat / email)
+  -> API ingestion and conversation persistence
+  -> Shared memory and customer-history lookup
+  -> Router agent
+      -> Support specialist
+      -> Orders specialist
+      -> Escalation specialist
+  -> Support: hybrid retrieval -> rerank -> grounded generation
+  -> Orders: validated tool call -> database lookup/update -> response
+  -> Escalation: summary -> human handoff -> Slack alert
+  -> Response and citations/actions persisted
+  -> Dashboard conversation and agent trace
+  -> Streamed or delivered response
+  -> Human approve/edit/reject
+  -> Feedback store
+  -> Candidate prompt examples / retraining dataset
+  -> Evaluation -> gated activation
+```
+
+Detailed step order:
+
+1. A channel adapter validates and normalises the incoming message.
+2. The API creates or resumes a conversation and writes the user message before calling external services.
+3. The router loads shared conversation memory and relevant customer history.
+4. The router selects support, orders, or escalation and records its reasoning category and confidence.
+5. The support specialist runs BM25 and vector retrieval, merges and reranks results, and generates only with retrieved evidence.
+6. The orders specialist validates identifiers and permissions, invokes real order tools, and never states a result unless a tool or database call returns it.
+7. The escalation specialist prepares a summary and creates a durable escalation task before sending a Slack alert.
+8. Cadral stores the final response, citations, trace, cost, latency, tool results, and outcome.
+9. The dashboard streams or refreshes the conversation and exposes approval/edit/reject actions.
+10. Human feedback is persisted and passed through evaluation before changing prompts or retraining data.
+
+## 3. Architecture Diagram
+
+```mermaid
+flowchart LR
+    C1[Telegram] --> IA[Channel Adapter]
+    C2[Web Chat] --> IA
+    C3[Email] --> IA
+
+    IA --> API[FastAPI API]
+    API --> DB[(Supabase or SQLite)]
+    API --> MEM[Conversation and Customer Memory]
+
+    API --> ROUTER[Router Agent]
+    ROUTER --> SUPPORT[Support Specialist]
+    ROUTER --> ORDERS[Orders Specialist]
+    ROUTER --> ESCALATE[Escalation Specialist]
+
+    SUPPORT --> BM25[BM25 Keyword Search]
+    SUPPORT --> VECTOR[ChromaDB Vector Search]
+    BM25 --> FUSE[Merge and Deduplicate]
+    VECTOR --> FUSE
+    FUSE --> RERANK[Cross-Encoder Reranker]
+    RERANK --> LLM[Groq or Gemini]
+
+    ORDERS --> TOOLS[Validated Order Tools]
+    TOOLS --> DB
+    ESCALATE --> DB
+    ESCALATE --> SLACK[Slack Webhook]
+
+    LLM --> API
+    ORDERS --> API
+    ESCALATE --> API
+
+    API --> OUT[Channel Delivery]
+    OUT --> C1
+    OUT --> C2
+    OUT --> C3
+
+    API --> DASH[Next.js Dashboard]
+    DASH --> AUTH[Admin / Agent Login]
+    DASH --> DB
+    DASH --> FEEDBACK[Feedback Store]
+    FEEDBACK --> LOOP[Prompt Examples / Training Dataset]
+    LOOP --> EVAL[Automated Evals]
+    EVAL --> LOOP
+
+    API --> JOBS[Scheduled Jobs]
+    JOBS --> EMAIL[Management Email]
+    JOBS --> SLACK
+    API --> MONITOR[Cost and Latency Logs]
+```
+
+## 4. Component Responsibilities
+
+### API and Ingestion
+
+- FastAPI HTTP and webhook endpoints.
+- Idempotency keys prevent duplicate channel messages or tool actions.
+- Pydantic request/response validation and typed internal records.
+- Role-aware endpoints protect dashboard and administrative operations.
+
+### Router
+
+- Classifies support, orders, and escalation intents.
+- Uses a fine-tuned 1B-3B model only for a constrained classification/tone task when validated.
+- Falls back to a Groq or Gemini model or a deterministic rule set on provider failure.
+- Emits an explicit route, confidence, and reason.
+
+### Support Specialist
+
+- Runs hybrid retrieval and reranking.
+- Generates only from accepted retrieved chunks.
+- Adds source, document, and section/page citations.
+- Refuses with "I don't know" when evidence is missing or contradictory.
+
+### Orders Specialist
+
+- Calls allowlisted tools such as order lookup and approved refund request.
+- Uses database transactions and an action audit record.
+- Applies refund limits and role/approval checks.
+- Returns only tool-confirmed status and identifiers.
+
+### Escalation Specialist
+
+- Detects anger, fraud/risk, account safety, or unsupported sensitive requests.
+- Creates a durable escalation with a concise customer summary.
+- Sends a Slack webhook alert and marks the handoff state.
+
+### Data and Memory
+
+- Supabase is preferred for a live hosted deployment.
+- SQLite is the local/Docker-free-tier fallback and demo database.
+- Conversation state includes immutable message records and a bounded rolling summary.
+- Customer history is separate from conversation memory and must be access-controlled.
+
+### Dashboard
+
+- Next.js authenticated UI for admin and agent roles.
+- Live conversation updates with streaming display.
+- Agent trace, retrieved chunks, tool calls, model, cost, and latency.
+- Approve/edit/reject feedback controls.
+- Analytics views for resolution, response time, cost, accuracy, escalations, and refunds.
+
+### Automation
+
+- A scheduled worker or hosting cron invokes daily report generation.
+- Email delivery and Slack webhook delivery use persisted outbox records.
+- Retries use bounded exponential backoff and replay identifiers.
+- Job runs and delivery failures remain visible in the dashboard/logs.
+
+## 5. Failure and Reliability Rules
+
+No incoming message, feedback item, escalation, or tool action is lost because of a transient API failure.
+
+- Write the canonical event to the database before invoking external providers.
+- Use idempotency keys for ingestion and tool execution.
+- Store provider calls and responses in an auditable request log.
+- Retry only transient failures: rate limits, timeouts, temporary network errors, and 5xx responses.
+- Do not retry authentication errors, invalid input, or policy violations.
+- Use a maximum retry count and bounded backoff.
+- Move exhausted jobs to a dead-letter/replay queue with an operator-visible reason.
+- For model outages, return a bounded fallback or durable "needs human review" state; never fabricate an answer.
+- For tool outages, state that the status could not be confirmed and create or preserve a human follow-up.
+- Database writes use transactions where correctness depends on multiple tables.
+
+## 6. Folder and File Structure
+
+```text
+cadral-ops-agent/
+  README.md
+  docker-compose.yml
+  .env.example
+  .gitignore
+  pyproject.toml
+  package.json
+
+  docs/
+    task.md
+    prd.md
+    architecture.md
+    rules.md
+
+  backend/
+    app/
+      __init__.py
+      main.py
+      config.py
+      api/
+        __init__.py
+        chat.py
+        conversations.py
+        dashboard.py
+        feedback.py
+        auth.py
+        webhooks/
+          telegram.py
+          email.py
+      agents/
+        __init__.py
+        base.py
+        router.py
+        support.py
+        orders.py
+        escalation.py
+      rag/
+        __init__.py
+        ingestion.py
+        chunking.py
+        embeddings.py
+        hybrid_retrieval.py
+        reranker.py
+        citations.py
+      tools/
+        __init__.py
+        order_lookup.py
+        refund.py
+        record_update.py
+      memory/
+        __init__.py
+        conversation.py
+        customer.py
+      models/
+        __init__.py
+        database.py
+        schemas.py
+      services/
+        __init__.py
+        llm.py
+        fine_tuned_classifier.py
+        analytics.py
+        reporting.py
+        notifications.py
+      jobs/
+        __init__.py
+        scheduler.py
+        daily_report.py
+        retry_worker.py
+      observability/
+        __init__.py
+        logging.py
+        metrics.py
+        tracing.py
+      security/
+        __init__.py
+        auth.py
+        permissions.py
+      db/
+        migrations/
+        seed/
+        schema.sql
+    tests/
+      test_router.py
+      test_rag.py
+      test_tools.py
+      test_api.py
+      test_failures.py
+    Dockerfile
+
+  frontend/
+    package.json
+    next.config.js
+    tsconfig.json
+    src/
+      app/
+        layout.tsx
+        page.tsx
+        login/
+          page.tsx
+        conversations/
+          page.tsx
+          [id]/
+            page.tsx
+        analytics/
+          page.tsx
+      components/
+        ConversationStream.tsx
+        AgentTrace.tsx
+        ReplyActions.tsx
+        AnalyticsCards.tsx
+        EscalationBanner.tsx
+      lib/
+        api.ts
+        auth.ts
+        types.ts
+      styles/
+        globals.css
+    Dockerfile
+
+  data/
+    raw/
+      pdf/
+      web/
+      products.csv
+    processed/
+    index/
+      chroma/
+    feedback/
+    fixtures/
+
+  evals/
+    test_set/
+      routing.jsonl
+      rag.jsonl
+      tools.jsonl
+      escalation.jsonl
+      unknown.jsonl
+    run_evals.py
+    metrics.py
+    report.py
+    README.md
+    requirements.txt
+
+  finetune/
+    README.md
+    prepare_dataset.py
+    train.py
+    evaluate.py
+    compare_base.py
+    configs/
+      lora.yaml
+      training.yaml
+    datasets/
+      train.jsonl
+      validation.jsonl
+      test.jsonl
+    results/
+
+  docker/
+    backend.Dockerfile
+    frontend.Dockerfile
+    worker.Dockerfile
+```
+
+## 7. Final Tech Stack
+
+| Area | Technology |
+|---|---|
+| Backend API | Python, FastAPI, Pydantic |
+| Primary large-model providers | Groq and Google Gemini, free tiers only |
+| Open-source fine-tuned model | 1B-3B parameter open-source model for classification/tone |
+| Vector database | ChromaDB |
+| Keyword search | BM25 |
+| Reranking | Free local cross-encoder reranker |
+| Embeddings | Free local or provider embedding option within quota |
+| Database | Supabase PostgreSQL or SQLite |
+| Frontend | Next.js, React, TypeScript |
+| Authentication | Supabase Auth or framework-compatible role/session auth |
+| Chat channel | Telegram Bot API |
+| Web channel | Next.js web chat |
+| Email | Provider/adapter with an approved free tier |
+| Escalations and errors | Slack incoming webhook |
+| Background schedule | FastAPI background worker or hosting cron |
+| Backend deployment | Render free tier or Docker-compatible hosting |
+| Frontend deployment | Vercel free tier |
+| Containers | Docker and Docker Compose |
+| Testing/evals | pytest and Python scripts |
+| Logging/metrics | Structured JSON logs and database-backed metrics |
+
+The live implementation must select providers and quotas deliberately. API keys, database URLs, webhook URLs, and SMTP credentials stay in environment variables. No paid-only feature may be required for the demo.
+
+## 8. Data Model
+
+Minimum persistent entities:
+
+- `users`: id, role, email, status
+- `customers`: id, external_identity, redacted profile fields
+- `conversations`: id, customer_id, channel, status, timestamps
+- `messages`: id, conversation_id, role, content, channel, timestamp
+- `agent_runs`: id, conversation_id, message_id, router decision, specialist, model, status
+- `trace_steps`: id, agent_run_id, step, input_summary, output_summary, duration, cost
+- `retrieval_chunks`: id, agent_run_id, document_id, chunk_id, rank, rerank_score
+- `tool_calls`: id, agent_run_id, tool_name, request_hash, result_status, audit fields
+- `feedback`: id, message_id, action, original, edited, reason, reviewer_id, timestamp
+- `escalations`: id, conversation_id, reason, summary, status, assigned_to
+- `jobs`: id, job_type, payload, status, attempt_count, next_attempt_at
+- `outbox`: id, type, destination, payload, status, attempt_count
+- `provider_requests`: id, provider, model, tokens, estimated_cost, latency, status
+- `eval_runs`: id, suite_version, model_version, score, report_path, timestamp
+
+Sensitive fields are encrypted or omitted as required and are never written into logs or generic chat traces.
+
+## 9. Security and Access
+
+- Password or provider auth, secure cookies or short-lived sessions, and role checks.
+- Admin and agent roles only for dashboard access.
+- The orders tools require server-side permission and policy checks in addition to UI controls.
+- Refund endpoints use limits, confirmation state, audit trails, and idempotency.
+- CORS, webhook signatures, rate limits, and input-size limits.
+- Secrets are read only from environment variables.
+- Personal data is redacted from training and diagnostic data.
+- Logs exclude raw credentials, full payment data, and unnecessary customer details.
