@@ -14,26 +14,29 @@ Last updated: 2026-12-03
 - Created `docs/api.md`.
 - Created `docs/agents.md`.
 - Created the project-root `README.md`.
-- Started Phase 0 planning and repository documentation.
-- Completed the initial architecture and implementation documentation.
+- Completed Phase 0: Setup + Docs.
+- Completed Phase 1: Database + Backend skeleton.
+- Created the FastAPI application entry point, health endpoint, CORS, logging, settings, SQLAlchemy engine, and database package.
+- Implemented every documented core and operational database table in `backend/db/models.py`.
+- Created `backend/seed.py` and verified repeat reseeding.
+- Verified seed counts: 2 users, 50 customers, 40 products, 100 orders, and 245 order items.
+- Verified `/health` returns `{"status":"ok","db":"connected"}`.
 
 ## In Progress
 
-- **Current phase:** Phase 0 - Setup + Docs
+- **Current phase:** Phase 1 complete; no Phase 2 work started
 - **Current file:** `docs/memory.md`
-- Complete the documentation plan before backend or frontend implementation begins.
+- Keep work paused until Phase 2 is explicitly requested.
 
 ## Next
 
-1. Establish the project environment and `.env.example`.
-2. Add repository setup files that do not conflict with current implementation scope.
-3. Begin Phase 1: database migrations and FastAPI skeleton.
-4. Implement authentication and role dependencies before dashboard integration.
-5. Begin the ingestion path only after the database and API skeleton are working.
+1. Phase 2: Documents + Ingestion, only when explicitly started.
+2. Do not add agents, RAG, auth endpoints, or frontend code during the current checkpoint.
 
 ## Known Bugs
 
-- No implementation bugs exist yet; no application code has been written.
+- Default `python` currently resolves to Python 3.13, whose standard-library/pip environment was missing `tempfile` in this workspace. Validation used Python 3.12.
+- SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The database seed plan is defined but seed scripts do not exist.
