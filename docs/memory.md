@@ -21,16 +21,21 @@ Last updated: 2026-12-03
 - Created `backend/seed.py` and verified repeat reseeding.
 - Verified seed counts: 2 users, 50 customers, 40 products, 100 orders, and 245 order items.
 - Verified `/health` returns `{"status":"ok","db":"connected"}`.
+- Completed Phase 2, part 1: created 14 fictional Northfield Home & Living knowledge documents and a 30-row FAQ CSV.
+- Added seven return, refund and delivery source documents under `data/pdf_source/` and seven customer-information and product documents under `data/docs/`.
+- Set consistent UK policies across the documents: 30-day change-of-mind return window, 14-day statutory online cancellation notice plus 14 days to return, £100 automatic refund limit, £4.95 standard delivery below £50 and free delivery at/above £50, UK delivery estimate of 3-5 working days, and standard refund processing of 5 working days plus 5-10 working days for provider posting.
+- Created `data/csv/faq.csv` with columns `question,answer,category` and 30 entries covering orders, shipping, returns, refunds, payments and accounts.
+- Validated that all 14 knowledge documents contain 300-600 words and the FAQ CSV has the requested header and 30 data rows across the six requested categories.
 
 ## In Progress
 
-- **Current phase:** Phase 1 complete; no Phase 2 work started
-- **Current file:** `docs/memory.md`
-- Keep work paused until Phase 2 is explicitly requested.
+- **Current phase:** Phase 2, part 1 (create the knowledge documents)
+- **Current file:** `data/csv/faq.csv`
+- Part 1 is complete. Ingestion and later Phase 2 work have not started.
 
 ## Next
 
-1. Phase 2: Documents + Ingestion, only when explicitly started.
+1. Continue Phase 2 only when explicitly requested; next work is ingestion.
 2. Do not add agents, RAG, auth endpoints, or frontend code during the current checkpoint.
 
 ## Known Bugs

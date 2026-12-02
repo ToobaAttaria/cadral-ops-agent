@@ -48,11 +48,11 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 1 of 10 complete. About 20% done.
+Overall: Phase 2, part 1 complete; Phase 1 of 10 complete. About 20% done.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
-- [ ] Phase 2: Documents + Ingestion
+- [ ] Phase 2: Documents + Ingestion (part 1: company knowledge documents complete)
 - [ ] Phase 3: Hybrid search + Rerank + Citations
 - [ ] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning
@@ -62,10 +62,10 @@ Overall: Phase 1 of 10 complete. About 20% done.
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 1 complete
-Currently working on: Phase 1 verification complete
-Last file touched: docs/memory.md
-Next step: Phase 2 (Documents + Ingestion), not started
+Current phase: Phase 2, part 1 (create the knowledge documents)
+Currently working on: Requested source documents and FAQ complete
+Last file touched: data/csv/faq.csv
+Next step: Continue Phase 2 only when requested; ingestion is not started
 Blockers / bugs: none
 
 ## 5. Update rule (MANDATORY)
