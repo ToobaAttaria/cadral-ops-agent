@@ -4,6 +4,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     database_url: str = "sqlite:///./app.db"
     llm_api_key: str = ""
+    groq_api_key: str = ""
+    gemini_api_key: str = ""
+    llm_provider: str = "groq"
+    llm_model: str = ""
+    llm_timeout_seconds: float = 30.0
+    rag_min_score: float = 3.0
+    chroma_path: str = "./chroma_db"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
     jwt_secret: str = "change-me-in-development"
     admin_email: str = "admin@cadral.example"
     admin_password: str = "Admin123!"

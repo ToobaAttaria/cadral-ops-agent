@@ -34,6 +34,7 @@ cadral-ops-agent/
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── db/          (SQLAlchemy engine and models)
+│   ├── llm/         (provider client wrapper)
 │   ├── rag/         (document ingestion and indexes)
 │   ├── main.py
 │   ├── config.py
@@ -50,12 +51,12 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 2 complete; 3 of 10 phases complete. About 30% done.
+Overall: Phase 3 complete; 4 of 10 phases complete. About 40% done.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
 - [x] Phase 2: Documents + Ingestion (parts 1 and 2 complete)
-- [ ] Phase 3: Hybrid search + Rerank + Citations
+- [x] Phase 3: Hybrid search + Rerank + Citations
 - [ ] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning
 - [ ] Phase 6: Channels + Automation
@@ -64,10 +65,10 @@ Overall: Phase 2 complete; 3 of 10 phases complete. About 30% done.
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 2, part 2 (Ingestion) - complete
-Currently working on: Nothing; ingestion tooling and rebuild verification are complete
-Last file touched: backend/rag/ingest.py
-Next step: Wait for the next request; do not start Phase 3
+Current phase: Phase 3 (Hybrid search + Rerank + Citations) - complete
+Currently working on: Nothing; hybrid retrieval, grounded answers, and CLI are complete
+Last file touched: backend/rag/ask.py
+Next step: Wait for the next request; do not start Phase 4
 Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them
 
 ## 5. Update rule (MANDATORY)

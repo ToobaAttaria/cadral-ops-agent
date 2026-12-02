@@ -9,6 +9,10 @@ Last updated: 2026-12-03
 - Added the ingestion dependencies, configured the PyTorch CPU wheel index, and documented `CHROMA_PATH` and `EMBEDDING_MODEL` in `.env.example`.
 - Installed backend requirements into `.venv`; generated seven PDFs, exported 40 products, and built the indexes with 105 matching ChromaDB/BM25 chunks (7 PDFs, 7 Markdown files, 3 HTML pages, and 2 CSVs).
 - Rebuilt the indexes a second time and verified the chunk counts remained at 105 without duplicates. Checked PDF currency characters, cleaned HTML output, and product CSV row count.
+- Added the Groq-default/Gemini-optional LLM wrapper with bounded exponential retries, timeouts, token usage, latency, and normalized function calls.
+- Added BM25 plus Chroma vector retrieval with reciprocal-rank fusion, CPU cross-encoder reranking (top 20 to top 5), score metadata, and source locations.
+- Added retrieved-context-only answer generation, citation-number/location validation, the configurable `RAG_MIN_SCORE` refusal, and the `python -m backend.rag.ask` JSON CLI.
+- Added Phase 3 configuration, provider dependencies, and 10 focused unit tests. Verified hybrid ranking against the persisted index and exercised the unknown-answer CLI path.
 - Read and used `docs/task.md` as the project source of truth.
 - Created `docs/prd.md`.
 - Created `docs/architecture.md`.
@@ -34,17 +38,19 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 2, part 2 (Ingestion) - complete
-- **Current file:** `backend/rag/ingest.py`
+- **Current phase:** Phase 3 (Hybrid search + Rerank + Citations) - complete
+- **Current file:** `backend/rag/ask.py`
 - No work remains in this requested phase.
 
 ## Next
 
-1. Wait for the next request. Do not implement retrieval/search, answering, agents, or Phase 3 work.
+1. Wait for the next request. Do not implement agents or begin Phase 4.
 
 ## Known Bugs
 
 - Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
+- The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live provider API call was made.
+- Live Groq/Gemini requests still require configured provider credentials and have not been tested; SDK responses and retry behavior were tested with mocks.
 - Default `python` currently resolves to Python 3.13, whose standard-library/pip environment was missing `tempfile` in this workspace. Validation used Python 3.12.
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
@@ -79,6 +85,12 @@ No real values should be placed in source control.
 |---|---|
 | `GROQ_API_KEY` | Groq model inference |
 | `GEMINI_API_KEY` | Gemini model fallback/inference |
+| `LLM_API_KEY` | Legacy/generic Groq key fallback |
+| `LLM_PROVIDER` | Selected provider: `groq` or `gemini` |
+| `LLM_MODEL` | Optional provider model override |
+| `RAG_MIN_SCORE` | Minimum cross-encoder score for answering |
+| `CHROMA_PATH` | Persistent ChromaDB and BM25 index directory |
+| `EMBEDDING_MODEL` | Sentence-transformer embedding model |
 | `SUPABASE_URL` | Hosted Supabase database/API URL |
 | `SUPABASE_ANON_KEY` | Supabase client access |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase administration; never expose to frontend |

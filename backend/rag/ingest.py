@@ -1,7 +1,6 @@
 import csv
 import hashlib
 import json
-import os
 import re
 import time
 from collections import Counter
@@ -12,6 +11,8 @@ from bs4 import BeautifulSoup
 import chromadb
 from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
+
+from backend.config import settings
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -277,7 +278,7 @@ def index_records(
 
 def ingest_documents() -> None:
     started_at = time.perf_counter()
-    model_name = os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
+    model_name = settings.embedding_model or DEFAULT_EMBEDDING_MODEL
     model = SentenceTransformer(model_name, device="cpu")
     tokenizer = model.tokenizer
 
@@ -297,7 +298,7 @@ def ingest_documents() -> None:
     if not records:
         raise ValueError("No readable source content found; refusing to build empty indexes.")
 
-    configured_path = Path(os.getenv("CHROMA_PATH", "./chroma_db")).expanduser()
+    configured_path = Path(settings.chroma_path or "./chroma_db").expanduser()
     index_path = configured_path if configured_path.is_absolute() else ROOT_DIR / configured_path
     index_records(records, model, index_path)
 

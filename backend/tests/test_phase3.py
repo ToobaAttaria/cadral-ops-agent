@@ -1,0 +1,238 @@
+import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from backend.config import settings
+from backend.llm.client import (
+    LLMClient,
+    LLMClientError,
+    LLMResponse,
+    TokenUsage,
+    _RetryableProviderError,
+)
+from backend.rag.answer import answer_question
+from backend.rag.retriever import reciprocal_rank_fusion
+
+
+class FakeRetriever:
+    def __init__(self, chunks):
+        self.chunks = chunks
+
+    def retrieve(self, query):
+        self.query = query
+        return self.chunks
+
+
+class PhaseThreeTests(unittest.TestCase):
+    def setUp(self):
+        self.chunk = {
+            "id": "chunk-1",
+            "text": "Standard delivery is estimated at 3-5 working days.",
+            "score": 4.0,
+            "metadata": {
+                "source_file": "data/pdf/shipping-delivery.pdf",
+                "page_number": 2,
+            },
+        }
+        self.llm = Mock()
+        self.llm.generate.return_value = LLMResponse(
+            text="Standard delivery takes 3-5 working days [1].",
+            tokens=TokenUsage(12, 9, 21),
+            latency_ms=35,
+            tool_calls=[],
+            model="test-model",
+            provider="groq",
+        )
+
+    def test_below_threshold_returns_unknown_without_calling_llm(self):
+        self.chunk["score"] = -0.5
+        with patch.object(settings, "rag_min_score", 0.0):
+            result = answer_question(
+                "How long is delivery?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(result["answer"], "I don't know")
+        self.assertEqual(result["citations"], [])
+        self.llm.generate.assert_not_called()
+
+    def test_grounded_answer_maps_citation_to_pdf_page(self):
+        with patch.object(settings, "rag_min_score", 0.0):
+            result = answer_question(
+                "How long is delivery?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(result["citations"][0]["id"], "chunk-1")
+        self.assertEqual(result["citations"][0]["page"], 2)
+        self.assertEqual(result["tokens"]["total"], 21)
+
+    def test_invalid_citation_fails_closed(self):
+        self.llm.generate.return_value = LLMResponse(
+            text="Delivery takes one day [9].",
+            tokens=TokenUsage(10, 7, 17),
+            latency_ms=20,
+            tool_calls=[],
+            model="test-model",
+            provider="groq",
+        )
+        with patch.object(settings, "rag_min_score", 0.0):
+            result = answer_question(
+                "How long is delivery?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(result["answer"], "I don't know")
+        self.assertEqual(result["citations"], [])
+
+    def test_uncited_followup_sentence_fails_closed(self):
+        self.llm.generate.return_value = LLMResponse(
+            text="Delivery takes 3-5 working days [1]. It is always free.",
+            tokens=TokenUsage(10, 11, 21),
+            latency_ms=20,
+            tool_calls=[],
+            model="test-model",
+            provider="groq",
+        )
+        with patch.object(settings, "rag_min_score", 0.0):
+            result = answer_question(
+                "How long is delivery?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(result["answer"], "I don't know")
+        self.assertEqual(result["citations"], [])
+
+    def test_reciprocal_rank_fusion_combines_both_rankings(self):
+        first = {"id": "a", "text": "A", "metadata": {}}
+        second = {"id": "b", "text": "B", "metadata": {}}
+        third = {"id": "c", "text": "C", "metadata": {}}
+
+        results = reciprocal_rank_fusion(
+            [[first, second], [second, third]],
+            constant=0,
+        )
+
+        self.assertEqual([item["id"] for item in results], ["b", "a", "c"])
+        self.assertGreater(results[0]["rrf_score"], results[1]["rrf_score"])
+
+    def test_llm_client_retries_with_exponential_delays(self):
+        client = object.__new__(LLMClient)
+        client.provider = "groq"
+        client.model = "test-model"
+        transient = _RetryableProviderError("temporary")
+        operation = Mock(
+            side_effect=[
+                transient,
+                transient,
+                transient,
+                ("ok", TokenUsage(2, 1, 3), []),
+            ]
+        )
+        with (
+            patch.object(client, "_generate_groq", operation),
+            patch("backend.llm.client.time.sleep") as sleep,
+        ):
+            result = client.generate([{"role": "user", "content": "hello"}])
+
+        self.assertEqual(result.text, "ok")
+        self.assertEqual(operation.call_count, 4)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1.0, 2.0, 4.0])
+
+    def test_llm_client_surfaces_exhausted_transient_failure(self):
+        client = object.__new__(LLMClient)
+        client.provider = "groq"
+        client.model = "test-model"
+        operation = Mock(side_effect=_RetryableProviderError("temporary"))
+        with (
+            patch.object(client, "_generate_groq", operation),
+            patch("backend.llm.client.time.sleep"),
+        ):
+            with self.assertRaisesRegex(LLMClientError, "after 4 attempts"):
+                client.generate([{"role": "user", "content": "hello"}])
+
+        self.assertEqual(operation.call_count, 4)
+
+    def test_groq_function_call_is_returned_as_structured_arguments(self):
+        client = LLMClient(provider="groq", model="test-model", api_key="test-key")
+        message = SimpleNamespace(
+            content=None,
+            tool_calls=[
+                SimpleNamespace(
+                    id="call-1",
+                    function=SimpleNamespace(
+                        name="lookup_order",
+                        arguments='{"order_number":"CAD-UK-100001"}',
+                    ),
+                )
+            ],
+        )
+        response = SimpleNamespace(
+            choices=[SimpleNamespace(message=message)],
+            usage=SimpleNamespace(
+                prompt_tokens=8,
+                completion_tokens=4,
+                total_tokens=12,
+            ),
+        )
+        client._client = Mock()
+        client._client.chat.completions.create.return_value = response
+
+        result = client.generate(
+            [{"role": "user", "content": "Check this order"}],
+            tools=[
+                {
+                    "type": "function",
+                    "function": {"name": "lookup_order", "parameters": {}},
+                }
+            ],
+        )
+
+        self.assertEqual(result.tool_calls[0].name, "lookup_order")
+        self.assertEqual(
+            result.tool_calls[0].arguments,
+            {"order_number": "CAD-UK-100001"},
+        )
+        self.assertEqual(result.tokens.total_tokens, 12)
+
+    def test_gemini_function_schema_is_converted(self):
+        with self.assertWarns(FutureWarning):
+            client = LLMClient(
+                provider="gemini",
+                model="gemini-2.5-flash",
+                api_key="test-key",
+            )
+        tools = client._gemini_tools(
+            [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "lookup_order",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {"order_number": {"type": "string"}},
+                            "required": ["order_number"],
+                        },
+                    },
+                }
+            ]
+        )
+
+        self.assertEqual(
+            tools[0].function_declarations[0].name,
+            "lookup_order",
+        )
+
+    def test_gemini_provider_uses_its_default_model_when_model_is_unset(self):
+        with patch.object(settings, "llm_model", ""):
+            client = LLMClient(provider="gemini", api_key="test-key")
+
+        self.assertEqual(client.model, "gemini-2.5-flash")
+
+
+if __name__ == "__main__":
+    unittest.main()
