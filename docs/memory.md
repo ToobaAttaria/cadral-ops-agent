@@ -4,6 +4,11 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 2, part 2 ingestion tooling: Markdown-to-PDF conversion, retrying web-page fetch/cleanup, and product-table CSV export.
+- Added the initial RAG ingestion package: PDF, Markdown, HTML, and CSV row loaders; model-tokenizer chunking (500 tokens, 80 overlap); stable chunk IDs and metadata; CPU BGE embeddings; persistent ChromaDB rebuilds; and a JSON BM25 corpus.
+- Added the ingestion dependencies, configured the PyTorch CPU wheel index, and documented `CHROMA_PATH` and `EMBEDDING_MODEL` in `.env.example`.
+- Installed backend requirements into `.venv`; generated seven PDFs, exported 40 products, and built the indexes with 105 matching ChromaDB/BM25 chunks (7 PDFs, 7 Markdown files, 3 HTML pages, and 2 CSVs).
+- Rebuilt the indexes a second time and verified the chunk counts remained at 105 without duplicates. Checked PDF currency characters, cleaned HTML output, and product CSV row count.
 - Read and used `docs/task.md` as the project source of truth.
 - Created `docs/prd.md`.
 - Created `docs/architecture.md`.
@@ -29,17 +34,17 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 2, part 1 (create the knowledge documents)
-- **Current file:** `data/csv/faq.csv`
-- Part 1 is complete. Ingestion and later Phase 2 work have not started.
+- **Current phase:** Phase 2, part 2 (Ingestion) - complete
+- **Current file:** `backend/rag/ingest.py`
+- No work remains in this requested phase.
 
 ## Next
 
-1. Continue Phase 2 only when explicitly requested; next work is ingestion.
-2. Do not add agents, RAG, auth endpoints, or frontend code during the current checkpoint.
+1. Wait for the next request. Do not implement retrieval/search, answering, agents, or Phase 3 work.
 
 ## Known Bugs
 
+- Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
 - Default `python` currently resolves to Python 3.13, whose standard-library/pip environment was missing `tempfile` in this workspace. Validation used Python 3.12.
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.

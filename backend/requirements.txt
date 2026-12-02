@@ -5,3 +5,12 @@ pydantic-settings
 python-dotenv
 bcrypt
 faker
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.0+cpu
+sentence-transformers
+chromadb
+pypdf
+rank-bm25
+beautifulsoup4
+requests
+fpdf2

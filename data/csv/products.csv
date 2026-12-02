@@ -1,0 +1,41 @@
+﻿id,sku,name,category,description,price_minor,currency,stock_quantity,is_active,created_at,updated_at
+8a1de45b-2f26-4cf6-86d0-774662f5e8f1,SKU-0001,Wireless Headphones,Electronics,Wireless Headphones for everyday use.,5999,GBP,124,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+54922cb1-ed07-4903-8201-88799f5fb762,SKU-0002,Bluetooth Speaker,Electronics,Bluetooth Speaker for everyday use.,4499,GBP,21,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+b5666cb3-c4eb-4de9-8619-c6424f46157c,SKU-0003,USB-C Hub,Electronics,USB-C Hub for everyday use.,3299,GBP,56,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+a3f407ab-c445-416a-8cce-75215b2292a4,SKU-0004,Portable Charger,Electronics,Portable Charger for everyday use.,2899,GBP,126,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+7740f419-beae-4824-9d52-744f74864b84,SKU-0005,Smart Desk Lamp,Electronics,Smart Desk Lamp for everyday use.,3999,GBP,57,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+febcd744-24bf-4b70-b863-1e7217ac3220,SKU-0006,Mechanical Keyboard,Electronics,Mechanical Keyboard for everyday use.,7499,GBP,40,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+7b185562-0b59-4557-a888-bac532d590cc,SKU-0007,Wireless Mouse,Electronics,Wireless Mouse for everyday use.,2499,GBP,76,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+fa79cd2d-b850-48ea-8525-44e04db65b47,SKU-0008,Action Camera,Electronics,Action Camera for everyday use.,12999,GBP,53,false,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+0485fe7a-04a3-4657-8c71-ec2a2674daa1,SKU-0009,Ceramic Mug Set,Home & Kitchen,Ceramic Mug Set for everyday use.,2499,GBP,9,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+7da05f5e-42e6-4d3d-92ed-27e017e39190,SKU-0010,Non-Slip Cutting Board,Home & Kitchen,Non-Slip Cutting Board for everyday use.,1899,GBP,42,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+6b2bd5f7-fd83-41d6-b2f6-869b5d38fcf1,SKU-0011,Electric Kettle,Home & Kitchen,Electric Kettle for everyday use.,3499,GBP,53,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+53a321b2-076e-4e0b-b79b-e2859133c67e,SKU-0012,Stainless Steel Pan,Home & Kitchen,Stainless Steel Pan for everyday use.,6999,GBP,48,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+40d364a1-1640-453a-b749-a365f5c6eac5,SKU-0013,Cotton Table Runner,Home & Kitchen,Cotton Table Runner for everyday use.,1499,GBP,148,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+cf7ef65f-a536-4c8f-9008-28d5a1505be0,SKU-0014,Storage Basket,Home & Kitchen,Storage Basket for everyday use.,2299,GBP,5,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+8416041c-37c1-470a-b1e5-527a7c041553,SKU-0015,Coffee Grinder,Home & Kitchen,Coffee Grinder for everyday use.,4999,GBP,32,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+58b9345c-d48d-4b12-83b8-906504a841f8,SKU-0016,Bedside Alarm Clock,Home & Kitchen,Bedside Alarm Clock for everyday use.,2799,GBP,55,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+772dc7c5-9251-42b4-929a-35339faf024c,SKU-0017,Classic Crew T-Shirt,Clothing & Footwear,Classic Crew T-Shirt for everyday use.,1999,GBP,136,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+31d64d5f-4dfa-48a0-9532-a31b0f13f30e,SKU-0018,Waterproof Rain Jacket,Clothing & Footwear,Waterproof Rain Jacket for everyday use.,6499,GBP,100,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+20cb0d21-896b-4c7a-bb7d-ea038d961577,SKU-0019,Cotton Hoodie,Clothing & Footwear,Cotton Hoodie for everyday use.,3999,GBP,128,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+1030c7da-1c4c-4ec4-b1cb-e3c3f2dd6970,SKU-0020,Running Trainers,Clothing & Footwear,Running Trainers for everyday use.,7999,GBP,126,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+c52069c5-21b2-40ce-b257-c278accbcd82,SKU-0021,Wool Blend Scarf,Clothing & Footwear,Wool Blend Scarf for everyday use.,2499,GBP,90,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+9f78c4b8-dea9-45ca-9cd4-1d2b7fb0381f,SKU-0022,Hand Cream Trio,Beauty,Hand Cream Trio for everyday use.,1899,GBP,9,false,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+d8d1d192-4f66-4a3a-a471-61966c0ec2c3,SKU-0023,Hydrating Face Serum,Beauty,Hydrating Face Serum for everyday use.,2499,GBP,131,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+aa580853-427c-4736-9ba4-5d9e7371bfdd,SKU-0024,Natural Soap Set,Beauty,Natural Soap Set for everyday use.,1599,GBP,10,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+48781ed3-5fdd-4f19-8f9a-394a367930ad,SKU-0025,Rechargeable Face Brush,Beauty,Rechargeable Face Brush for everyday use.,4999,GBP,38,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+3b5aa74b-097a-40e2-94d2-c4e3539c50c6,SKU-0026,UK Weekend Walking Guide,Books,UK Weekend Walking Guide for everyday use.,1299,GBP,16,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+228e6d8e-c2fa-4995-9da5-97d5ce7c5a48,SKU-0027,Modern British Cookbook,Books,Modern British Cookbook for everyday use.,2499,GBP,14,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+943e77f6-de93-48f0-b9f2-faa484fb9192,SKU-0028,Mindfulness Journal,Books,Mindfulness Journal for everyday use.,1499,GBP,14,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+5587a45e-ea14-4ebc-bda3-997a59360da9,SKU-0029,Children's Adventure Book,Books,Children's Adventure Book for everyday use.,899,GBP,125,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+44591f16-646d-41fc-a359-d97e6be36613,SKU-0030,History of London,Books,History of London for everyday use.,1899,GBP,64,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+e2b683c6-2fb4-4f32-ab3a-01c30afe9849,SKU-0031,Wooden Puzzle,Toys,Wooden Puzzle for everyday use.,1499,GBP,42,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+7c4062ee-8e25-451e-893a-a03572d81885,SKU-0032,Building Blocks Set,Toys,Building Blocks Set for everyday use.,2999,GBP,6,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+e39f69c3-44ac-48af-86ee-803e12f9e764,SKU-0033,Remote-Control Car,Toys,Remote-Control Car for everyday use.,3999,GBP,42,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+e7c9ad6f-224a-4f05-9013-3265fccf035b,SKU-0034,Yoga Mat,Sports,Yoga Mat for everyday use.,2499,GBP,124,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+102c1fa3-2ff3-4fc3-acc4-d9e394560762,SKU-0035,Resistance Band Set,Sports,Resistance Band Set for everyday use.,1799,GBP,150,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+56ab3e8f-909d-4d75-bf91-217d40fe7ed2,SKU-0036,Insulated Water Bottle,Sports,Insulated Water Bottle for everyday use.,2199,GBP,140,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+253b374b-1b2c-4d57-85a4-4f8050144573,SKU-0037,Calming Pet Bed,Pet Supplies,Calming Pet Bed for everyday use.,3499,GBP,75,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+1e587197-efdd-41b5-b5a4-5d45f790a5c0,SKU-0038,Interactive Cat Toy,Pet Supplies,Interactive Cat Toy for everyday use.,1299,GBP,1,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+8ec15c29-13e5-4eef-9f2a-cb46190bacb6,SKU-0039,Dog Lead,Pet Supplies,Dog Lead for everyday use.,1899,GBP,11,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028
+c40b02d7-7369-4902-a0f1-3742964beb89,SKU-0040,Automatic Pet Feeder,Pet Supplies,Automatic Pet Feeder for everyday use.,5999,GBP,100,true,2026-12-02T20:38:38.831028,2026-12-02T20:38:38.831028

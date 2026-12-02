@@ -34,13 +34,15 @@ cadral-ops-agent/
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── db/          (SQLAlchemy engine and models)
+│   ├── rag/         (document ingestion and indexes)
 │   ├── main.py
 │   ├── config.py
 │   └── seed.py
+├── scripts/         (PDF conversion, web fetch, product export)
 ├── frontend/        (Next.js dashboard)
 ├── finetune/        (dataset, Colab notebook, benchmark)
 ├── evals/           (50+ test cases, run_evals.py)
-├── data/            (20+ documents, products.csv)
+├── data/            (PDF sources/outputs, docs, web pages, CSVs)
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
@@ -48,11 +50,11 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 2, part 1 complete; Phase 1 of 10 complete. About 20% done.
+Overall: Phase 2 complete; 3 of 10 phases complete. About 30% done.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
-- [ ] Phase 2: Documents + Ingestion (part 1: company knowledge documents complete)
+- [x] Phase 2: Documents + Ingestion (parts 1 and 2 complete)
 - [ ] Phase 3: Hybrid search + Rerank + Citations
 - [ ] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning
@@ -62,11 +64,11 @@ Overall: Phase 2, part 1 complete; Phase 1 of 10 complete. About 20% done.
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 2, part 1 (create the knowledge documents)
-Currently working on: Requested source documents and FAQ complete
-Last file touched: data/csv/faq.csv
-Next step: Continue Phase 2 only when requested; ingestion is not started
-Blockers / bugs: none
+Current phase: Phase 2, part 2 (Ingestion) - complete
+Currently working on: Nothing; ingestion tooling and rebuild verification are complete
+Last file touched: backend/rag/ingest.py
+Next step: Wait for the next request; do not start Phase 3
+Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:
