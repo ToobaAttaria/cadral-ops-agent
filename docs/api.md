@@ -1,0 +1,849 @@
+# Cadral REST API
+
+## 1. Conventions
+
+All endpoints are under `/api/v1` unless noted. JSON uses UTF-8 and ISO 8601 UTC timestamps such as `2026-12-03T12:30:00Z`.
+
+Authentication uses a short-lived bearer session or secure HTTP-only session cookie. Every protected endpoint validates the role on the server.
+
+Roles:
+
+- `agent`: conversation review and permitted operations.
+- `admin`: all agent operations plus users and system administration.
+
+Standard errors:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Human-readable message",
+    "details": {},
+    "request_id": "req_01..."
+  }
+}
+```
+
+Common status codes:
+
+- `200 OK`
+- `201 Created`
+- `202 Accepted`
+- `400 Bad Request`
+- `401 Unauthorized`
+- `403 Forbidden`
+- `404 Not Found`
+- `409 Conflict`
+- `422 Unprocessable Entity`
+- `429 Too Many Requests`
+- `503 Service Unavailable`
+
+Mutating requests may include `Idempotency-Key`. Incoming channel messages, refund calls, and message delivery use idempotency keys. Retries are limited and safe failures are persisted.
+
+## 2. Health
+
+### `GET /health`
+
+Public health endpoint.
+
+Response `200`:
+
+```json
+{
+  "status": "healthy",
+  "database": "connected",
+  "retriever": "ready",
+  "provider": "ready",
+  "timestamp": "2026-12-03T12:30:00Z"
+}
+```
+
+During partial failure, return `503` instead of claiming full health:
+
+```json
+{
+  "status": "degraded",
+  "database": "connected",
+  "retriever": "ready",
+  "provider": "unavailable",
+  "timestamp": "2026-12-03T12:30:00Z"
+}
+```
+
+Auth: none.
+
+## 3. Authentication
+
+### `POST /api/v1/auth/login`
+
+Request:
+
+```json
+{
+  "email": "agent@example.co.uk",
+  "password": "..."
+}
+```
+
+Response `200`:
+
+```json
+{
+  "access_token": "jwt_or_session_token",
+  "token_type": "bearer",
+  "expires_at": "2026-12-03T13:30:00Z",
+  "user": {
+    "id": "usr_01...",
+    "email": "agent@example.co.uk",
+    "display_name": "Demo Agent",
+    "role": "agent"
+  }
+}
+```
+
+Auth: none. Roles: none.
+
+### `POST /api/v1/auth/logout`
+
+Request: empty or `{}`.
+
+Response `204`: no body.
+
+Auth: authenticated.
+
+### `GET /api/v1/auth/me`
+
+Response `200`:
+
+```json
+{
+  "id": "usr_01...",
+  "email": "agent@example.co.uk",
+  "display_name": "Demo Agent",
+  "role": "agent",
+  "is_active": true
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+## 4. Chat
+
+### `POST /api/v1/chat`
+
+Creates or resumes a conversation and starts processing a customer message. Persistence occurs before provider or tool calls.
+
+Request:
+
+```json
+{
+  "conversation_id": "conv_01...",
+  "customer_id": "cus_01...",
+  "channel": "webchat",
+  "message": "Where is order CAD-UK-100001?",
+  "idempotency_key": "web_...",
+  "metadata": {
+    "anonymous": false
+  }
+}
+```
+
+`conversation_id` and `customer_id` are optional for a new anonymous web chat.
+
+Response `202`:
+
+```json
+{
+  "conversation_id": "conv_01...",
+  "message_id": "msg_01...",
+  "status": "processing",
+  "route": null,
+  "stream_url": "/api/v1/chat/stream?message_id=msg_02..."
+}
+```
+
+Response may be `201` if processing can be completed synchronously, but the streaming endpoint remains available for live display.
+
+Auth: public channel adapter or bearer/session for authenticated web chat. Roles: customer-facing endpoint or agent/admin for replay.
+
+### `GET /api/v1/chat/stream`
+
+Server-Sent Events stream for a message or conversation.
+
+Query:
+
+```text
+message_id=msg_01...
+```
+
+Auth: the same conversation session or bearer/session. Roles: public customer session, agent, or admin.
+
+SSE events:
+
+```text
+event: trace
+data: {"trace_id":"trc_01...","step":"router","status":"started"}
+
+event: token
+data: {"token":"The "}
+
+event: citation
+data: {"citation":{"title":"UK Delivery Policy","source":"https://example.co.uk/delivery","location":"PDF p.4","chunk_id":"doc_chunk_..."}}
+
+event: done
+data: {"message_id":"msg_02...","status":"sent","citations":[...]}
+
+event: error
+data: {"code":"PROVIDER_UNAVAILABLE","message":"The response is awaiting human review.","retryable":true}
+```
+
+Each stream closes after `done`, `error`, or timeout. If the connection drops, clients reconcile through the conversation detail endpoint.
+
+## 5. Conversations
+
+### `GET /api/v1/conversations`
+
+Query parameters:
+
+```text
+status=open,pending_review,escalated,resolved,closed,failed
+channel=webchat,telegram,email
+assigned_to=usr_01...
+search=CAD-UK
+page=1
+limit=50
+```
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "conv_01...",
+      "customer": {
+        "id": "cus_01...",
+        "display_name": "Alex Example"
+      },
+      "channel": "telegram",
+      "status": "pending_review",
+      "assigned_user_id": "usr_01...",
+      "last_message_preview": "Where is my order?",
+      "last_message_at": "2026-12-03T12:30:00Z",
+      "created_at": "2026-12-03T12:25:00Z"
+    }
+  ],
+  "page": 1,
+  "limit": 50,
+  "total": 1
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+### `GET /api/v1/conversations/{conversation_id}`
+
+Response `200`:
+
+```json
+{
+  "id": "conv_01...",
+  "customer": {
+    "id": "cus_01...",
+    "external_reference": "CUS-UK-0001",
+    "display_name": "Alex Example",
+    "risk_tier": "normal"
+  },
+  "channel": "telegram",
+  "status": "pending_review",
+  "summary": "Customer asked for the status of one shipped order.",
+  "assigned_user_id": null,
+  "created_at": "2026-12-03T12:25:00Z",
+  "messages": [
+    {
+      "id": "msg_01...",
+      "role": "customer",
+      "content": "Where is order CAD-UK-100001?",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "created_at": "2026-12-03T12:25:10Z"
+    },
+    {
+      "id": "msg_02...",
+      "role": "assistant",
+      "content": "Your order is in transit.",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "created_at": "2026-12-03T12:25:12Z"
+    }
+  ],
+  "traces": [
+    {
+      "id": "trc_01...",
+      "route": "orders",
+      "specialist": "orders",
+      "provider": "groq",
+      "model_name": "example-model",
+      "status": "success",
+      "latency_ms": 870,
+      "estimated_cost_minor": 3,
+      "reason_summary": "Order status request",
+      "tool_calls": [
+        {
+          "id": "tool_01...",
+          "tool_name": "get_order_status",
+          "status": "success",
+          "result_summary": "Order status: shipped"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+## 6. Reply Review
+
+### `POST /api/v1/conversations/{conversation_id}/replies/{message_id}/approve`
+
+Request:
+
+```json
+{
+  "reason": "Accurate and grounded",
+  "deliver": true
+}
+```
+
+Response `200`:
+
+```json
+{
+  "feedback_id": "fbk_01...",
+  "action": "approved",
+  "message_status": "approved",
+  "delivered": true
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+### `POST /api/v1/conversations/{conversation_id}/replies/{message_id}/edit`
+
+Request:
+
+```json
+{
+  "edited_text": "The order is with Royal Mail and is due tomorrow.",
+  "reason": "Corrected the delivery estimate",
+  "deliver": true
+}
+```
+
+Response `200`:
+
+```json
+{
+  "feedback_id": "fbk_02...",
+  "action": "edited",
+  "message_status": "edited",
+  "delivered": true
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+### `POST /api/v1/conversations/{conversation_id}/replies/{message_id}/reject`
+
+Request:
+
+```json
+{
+  "reason": "Unsupported claim about delivery",
+  "handoff_to_human": true
+}
+```
+
+Response `200`:
+
+```json
+{
+  "feedback_id": "fbk_03...",
+  "action": "rejected",
+  "message_status": "rejected",
+  "conversation_status": "pending_review"
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+The original response, edited/final text, reviewer, trace ID, and reason are persisted.
+
+## 7. Feedback
+
+### `GET /api/v1/feedback`
+
+Query parameters:
+
+```text
+action=approved,edited,rejected
+usable=true
+reviewer_id=usr_01...
+page=1
+limit=50
+```
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "fbk_02...",
+      "message_id": "msg_02...",
+      "reviewer_id": "usr_01...",
+      "action": "edited",
+      "reason": "Corrected the delivery estimate",
+      "is_usable_for_training": true,
+      "created_at": "2026-12-03T12:35:00Z"
+    }
+  ],
+  "page": 1,
+  "limit": 50,
+  "total": 1
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+### `PATCH /api/v1/feedback/{feedback_id}`
+
+Admin or authorized reviewer updates candidate eligibility.
+
+Request:
+
+```json
+{
+  "is_usable_for_training": true,
+  "reason": "Verified against the source policy"
+}
+```
+
+Response `200`:
+
+```json
+{
+  "id": "fbk_02...",
+  "is_usable_for_training": true,
+  "updated_at": "2026-12-03T12:36:00Z"
+}
+```
+
+Auth: bearer/session. Roles: agent for own feedback, admin for eligibility decisions.
+
+## 8. Analytics
+
+### `GET /api/v1/analytics/summary`
+
+Query parameters:
+
+```text
+period=24h|7d|30d
+channel=all|webchat|telegram|email
+```
+
+Response `200`:
+
+```json
+{
+  "period": "24h",
+  "conversation_count": 184,
+  "auto_resolution_percent": 72.4,
+  "median_response_time_ms": 1450,
+  "p95_response_time_ms": 4200,
+  "cost_per_conversation_minor": 8,
+  "accuracy_percent": null,
+  "escalation_count": 12,
+  "refund_count": 3,
+  "refund_amount_minor": 4500,
+  "human_review_count": 17,
+  "updated_at": "2026-12-03T12:40:00Z"
+}
+```
+
+Use `null` for metrics with no underlying evaluation or data rather than a fabricated zero.
+
+Auth: bearer/session. Roles: agent, admin.
+
+### `GET /api/v1/analytics/trends`
+
+Query: `metric=accuracy|response_time|resolution|cost|refunds&period=7d|30d`.
+
+Response `200`:
+
+```json
+{
+  "metric": "accuracy",
+  "period": "7d",
+  "points": [
+    {
+      "period_start_at": "2026-11-27T00:00:00Z",
+      "value": null,
+      "unit": "percent"
+    }
+  ]
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+### `GET /api/v1/analytics/issues`
+
+Response `200`:
+
+```json
+{
+  "period": "7d",
+  "items": [
+    {
+      "issue": "Delivery status",
+      "count": 42,
+      "resolution_percent": 81.0
+    }
+  ]
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+## 9. Escalations
+
+### `GET /api/v1/escalations`
+
+Auth: bearer/session. Roles: agent, admin.
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "esc_01...",
+      "conversation_id": "conv_01...",
+      "reason": "angry",
+      "priority": "high",
+      "status": "open",
+      "summary": "Customer disputes a delivery delay.",
+      "assigned_user_id": null,
+      "created_at": "2026-12-03T12:30:00Z"
+    }
+  ],
+  "page": 1,
+  "limit": 50,
+  "total": 1
+}
+```
+
+### `PATCH /api/v1/escalations/{escalation_id}`
+
+Request:
+
+```json
+{
+  "status": "assigned",
+  "assigned_user_id": "usr_01..."
+}
+```
+
+Response `200`:
+
+```json
+{
+  "id": "esc_01...",
+  "status": "assigned",
+  "assigned_user_id": "usr_01...",
+  "updated_at": "2026-12-03T12:41:00Z"
+}
+```
+
+Auth: bearer/session. Roles: agent, admin.
+
+## 10. Telegram Webhook
+
+### `POST /api/v1/webhooks/telegram`
+
+Telegram verifies the configured secret from the webhook request and signature/header configuration.
+
+Request: Telegram Update JSON.
+
+```json
+{
+  "update_id": 10001,
+  "message": {
+    "message_id": 55,
+    "chat": {
+      "id": 123456789
+    },
+    "text": "What is the return policy?"
+  }
+}
+```
+
+Response `200`:
+
+```json
+{
+  "accepted": true,
+  "conversation_id": "conv_01...",
+  "message_id": "msg_01..."
+}
+```
+
+Auth: webhook secret/header signature. Role: channel integration.
+
+### `POST /api/v1/admin/telegram/set-webhook`
+
+Request:
+
+```json
+{
+  "webhook_url": "https://example-backend.com/api/v1/webhooks/telegram"
+}
+```
+
+Response `200`:
+
+```json
+{
+  "configured": true
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+## 11. Email Webhook
+
+### `POST /api/v1/webhooks/email`
+
+Request shape depends on the provider adapter. It must be normalised after verification.
+
+```json
+{
+  "message_id": "provider_email_123",
+  "from": "customer@example.co.uk",
+  "to": "support@example.co.uk",
+  "subject": "Refund status",
+  "text": "Can you refund order CAD-UK-100001?",
+  "timestamp": "2026-12-03T12:30:00Z"
+}
+```
+
+Response `202`:
+
+```json
+{
+  "accepted": true,
+  "conversation_id": "conv_02...",
+  "message_id": "msg_03..."
+}
+```
+
+Auth: provider signature/secret. Role: channel integration.
+
+## 12. Admin Users
+
+### `GET /api/v1/admin/users`
+
+Query: `page=1&limit=50&role=agent|admin&is_active=true|false`.
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "usr_01...",
+      "email": "agent@example.co.uk",
+      "display_name": "Demo Agent",
+      "role": "agent",
+      "is_active": true
+    }
+  ],
+  "page": 1,
+  "limit": 50,
+  "total": 1
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+### `POST /api/v1/admin/users`
+
+Request:
+
+```json
+{
+  "email": "newagent@example.co.uk",
+  "display_name": "New Agent",
+  "role": "agent",
+  "password": "..."
+}
+```
+
+Response `201`:
+
+```json
+{
+  "id": "usr_02...",
+  "email": "newagent@example.co.uk",
+  "display_name": "New Agent",
+  "role": "agent",
+  "is_active": true
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+### `PATCH /api/v1/admin/users/{user_id}`
+
+Request:
+
+```json
+{
+  "role": "admin",
+  "is_active": true
+}
+```
+
+Response `200`:
+
+```json
+{
+  "id": "usr_02...",
+  "role": "admin",
+  "is_active": true,
+  "updated_at": "2026-12-03T12:42:00Z"
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+## 13. Admin Ingestion
+
+### `POST /api/v1/admin/ingestion/run`
+
+Request:
+
+```json
+{
+  "source": "all",
+  "force_rebuild": false
+}
+```
+
+Supported `source` values: `all`, `pdf`, `web`, `products`.
+
+Response `202`:
+
+```json
+{
+  "job_id": "job_01...",
+  "status": "running",
+  "source": "all"
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+### `GET /api/v1/admin/ingestion/jobs/{job_id}`
+
+Response `200`:
+
+```json
+{
+  "id": "job_01...",
+  "job_type": "ingestion",
+  "status": "success",
+  "attempt_count": 1,
+  "result": {
+    "documents": 24,
+    "chunks": 842,
+    "vector_records": 842
+  }
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+## 14. Eval and System APIs
+
+### `POST /api/v1/admin/evals/run`
+
+Request:
+
+```json
+{
+  "suite_version": "v1",
+  "model_name": "groq-demo",
+  "prompt_version": "support-v1"
+}
+```
+
+Response `202`:
+
+```json
+{
+  "eval_run_id": "eval_01...",
+  "status": "running"
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+### `GET /api/v1/admin/evals/{eval_run_id}`
+
+Response `200`:
+
+```json
+{
+  "id": "eval_01...",
+  "suite_name": "cadral-default",
+  "suite_version": "v1",
+  "status": "passed",
+  "test_count": 50,
+  "pass_count": 47,
+  "score_percent": 94.0,
+  "report_path": "evals/results/v1.json",
+  "started_at": "2026-12-03T12:30:00Z",
+  "finished_at": "2026-12-03T12:31:20Z"
+}
+```
+
+Auth: bearer/session. Roles: agent, admin; detailed reports may be admin-only.
+
+## 15. Daily Report and Notifications
+
+### `POST /api/v1/admin/reports/daily/run`
+
+Request:
+
+```json
+{
+  "date": "2026-12-03"
+}
+```
+
+Response `202`:
+
+```json
+{
+  "job_id": "job_02...",
+  "status": "pending",
+  "delivery": "email"
+}
+```
+
+Auth: bearer/session. Roles: admin.
+
+Slack and email notifications are normally triggered internally. They are not public write endpoints unless a signed internal/admin test endpoint is separately enabled.

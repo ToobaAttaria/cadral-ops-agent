@@ -8,10 +8,14 @@ Last updated: 2026-12-03
 - Created `docs/prd.md`.
 - Created `docs/architecture.md`.
 - Created `docs/rules.md`.
+- Created `docs/phases.md`.
+- Created `docs/design.md`.
+- Created `docs/database.md`.
+- Created `docs/api.md`.
+- Created `docs/agents.md`.
+- Created the project-root `README.md`.
 - Started Phase 0 planning and repository documentation.
-- Added `docs/phases.md` with the 24-hour build plan.
-- Added `docs/design.md` with the dashboard design system.
-- Added `docs/database.md` with the initial schema and seed plan.
+- Completed the initial architecture and implementation documentation.
 
 ## In Progress
 
