@@ -4,6 +4,10 @@
 
 Cadral is a small, modular operations platform. The API receives normalised messages from Telegram, web chat, or email adapters, persists conversations, routes to a specialist, retrieves evidence or calls tools, produces a governed response, and records every step for the dashboard and evaluation system.
 
+Phase 4 currently implements a synchronous, unauthenticated `POST /chat`
+endpoint for local testing. Channel integrations, authentication, streaming,
+Slack delivery, and the dashboard remain planned work.
+
 The system uses the following control principles:
 
 - deterministic routing and tool safety checks;

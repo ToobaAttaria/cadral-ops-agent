@@ -33,13 +33,17 @@ cadral-ops-agent/
 ├── .github/copilot-instructions.md
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
+│   ├── api/         (Phase 4 chat endpoint)
+│   ├── agents/      (memory, router, support, orders, escalation, orchestration)
 │   ├── db/          (SQLAlchemy engine and models)
+│   │   └── migrations/ (backward-compatible schema updates)
 │   ├── llm/         (provider client wrapper)
 │   ├── rag/         (document ingestion and indexes)
+│   ├── tests/       (phase-focused backend tests)
 │   ├── main.py
 │   ├── config.py
 │   └── seed.py
-├── scripts/         (PDF conversion, web fetch, product export)
+├── scripts/         (ingestion utilities and test-order listing)
 ├── frontend/        (Next.js dashboard)
 ├── finetune/        (dataset, Colab notebook, benchmark)
 ├── evals/           (50+ test cases, run_evals.py)
@@ -51,13 +55,13 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 3 complete; 4 of 10 phases complete. About 40% done.
+Overall: Phase 4 complete; 5 of 10 phases complete. About 50% done.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
 - [x] Phase 2: Documents + Ingestion (parts 1 and 2 complete)
 - [x] Phase 3: Hybrid search + Rerank + Citations
-- [ ] Phase 4: Multi-agent system
+- [x] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning
 - [ ] Phase 6: Channels + Automation
 - [ ] Phase 7: Dashboard
@@ -65,10 +69,10 @@ Overall: Phase 3 complete; 4 of 10 phases complete. About 40% done.
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 3 (Hybrid search + Rerank + Citations) - complete
-Currently working on: Nothing; debug tracing and citation validation regression are fixed
-Last file touched: backend/rag/ask.py
-Next step: Wait for the next request; do not start Phase 4
+Current phase: Phase 4 (Multi-agent system) - complete
+Currently working on: Nothing; synchronous chat orchestration, tools, fallback, and citations are implemented
+Last file touched: docs/memory.md
+Next step: Wait for the next request; do not start Phase 5
 Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them
 
 ## 5. Update rule (MANDATORY)

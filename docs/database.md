@@ -275,6 +275,7 @@ Route and specialist run details.
 | `model_name` | VARCHAR(100) | NULLABLE | Provider model |
 | `provider` | VARCHAR(30) | NULLABLE | `groq`, `gemini`, `local`, `rules` |
 | `status` | VARCHAR(20) | NOT NULL | `pending`, `success`, `fallback`, `failed`, `human_review` |
+| `citations_json` | TEXT | NULLABLE | Persisted response citations for idempotent replay |
 | `started_at` | TIMESTAMP | NOT NULL | Run start |
 | `finished_at` | TIMESTAMP | NULLABLE | Run finish |
 | `latency_ms` | INTEGER | NULLABLE | End-to-end or generation latency |
@@ -304,12 +305,19 @@ Audit record for order and operational tools.
 | `id` | UUID / TEXT | PK | Tool call ID |
 | `agent_trace_id` | UUID / TEXT | NOT NULL, FK | Owning agent trace |
 | `tool_name` | VARCHAR(100) | NOT NULL | Allowlisted tool name |
+| `agent_name` | VARCHAR(50) | NOT NULL, default `orders` | Agent invoking the tool |
 | `request_hash` | CHAR(64) | NOT NULL | Hash of canonical request |
 | `idempotency_key` | VARCHAR(255) | NOT NULL, UNIQUE | Tool replay key |
+| `arguments_json` | TEXT | NOT NULL | Function arguments |
 | `status` | VARCHAR(20) | NOT NULL | `pending`, `success`, `failed`, `denied`, `retrying`, `dead_letter` |
 | `result_summary` | TEXT | NULLABLE | Safe, redacted result |
+| `result_json` | TEXT | NULLABLE | Persisted tool result or error |
+| `reason` | TEXT | NULLABLE | Selection, validation, or failure reason |
 | `error_code` | VARCHAR(100) | NULLABLE | Stable error code |
 | `attempt_count` | INTEGER | NOT NULL, default 0 | Retry attempts |
+| `input_tokens` | INTEGER | NULLABLE | Tool-selection prompt tokens |
+| `output_tokens` | INTEGER | NULLABLE | Tool-selection completion tokens |
+| `latency_ms` | INTEGER | NULLABLE | Model selection plus tool execution time |
 | `approved_by_user_id` | UUID / TEXT | NULLABLE, FK | Human approver for sensitive action |
 | `started_at` | TIMESTAMP | NOT NULL | First attempt |
 | `finished_at` | TIMESTAMP | NULLABLE | Final attempt |
@@ -322,7 +330,8 @@ Indexes:
 - `status`;
 - `approved_by_user_id`.
 
-The full refund target and approval reason are kept by the refund request/audit implementation, never in free-text logs.
+Arguments and results are retained in the audit row so a repeated message can
+return the prior outcome without re-running a mutation.
 
 ### 4.10 `escalations`
 
@@ -449,6 +458,23 @@ Examples:
 - `auto_resolution_percent`;
 - `refund_count`;
 - `refund_amount_minor`.
+
+### `refunds` (Phase 4)
+
+Each successful refund is recorded separately and linked to its order and
+audited tool call. `orders.refund_minor` remains the cumulative amount used
+when checking the remaining refundable balance.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | UUID / TEXT | PK | Refund record ID |
+| `order_id` | UUID / TEXT | NOT NULL, FK | Refunded order |
+| `tool_call_id` | UUID / TEXT | NOT NULL, UNIQUE, FK | Tool call that recorded the refund |
+| `amount_minor` | INTEGER | NOT NULL, CHECK > 0 | Refund amount in pence |
+| `currency` | CHAR(3) | NOT NULL, default `GBP` | Refund currency |
+| `reason` | TEXT | NOT NULL | Customer-reported reason |
+| `idempotency_key` | VARCHAR(255) | NOT NULL, UNIQUE | Prevents duplicate refund recording |
+| `created_at` | TIMESTAMP | NOT NULL | UTC creation time |
 
 ## 5. Additional Operational Tables
 

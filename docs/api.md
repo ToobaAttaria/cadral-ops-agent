@@ -129,46 +129,70 @@ Auth: bearer/session. Roles: agent, admin.
 
 ## 4. Chat
 
-### `POST /api/v1/chat`
+### `POST /chat` (Phase 4 implementation)
 
-Creates or resumes a conversation and starts processing a customer message. Persistence occurs before provider or tool calls.
+Synchronously creates or resumes a conversation, persists the customer message,
+routes it to a specialist, and returns the reply and trace. No authentication is
+implemented in this phase.
 
 Request:
 
 ```json
 {
-  "conversation_id": "conv_01...",
-  "customer_id": "cus_01...",
   "channel": "webchat",
-  "message": "Where is order CAD-UK-100001?",
-  "idempotency_key": "web_...",
-  "metadata": {
-    "anonymous": false
+  "customer_email_or_id": "customer@example.co.uk",
+  "text": "Where is order CAD-UK-100001?",
+  "conversation_id": "optional-existing-conversation-id",
+  "idempotency_key": "optional-client-key"
+}
+```
+
+`channel` is `webchat`, `telegram`, or `email` and defaults to `webchat`.
+Customer identity, conversation ID, and idempotency key are optional. The
+`Idempotency-Key` header may be used instead of the body field; conflicting
+values return `422`.
+
+Response `200`:
+
+```json
+{
+  "conversation_id": "conversation-id",
+  "message_id": "assistant-message-id",
+  "route": "support",
+  "reply": {
+    "text": "You have 30 days to return an item [1].",
+    "citations": [
+      {
+        "id": "chunk-id",
+        "source": "data/docs/returns.md",
+        "page": null,
+        "snippet": "..."
+      }
+    ],
+    "confidence": 0.9,
+    "status": "success"
+  },
+  "trace": {
+    "steps": [],
+    "tool_calls": [],
+    "tokens": {"prompt": 20, "completion": 10, "total": 30},
+    "latency_ms": 850,
+    "escalation_id": null,
+    "router_error": null
   }
 }
 ```
 
-`conversation_id` and `customer_id` are optional for a new anonymous web chat.
+The response is completed synchronously. Invalid input returns `422`, an
+unknown conversation returns `404`, identity/channel conflicts return `409`,
+and database persistence failures return `503`.
 
-Response `202`:
+Auth: none in Phase 4. Do not expose this endpoint publicly before adding
+authentication and abuse controls.
 
-```json
-{
-  "conversation_id": "conv_01...",
-  "message_id": "msg_01...",
-  "status": "processing",
-  "route": null,
-  "stream_url": "/api/v1/chat/stream?message_id=msg_02..."
-}
-```
+### `GET /api/v1/chat/stream` (planned; not implemented)
 
-Response may be `201` if processing can be completed synchronously, but the streaming endpoint remains available for live display.
-
-Auth: public channel adapter or bearer/session for authenticated web chat. Roles: customer-facing endpoint or agent/admin for replay.
-
-### `GET /api/v1/chat/stream`
-
-Server-Sent Events stream for a message or conversation.
+The future Server-Sent Events stream is outside the Phase 4 scope.
 
 Query:
 

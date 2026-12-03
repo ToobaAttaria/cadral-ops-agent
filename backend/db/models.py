@@ -115,6 +115,7 @@ class Order(Base):
         back_populates="order",
         cascade="all, delete-orphan",
     )
+    refunds: Mapped[list["Refund"]] = relationship(back_populates="order")
 
 
 class OrderItem(Base):
@@ -215,6 +216,7 @@ class AgentTrace(Base):
     model_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     provider: Mapped[Optional[str]] = mapped_column(String(30), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    citations_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     started_at: Mapped[datetime] = mapped_column(nullable=False)
     finished_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
     latency_ms: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
@@ -237,18 +239,60 @@ class ToolCall(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     agent_trace_id: Mapped[str] = mapped_column(String(36), ForeignKey("agent_traces.id", ondelete="CASCADE"), nullable=False, index=True)
     tool_name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    agent_name: Mapped[str] = mapped_column(String(50), nullable=False, default="orders")
     request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     idempotency_key: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    arguments_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
     status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     result_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    result_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     error_code: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    input_tokens: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    output_tokens: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    latency_ms: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     approved_by_user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     started_at: Mapped[datetime] = mapped_column(nullable=False)
     finished_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
 
     agent_trace: Mapped["AgentTrace"] = relationship(back_populates="tool_calls")
     approved_by: Mapped[Optional["User"]] = relationship(back_populates="tool_calls")
+
+
+class Refund(Base):
+    __tablename__ = "refunds"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    order_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("orders.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    tool_call_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("tool_calls.id", ondelete="RESTRICT"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    amount_minor: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="GBP")
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(nullable=False, default=utc_now)
+
+    order: Mapped["Order"] = relationship(back_populates="refunds")
+
+    __table_args__ = (
+        CheckConstraint("amount_minor > 0", name="ck_refunds_amount_positive"),
+    )
 
 
 class Escalation(Base):

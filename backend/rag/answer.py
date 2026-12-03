@@ -63,7 +63,7 @@ def answer_question(
         messages,
         temperature=0.0,
     )
-    answer_text = response.text.strip()
+    answer_text = _normalize_final_answer(response.text.strip())
     _debug(debug_callback, f"RAW LLM OUTPUT:\n{response.text}")
     if answer_text.casefold().rstrip(".") == UNKNOWN_ANSWER.casefold():
         _debug(debug_callback, "Fallback: LLM said I don't know.")
@@ -80,6 +80,20 @@ def answer_question(
         "tokens": response.tokens.as_dict(),
         "latency_ms": _elapsed_ms(started_at),
     }
+
+
+def _normalize_final_answer(answer_text: str) -> str:
+    return answer_text.translate(
+        str.maketrans(
+            {
+                "【": "[",
+                "】": "]",
+                "［": "[",
+                "］": "]",
+                "‑": "-",
+            }
+        )
+    )
 
 
 def _debug_retrieval(

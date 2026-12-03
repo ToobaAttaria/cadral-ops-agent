@@ -1,3 +1,6 @@
+from decimal import Decimal
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +12,8 @@ class Settings(BaseSettings):
     llm_provider: str = "groq"
     llm_model: str = ""
     llm_timeout_seconds: float = 30.0
+    router_mode: Literal["api", "finetuned"] = "api"
+    refund_limit_gbp: Decimal = Decimal("100.00")
     rag_min_score: float = 3.0
     chroma_path: str = "./chroma_db"
     embedding_model: str = "BAAI/bge-small-en-v1.5"

@@ -1,5 +1,30 @@
 # Cadral Agent System
 
+## Phase 4 Implementation Status
+
+The current implementation uses `backend/agents/` and exposes synchronous
+`POST /chat` without authentication. `ROUTER_MODE=api` uses the configured
+Groq/Gemini provider; `finetuned` is explicitly reserved for Phase 5. Shared
+memory reads the latest 20 conversation messages and up to 10 past conversations,
+orders, and escalations for a verified customer. Each prior conversation includes
+up to four recent messages.
+
+The router returns `support`, `orders`, or `escalation`; confidence below 0.75
+and deterministic anger/fraud/legal/safety signals go to escalation. Support
+calls the Phase 3 RAG answerer. The orders LLM selects one function call from
+`get_order_status`, `issue_refund`, and `update_order`; server-side code checks
+customer ownership, delivered status, GBP, the configured per-refund limit,
+remaining order balance, and refund idempotency. Order updates are restricted
+to `status`, `carrier`, `tracking_number`, and `estimated_delivery_at`.
+Escalations are persisted with a short conversation summary. Trace, tool-call,
+message, and response citation data are stored for replay.
+Refunds update the local database and audit records only; no payment-gateway
+integration is implemented.
+
+Authentication, streaming, channel adapters, human approval workflows, and
+Slack notifications remain future work; detailed target designs below should
+not be read as claims that those features are implemented.
+
 ## 1. Shared Request Format
 
 Every agent receives a typed envelope:

@@ -1,0 +1,633 @@
+import unittest
+from contextlib import redirect_stdout
+from datetime import datetime, timezone
+from decimal import Decimal
+from io import StringIO
+from unittest.mock import Mock, patch
+
+from fastapi import HTTPException
+from sqlalchemy import create_engine, inspect, select, text
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from backend.agents.escalation import EscalationAgent, detect_escalation
+from backend.agents.memory import AgentMemory, ConversationAccessError, SharedMemory
+from backend.agents.orders import OrdersAgent
+from backend.agents.orchestrator import AgentOrchestrator
+from backend.agents.router import RouteDecision, RouterAgent, RouterError, RouterResult
+from backend.agents.tools import OrderToolError, OrderTools
+from backend.api.chat import ChatRequest, post_chat
+from backend.config import settings
+from backend.db.models import (
+    AgentTrace,
+    Base,
+    Conversation,
+    Customer,
+    Escalation,
+    Message,
+    Order,
+    ToolCall as ToolCallRecord,
+)
+from backend.db.migrations.phase4_tool_call_audit import upgrade
+from backend.llm.client import LLMResponse, TokenUsage, ToolCall
+from scripts import show_test_orders
+
+
+class PhaseFourTests(unittest.TestCase):
+    def setUp(self):
+        self.engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(self.engine)
+        self.session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        self.db = self.session_factory()
+
+    def tearDown(self):
+        self.db.close()
+        Base.metadata.drop_all(self.engine)
+        self.engine.dispose()
+
+    def _create_customer_order(
+        self,
+        *,
+        status: str = "delivered",
+        refund_minor: int = 0,
+    ) -> tuple[Customer, Order]:
+        customer = Customer(
+            id="customer-1",
+            external_reference="CUS-UK-0001",
+            email="alex@example.test",
+            display_name="Alex Example",
+        )
+        order = Order(
+            id="order-1",
+            order_number="CAD-UK-100001",
+            customer_id=customer.id,
+            status=status,
+            subtotal_minor=5000,
+            shipping_minor=500,
+            refund_minor=refund_minor,
+            currency="GBP",
+            payment_status="paid",
+        )
+        self.db.add_all([customer, order])
+        self.db.commit()
+        return customer, order
+
+    def _create_trace_message(
+        self,
+        customer: Customer,
+    ) -> tuple[Conversation, Message, AgentTrace]:
+        conversation = Conversation(
+            id="conversation-1",
+            customer_id=customer.id,
+            channel="webchat",
+            status="open",
+        )
+        message = Message(
+            id="message-1",
+            conversation_id=conversation.id,
+            role="customer",
+            content="Check order CAD-UK-100001",
+            channel="webchat",
+            delivery_status="sent",
+        )
+        trace = AgentTrace(
+            id="trace-1",
+            conversation_id=conversation.id,
+            message_id=message.id,
+            router_agent="api-router-v1",
+            route="orders",
+            specialist="orders",
+            status="pending",
+            started_at=datetime.now(timezone.utc),
+        )
+        self.db.add_all([conversation, message, trace])
+        self.db.commit()
+        return conversation, message, trace
+
+    def test_shared_memory_loads_customer_history_and_persists_message(self):
+        customer, _ = self._create_customer_order()
+        earlier = Conversation(
+            id="earlier-conversation",
+            customer_id=customer.id,
+            channel="email",
+            status="resolved",
+            summary="Asked about a previous delivery.",
+        )
+        earlier_message = Message(
+            id="earlier-message",
+            conversation_id=earlier.id,
+            role="customer",
+            content="Where is my previous order?",
+            channel="email",
+            delivery_status="sent",
+        )
+        self.db.add_all([earlier, earlier_message])
+        self.db.commit()
+
+        incoming = SharedMemory(self.db).begin_message(
+            channel="webchat",
+            customer_email_or_id=customer.email,
+            text="Can you check this?",
+            idempotency_key="request-1",
+        )
+
+        self.assertEqual(incoming.memory.customer_id, customer.id)
+        self.assertEqual(incoming.memory.customer_history["orders"][0]["order_number"], "CAD-UK-100001")
+        previous = incoming.memory.customer_history["past_conversations"][0]
+        self.assertEqual(previous["recent_messages"][0]["content"], "Where is my previous order?")
+        self.assertEqual(incoming.memory.conversation_history[-1]["content"], "Can you check this?")
+
+        replay = SharedMemory(self.db).begin_message(
+            channel="webchat",
+            customer_email_or_id=customer.email,
+            text="Can you check this?",
+            idempotency_key="request-1",
+        )
+        self.assertFalse(replay.created)
+        with self.assertRaises(ConversationAccessError):
+            SharedMemory(self.db).begin_message(
+                channel="webchat",
+                customer_email_or_id=customer.email,
+                text="A different request",
+                idempotency_key="request-1",
+            )
+
+    def test_existing_conversation_rejects_mismatched_channel(self):
+        customer, _ = self._create_customer_order()
+        self.db.add(
+            Conversation(
+                id="conversation-1",
+                customer_id=customer.id,
+                channel="webchat",
+                status="open",
+            )
+        )
+        self.db.commit()
+
+        with self.assertRaises(ConversationAccessError):
+            SharedMemory(self.db).begin_message(
+                channel="telegram",
+                customer_email_or_id=customer.email,
+                conversation_id="conversation-1",
+                text="Hello",
+            )
+
+    def test_api_router_validates_model_intent_json(self):
+        response = LLMResponse(
+            text='{"intent":"orders","confidence":0.9,"reason":"Order status request"}',
+            tokens=TokenUsage(6, 4, 10),
+            latency_ms=8,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        llm = Mock()
+        llm.generate.return_value = response
+        memory = AgentMemory("conversation-1", None, [], {})
+
+        with patch.object(settings, "router_mode", "api"):
+            result = RouterAgent(llm_client=llm).route("Where is my order?", memory)
+
+        self.assertEqual(result.decision.intent, "orders")
+        self.assertEqual(result.response.tokens.total_tokens, 10)
+
+        with patch.object(settings, "router_mode", "finetuned"):
+            with self.assertRaisesRegex(RouterError, "reserved for Phase 5"):
+                RouterAgent(llm_client=llm).route("Where is my order?", memory)
+
+    def test_refund_validation_and_idempotency(self):
+        customer, order = self._create_customer_order()
+        _, _, trace = self._create_trace_message(customer)
+        tool_call = ToolCallRecord(
+            id="tool-call-1",
+            agent_trace_id=trace.id,
+            tool_name="issue_refund",
+            agent_name="orders",
+            request_hash="hash-1",
+            idempotency_key="refund-key-1",
+            arguments_json="{}",
+            status="pending",
+            started_at=datetime.now(timezone.utc),
+        )
+        self.db.add(tool_call)
+        self.db.commit()
+        tools = OrderTools(self.db, customer.id)
+
+        with patch.object(settings, "refund_limit_gbp", Decimal("30.00")):
+            result = tools.issue_refund(
+                order_number=order.order_number,
+                amount=Decimal("20.00"),
+                reason="Item arrived damaged",
+                idempotency_key="refund-key-1",
+                tool_call_id=tool_call.id,
+            )
+            self.db.commit()
+            order.status = "returned"
+            self.db.commit()
+            replay = tools.issue_refund(
+                order_number=order.order_number,
+                amount=Decimal("20.00"),
+                reason="Item arrived damaged",
+                idempotency_key="refund-key-1",
+                tool_call_id=tool_call.id,
+            )
+
+        self.assertFalse(result["replayed"])
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(self.db.get(Order, order.id).refund_minor, 2000)
+
+        order.status = "delivered"
+        self.db.commit()
+        with patch.object(settings, "refund_limit_gbp", Decimal("10.00")):
+            with self.assertRaisesRegex(OrderToolError, "per-refund limit"):
+                tools.issue_refund(
+                    order_number=order.order_number,
+                    amount=Decimal("11.00"),
+                    reason="Another reason",
+                    idempotency_key="refund-key-2",
+                    tool_call_id=tool_call.id,
+                )
+
+    def test_refund_requires_owned_delivered_order_and_remaining_balance(self):
+        customer, order = self._create_customer_order(status="shipped")
+        tools = OrderTools(self.db, customer.id)
+        with self.assertRaisesRegex(OrderToolError, "delivered"):
+            tools.issue_refund(
+                order_number=order.order_number,
+                amount=Decimal("1.00"),
+                reason="Damage",
+                idempotency_key="refund-key",
+                tool_call_id="tool-call",
+            )
+        with self.assertRaisesRegex(OrderToolError, "cannot be updated"):
+            tools.update_order(
+                order_number=order.order_number,
+                field="payment_status",
+                value="refunded",
+            )
+        with self.assertRaises(OrderToolError) as raised:
+            OrderTools(self.db, None).get_order_status(order.order_number)
+        self.assertEqual(raised.exception.code, "customer_not_identified")
+        other_customer = Customer(
+            id="customer-2",
+            external_reference="CUS-UK-0002",
+            email="other@example.test",
+            display_name="Other Customer",
+        )
+        self.db.add(other_customer)
+        self.db.commit()
+        with self.assertRaises(OrderToolError) as raised:
+            OrderTools(self.db, other_customer.id).get_order_status(order.order_number)
+        self.assertEqual(raised.exception.code, "order_not_found")
+
+        order.status = "delivered"
+        order.refund_minor = 5000
+        self.db.commit()
+        with patch.object(settings, "refund_limit_gbp", Decimal("100.00")):
+            with self.assertRaisesRegex(OrderToolError, "order total minus previous refunds"):
+                tools.issue_refund(
+                    order_number=order.order_number,
+                    amount=Decimal("6.00"),
+                    reason="Balance exceeds remainder",
+                    idempotency_key="refund-key-2",
+                    tool_call_id="tool-call",
+                )
+
+    def test_orders_agent_executes_model_selected_function_and_audits_it(self):
+        customer, order = self._create_customer_order()
+        _, message, trace = self._create_trace_message(customer)
+        memory = AgentMemory(
+            conversation_id=message.conversation_id,
+            customer_id=customer.id,
+            conversation_history=[],
+            customer_history={},
+        )
+        llm = Mock()
+        llm.generate.return_value = LLMResponse(
+            text="",
+            tokens=TokenUsage(8, 3, 11),
+            latency_ms=14,
+            tool_calls=[
+                ToolCall(
+                    name="get_order_status",
+                    arguments={"order_number": order.order_number},
+                    id="call-1",
+                )
+            ],
+            model="mock-model",
+            provider="groq",
+        )
+
+        result = OrdersAgent(self.db, llm_client=llm).reply(
+            text="Check my order",
+            memory=memory,
+            message=message,
+            trace=trace,
+        )
+
+        audit = self.db.scalar(select(ToolCallRecord))
+        self.assertEqual(result["status"], "success")
+        self.assertIn("is delivered", result["answer"])
+        self.assertEqual(audit.tool_name, "get_order_status")
+        self.assertEqual(audit.status, "success")
+        self.assertEqual(audit.input_tokens, 8)
+        self.assertTrue(
+            all(
+                schema["function"]["parameters"]["type"] == "object"
+                for schema in llm.generate.call_args.kwargs["tools"]
+            )
+        )
+        self.assertEqual(llm.generate.call_args.kwargs["tool_choice"], "auto")
+
+        llm.generate.return_value = LLMResponse(
+            text="",
+            tokens=TokenUsage(8, 3, 11),
+            latency_ms=14,
+            tool_calls=[
+                ToolCall(
+                    name="issue_refund",
+                    arguments={
+                        "order_number": order.order_number,
+                        "amount": 20,
+                        "reason": "Item arrived damaged",
+                    },
+                    id="call-2",
+                )
+            ],
+            model="mock-model",
+            provider="groq",
+        )
+        conflict = OrdersAgent(self.db, llm_client=llm).reply(
+            text="Check my order",
+            memory=memory,
+            message=message,
+            trace=trace,
+        )
+        self.assertEqual(conflict["status"], "fallback")
+        self.assertEqual(self.db.get(Order, order.id).refund_minor, 0)
+        self.assertEqual(
+            self.db.scalar(
+                select(ToolCallRecord).where(
+                    ToolCallRecord.error_code == "idempotency_conflict"
+                )
+            ).status,
+            "denied",
+        )
+
+    def test_escalation_signal_creates_human_follow_up_record(self):
+        customer, _ = self._create_customer_order()
+        conversation = Conversation(
+            id="conversation-1",
+            customer_id=customer.id,
+            channel="webchat",
+            status="open",
+        )
+        self.db.add(conversation)
+        self.db.commit()
+        memory = AgentMemory(
+            conversation_id=conversation.id,
+            customer_id=customer.id,
+            conversation_history=[],
+            customer_history={},
+        )
+        signal = detect_escalation("I will take legal action over this.")
+        result, escalation = EscalationAgent(self.db).reply(
+            text="I will take legal action over this.",
+            memory=memory,
+            conversation=conversation,
+            reason=signal.reason,
+            priority=signal.priority,
+        )
+        self.db.commit()
+
+        self.assertEqual(result["status"], "needs_human")
+        self.assertEqual(escalation.reason, "legal_threat")
+        self.assertEqual(escalation.priority, "high")
+        self.assertEqual(self.db.scalar(select(Escalation)).id, escalation.id)
+
+    def test_orchestrator_persists_citations_and_replays_idempotent_response(self):
+        response = LLMResponse(
+            text='{"intent":"support","confidence":0.95,"reason":"Product policy"}',
+            tokens=TokenUsage(10, 5, 15),
+            latency_ms=20,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.95,
+                reason="Product policy",
+            ),
+            response=response,
+        )
+        citation = {"id": "chunk-1", "source": "data/docs/returns.md", "page": None}
+        support = Mock()
+        support.reply.return_value = {
+            "answer": "You have 30 days [1].",
+            "citations": [citation],
+            "confidence": 0.9,
+            "status": "success",
+            "tokens": {"prompt": 4, "completion": 6, "total": 10},
+            "latency_ms": 12,
+            "provider": "groq",
+            "model": "mock-model",
+        }
+        orchestrator = AgentOrchestrator(self.db, router=router, support=support)
+
+        first = orchestrator.handle_message(
+            "webchat",
+            None,
+            "What is the return period?",
+            idempotency_key="request-1",
+        )
+        replay = orchestrator.handle_message(
+            "webchat",
+            None,
+            "What is the return period?",
+            idempotency_key="request-1",
+        )
+
+        self.assertEqual(first["reply"]["citations"], [citation])
+        self.assertEqual(replay["reply"]["citations"], [citation])
+        self.assertEqual(replay["reply"]["text"], first["reply"]["text"])
+        self.assertEqual(replay["reply"]["confidence"], 0.9)
+        self.assertEqual(len(first["trace"]["steps"]), 2)
+        self.assertEqual(len(list(self.db.scalars(select(AgentTrace)))), 2)
+        support.reply.assert_called_once()
+
+    def test_low_router_confidence_creates_human_escalation(self):
+        response = LLMResponse(
+            text="",
+            tokens=TokenUsage(5, 2, 7),
+            latency_ms=9,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.5,
+                reason="The request is ambiguous",
+            ),
+            response=response,
+        )
+        support = Mock()
+
+        result = AgentOrchestrator(
+            self.db,
+            router=router,
+            support=support,
+        ).handle_message("webchat", None, "I need help.")
+
+        self.assertEqual(result["route"], "escalation")
+        self.assertEqual(result["reply"]["status"], "needs_human")
+        self.assertEqual(self.db.scalar(select(Escalation)).reason, "low_confidence")
+        support.reply.assert_not_called()
+
+    def test_orchestrator_escalates_when_specialist_fails(self):
+        response = LLMResponse(
+            text="",
+            tokens=TokenUsage(5, 2, 7),
+            latency_ms=9,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.9,
+                reason="Company policy question",
+            ),
+            response=response,
+        )
+        support = Mock()
+        support.reply.side_effect = RuntimeError("retrieval unavailable")
+
+        result = AgentOrchestrator(
+            self.db,
+            router=router,
+            support=support,
+        ).handle_message("webchat", None, "What is your return policy?")
+
+        self.assertEqual(result["reply"]["status"], "needs_human")
+        self.assertIsNotNone(result["trace"]["escalation_id"])
+        self.assertEqual(
+            [step["status"] for step in result["trace"]["steps"]],
+            ["success", "failed", "human_review"],
+        )
+        self.assertEqual(self.db.scalar(select(Escalation)).reason, "specialist_failure")
+
+    def test_chat_endpoint_passes_idempotency_header_and_returns_result(self):
+        expected = {"conversation_id": "conversation-1", "reply": {"text": "Hello"}}
+        with patch("backend.api.chat.handle_message", return_value=expected) as handler:
+            result = post_chat(
+                ChatRequest(text="Hello"),
+                db=self.db,
+                idempotency_header="request-1",
+            )
+
+        self.assertEqual(result, expected)
+        self.assertEqual(handler.call_args.kwargs["idempotency_key"], "request-1")
+
+    def test_chat_endpoint_rejects_conflicting_idempotency_keys(self):
+        with self.assertRaises(HTTPException) as raised:
+            post_chat(
+                ChatRequest(text="Hello", idempotency_key="body-key"),
+                db=self.db,
+                idempotency_header="header-key",
+            )
+
+        self.assertEqual(raised.exception.status_code, 422)
+
+    def test_chat_route_is_registered(self):
+        from backend.main import app
+
+        self.assertIn("/chat", app.openapi()["paths"])
+        self.assertIn("post", app.openapi()["paths"]["/chat"])
+
+    def test_test_order_script_lists_requested_order_statuses(self):
+        statuses = ("delivered", "shipped", "processing")
+        for index, status in enumerate(statuses):
+            customer = Customer(
+                id=f"customer-{index}",
+                external_reference=f"CUS-UK-{index:04d}",
+                email=f"customer{index}@example.test",
+                display_name=f"Customer {index}",
+            )
+            order = Order(
+                id=f"order-{index}",
+                order_number=f"CAD-UK-{100001 + index:06d}",
+                customer_id=customer.id,
+                status=status,
+                subtotal_minor=1000,
+                shipping_minor=495,
+                currency="GBP",
+                payment_status="paid",
+            )
+            self.db.add_all([customer, order])
+        self.db.commit()
+
+        output = StringIO()
+        with patch("scripts.show_test_orders.SessionLocal", return_value=self.db):
+            with redirect_stdout(output):
+                show_test_orders.main()
+
+        for status in statuses:
+            self.assertIn(status, output.getvalue())
+        self.assertIn("customer0@example.test", output.getvalue())
+        self.assertIn("£14.95", output.getvalue())
+
+    def test_phase4_migration_adds_columns_and_is_repeatable(self):
+        engine = create_engine("sqlite://")
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "CREATE TABLE tool_calls (id VARCHAR(36) PRIMARY KEY)"
+                    )
+                )
+                connection.execute(
+                    text(
+                        "CREATE TABLE agent_traces (id VARCHAR(36) PRIMARY KEY)"
+                    )
+                )
+
+            upgrade(engine)
+            upgrade(engine)
+
+            inspector = inspect(engine)
+            tool_call_columns = {
+                column["name"] for column in inspector.get_columns("tool_calls")
+            }
+            trace_columns = {
+                column["name"] for column in inspector.get_columns("agent_traces")
+            }
+            self.assertTrue(
+                {
+                    "agent_name",
+                    "arguments_json",
+                    "result_json",
+                    "reason",
+                    "input_tokens",
+                    "output_tokens",
+                    "latency_ms",
+                }.issubset(tool_call_columns)
+            )
+            self.assertIn("citations_json", trace_columns)
+        finally:
+            engine.dispose()
+
+
+if __name__ == "__main__":
+    unittest.main()

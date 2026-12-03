@@ -79,14 +79,30 @@ class PhaseThreeTests(unittest.TestCase):
             },
         }
         cases = (
-            ("Delivery takes 3-5 working days [1].", ["chunk-1"]),
-            ("Delivery takes 3-5 working days [1][2].", ["chunk-1", "chunk-2"]),
-            ("Delivery takes 3-5 working days [1, 2].", ["chunk-1", "chunk-2"]),
-            ("Delivery takes 3-5 working days 【1】【2】.", ["chunk-1", "chunk-2"]),
+            (
+                "Delivery takes 3-5 working days [1].",
+                "Delivery takes 3-5 working days [1].",
+                ["chunk-1"],
+            ),
+            (
+                "Delivery takes 3-5 working days [1][2].",
+                "Delivery takes 3-5 working days [1][2].",
+                ["chunk-1", "chunk-2"],
+            ),
+            (
+                "Delivery takes 3-5 working days [1, 2].",
+                "Delivery takes 3-5 working days [1, 2].",
+                ["chunk-1", "chunk-2"],
+            ),
+            (
+                "Delivery takes 3‑5 working days 【1】【2】.",
+                "Delivery takes 3-5 working days [1][2].",
+                ["chunk-1", "chunk-2"],
+            ),
         )
 
         with patch.object(settings, "rag_min_score", 0.0):
-            for answer, expected_ids in cases:
+            for answer, expected_answer, expected_ids in cases:
                 with self.subTest(answer=answer):
                     self.llm.generate.return_value = LLMResponse(
                         text=answer,
@@ -102,7 +118,7 @@ class PhaseThreeTests(unittest.TestCase):
                         llm_client=self.llm,
                     )
 
-                    self.assertEqual(result["answer"], answer)
+                    self.assertEqual(result["answer"], expected_answer)
                     self.assertEqual(
                         [citation["id"] for citation in result["citations"]],
                         expected_ids,

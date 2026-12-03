@@ -4,6 +4,13 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Completed Phase 4: added shared conversation/customer memory, validated API-mode routing, RAG support specialist, function-calling order specialist, database-backed status/refund/update tools, deterministic escalation, and orchestration with persisted agent/tool traces.
+- Added synchronous unauthenticated `POST /chat`, optional body/header idempotency, explicit validation/access/database errors, and `scripts/show_test_orders.py`.
+- Added refund audit records and backward-compatible startup migration for existing `tool_calls`/`agent_traces` schemas. Response citations are persisted so idempotent replays preserve them.
+- Added `ROUTER_MODE=api|finetuned` and `REFUND_LIMIT_GBP`; fine-tuned routing remains reserved for Phase 5. Added final RAG answer normalization for full-width citation brackets and non-breaking hyphens.
+- Added isolated Phase 4 tests for memory and ownership, router output, refund safety/idempotency, model-selected order tools, escalation, orchestration fallback/replay, API registration, the order listing script, and schema migration.
+- Ran Phase 3 and Phase 4 tests through `.\.venv\Scripts\python.exe`: 28 tests pass. Python compilation passed; focused Pylance checks found no new errors (the existing FastAPI `on_event` deprecation warning remains). No live LLM calls or real order mutations were made in Phase 4 tests.
+- Updated the API, agents, architecture, database, and project context documentation to distinguish implemented Phase 4 behavior from planned features.
 - Implemented Phase 2, part 2 ingestion tooling: Markdown-to-PDF conversion, retrying web-page fetch/cleanup, and product-table CSV export.
 - Added the initial RAG ingestion package: PDF, Markdown, HTML, and CSV row loaders; model-tokenizer chunking (500 tokens, 80 overlap); stable chunk IDs and metadata; CPU BGE embeddings; persistent ChromaDB rebuilds; and a JSON BM25 corpus.
 - Added the ingestion dependencies, configured the PyTorch CPU wheel index, and documented `CHROMA_PATH` and `EMBEDDING_MODEL` in `.env.example`.
@@ -44,26 +51,25 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 3 (Hybrid search + Rerank + Citations) - complete
-- **Current file:** `backend/rag/ask.py`
-- No work remains in this requested phase.
+- **Current phase:** Phase 4 (Multi-agent system) - complete
+- **Current file:** `docs/memory.md`
+- No work remains in the requested phase.
 
 ## Next
 
-1. Wait for the next request. Do not implement agents or begin Phase 4.
+1. Wait for the next request. Do not start Phase 5.
 
 ## Known Bugs
 
 - Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
 - The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live Gemini API call was made.
-- Live Groq requests succeeded for this task; Gemini still requires configured credentials and has not been live-tested. SDK retry behavior is covered by mocks.
-- Default `python` currently resolves to Python 3.13, whose standard-library/pip environment was missing `tempfile` in this workspace. Validation used Python 3.12.
+- Phase 4 validation used isolated SQLite databases and mocked provider responses. A live `/chat` request and a real refund were intentionally not run.
+- The legacy-schema migration test currently covers SQLite; a PostgreSQL migration has not been exercised.
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
-- The database seed plan is defined but seed scripts do not exist.
-- Eval fixtures and fine-tuning datasets do not exist yet.
-- Telegram and email credentials are not available until environment variables are supplied.
+- The seed script drops and recreates the schema; use it only with a disposable demo database.
+- Authentication, streaming, channel adapters, Slack delivery, and the dashboard are not implemented in Phase 4.
 
 ## Decisions Made
 
@@ -82,6 +88,7 @@ Last updated: 2026-12-03
 - Refund and order actions require server-side validation and will not be fabricated.
 - All external API calls require persistence and bounded retry handling.
 - AI answers require citations or "I don't know".
+- Phase 4 chat is synchronous and unauthenticated; add authentication and abuse controls before public deployment.
 
 ## Env Vars Needed
 
@@ -95,6 +102,8 @@ No real values should be placed in source control.
 | `LLM_PROVIDER` | Selected provider: `groq` or `gemini` |
 | `LLM_MODEL` | Optional provider model override |
 | `RAG_MIN_SCORE` | Minimum cross-encoder score for answering |
+| `ROUTER_MODE` | `api` for Phase 4; `finetuned` is reserved for Phase 5 |
+| `REFUND_LIMIT_GBP` | Maximum amount allowed per automated refund |
 | `CHROMA_PATH` | Persistent ChromaDB and BM25 index directory |
 | `EMBEDDING_MODEL` | Sentence-transformer embedding model |
 | `SUPABASE_URL` | Hosted Supabase database/API URL |
@@ -112,7 +121,5 @@ No real values should be placed in source control.
 | `AUTH_SECRET` | Dashboard session/auth signing secret |
 | `ENVIRONMENT` | `development`, `test`, or `production` |
 | `CORS_ALLOWED_ORIGINS` | Allowed frontend origins |
-| `ORDER_REFUND_LIMIT_GBP` | Maximum automatic refund amount |
-| `DAILY_REFUND_LIMIT_GBP` | Maximum aggregate demo refund amount |
 
 Do not add provider credentials or webhook URLs to commits, logs, screenshots, eval exports, or fine-tuning datasets.
