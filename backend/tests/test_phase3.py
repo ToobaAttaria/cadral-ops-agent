@@ -55,7 +55,52 @@ class PhaseThreeTests(unittest.TestCase):
 
         self.assertEqual(result["answer"], "I don't know")
         self.assertEqual(result["citations"], [])
+        self.assertEqual(result["status"], "fallback")
+        self.assertIn("below RAG_MIN_SCORE", result["reason"])
+        self.assertIsNone(result["model"])
         self.llm.generate.assert_not_called()
+
+    def test_relevant_score_below_old_threshold_is_answered_with_trace_metadata(self):
+        self.chunk["score"] = 1.9407
+        self.chunk["text"] = (
+            "You may return an eligible item within 30 calendar days after delivery."
+        )
+        self.llm.generate.return_value = LLMResponse(
+            text="You may return an eligible item within 30 calendar days after delivery [1].",
+            tokens=TokenUsage(12, 9, 21),
+            latency_ms=35,
+            tool_calls=[],
+            model="test-model",
+            provider="groq",
+        )
+        with patch.object(settings, "rag_min_score", 1.5):
+            result = answer_question(
+                "What is your return policy?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertIn("30 calendar days", result["answer"])
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["provider"], "groq")
+        self.assertEqual(result["model"], "test-model")
+        self.assertEqual(result["tokens"]["total"], 21)
+        self.assertIn(
+            "Every factual sentence must end with an exact numeric citation",
+            self.llm.generate.call_args.args[0][0]["content"],
+        )
+
+    def test_retrieval_query_can_exclude_memory_context(self):
+        retriever = FakeRetriever([self.chunk])
+        with patch.object(settings, "rag_min_score", 0.0):
+            answer_question(
+                "Recent context: earlier chat\n\nCurrent question: return policy",
+                retrieval_query="What is your return policy?",
+                retriever=retriever,
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(retriever.query, "What is your return policy?")
 
     def test_grounded_answer_maps_citation_to_pdf_page(self):
         with patch.object(settings, "rag_min_score", 0.0):

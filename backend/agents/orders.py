@@ -1,5 +1,7 @@
 import hashlib
 import json
+import logging
+import re
 import time
 import uuid
 from datetime import datetime, timezone
@@ -18,7 +20,30 @@ from backend.agents.tools import (
     OrderTools,
 )
 from backend.db.models import AgentTrace, Message, ToolCall
-from backend.llm.client import LLMClient, LLMClientError, LLMResponse
+from backend.llm.client import (
+    LLMClient,
+    LLMClientError,
+    LLMResponse,
+    ToolCall as LLMToolCall,
+    TokenUsage,
+)
+
+
+ORDER_NUMBER_PATTERN = re.compile(r"\b(CAD-UK-[0-9]{6})\b", re.IGNORECASE)
+REFUND_NEGATION_PATTERN = re.compile(
+    r"\b(?:don't|do not|never|no)\s+"
+    r"(?:(?:want|need|request|issue|process)\s+)?(?:a\s+)?refund\b",
+    re.IGNORECASE,
+)
+REFUND_REQUEST_PATTERN = re.compile(
+    r"\b(?:(?:issue|process|request|want|need|get|give|send)\s+"
+    r"(?:me\s+)?(?:a\s+)?refund|refund\s+(?:me|my\s+order|the\s+order|this\s+order|"
+    r"order|for|CAD-UK-[0-9]{6})|"
+    r"(?:get|want|need)\s+(?:my\s+)?money\s+back)\b",
+    re.IGNORECASE,
+)
+UPDATE_INTENT_PATTERN = re.compile(r"\b(update|change|correct|edit)\b", re.IGNORECASE)
+LOGGER = logging.getLogger(__name__)
 
 
 class _ToolArguments(BaseModel):
@@ -31,7 +56,7 @@ class GetOrderStatusArguments(_ToolArguments):
 
 class IssueRefundArguments(_ToolArguments):
     order_number: str = Field(pattern=r"^CAD-UK-[0-9]{6}$")
-    amount: Decimal = Field(gt=0)
+    amount: Decimal | None = Field(default=None, gt=0)
     reason: str = Field(min_length=1, max_length=500)
 
 
@@ -70,13 +95,27 @@ class OrdersAgent:
         message: Message,
         trace: AgentTrace,
     ) -> dict[str, Any]:
+        order_match = ORDER_NUMBER_PATTERN.search(text)
+        explicit_order_number = (
+            order_match.group(1).upper() if order_match is not None else None
+        )
         if memory.customer_id is None:
+            question = (
+                "Please provide the email address used at checkout so I can verify "
+                "that order."
+                if explicit_order_number
+                else "Please provide your order number and the email address used at checkout."
+            )
             return _safe_reply(
-                "Please provide your order number and the email address used at checkout.",
+                question,
                 reason="Customer identity was not verified.",
             )
 
         started_at = time.perf_counter()
+        expected_tool = (
+            _requested_tool(text) if explicit_order_number is not None else None
+        )
+        deterministic_selection = False
         try:
             response = (self.llm_client or LLMClient()).generate(
                 [
@@ -85,11 +124,13 @@ class OrdersAgent:
                         "content": (
                             "You are the orders specialist. Choose exactly one appropriate "
                             "function for an order status lookup, refund request, or order "
-                            "update. Use only the supplied memory to identify likely order "
-                            "numbers; the tool validates ownership and all business rules. "
-                            "Never state or invent order data. If the order number, refund "
-                            "amount/reason, or update details are missing, ask a concise "
-                            "clarifying question without calling a tool."
+                            "update. Use only the supplied message and memory to identify "
+                            "order details; the tool validates ownership and all business "
+                            "rules. Never state or invent order data. For an explicit refund "
+                            "request without an amount, omit amount so the tool can check "
+                            "the remaining refundable balance. Preserve any reason provided "
+                            "by the customer. If update details are missing, do not invent "
+                            "them."
                         ),
                     },
                     {
@@ -107,10 +148,24 @@ class OrdersAgent:
                 tool_choice="auto",
                 temperature=0.0,
             )
-        except LLMClientError:
-            raise
+        except LLMClientError as error:
+            if explicit_order_number is None:
+                raise
+            deterministic_selection = True
+            LOGGER.warning(
+                "Order model unavailable; selecting a tool from the explicit order request.",
+                extra={"error_type": type(error).__name__},
+            )
+            response = LLMResponse(
+                text="",
+                tokens=TokenUsage(0, 0, 0),
+                latency_ms=_elapsed_ms(started_at),
+                tool_calls=[],
+                model="deterministic-order-tools",
+                provider="deterministic",
+            )
 
-        if not response.tool_calls:
+        if not response.tool_calls and explicit_order_number is None:
             return {
                 **_safe_reply(
                     "Please provide the order number and clarify whether you need a "
@@ -124,17 +179,39 @@ class OrdersAgent:
                 "provider": response.provider,
                 "model": response.model,
             }
-        if len(response.tool_calls) != 1:
-            return self._reject_tool_calls(
-                calls=response.tool_calls,
-                response=response,
-                message=message,
-                trace=trace,
-                reason="Only one order tool can be executed per message.",
-                code="multiple_tool_calls",
+        if response.tool_calls:
+            if len(response.tool_calls) != 1:
+                if expected_tool is None:
+                    return self._reject_tool_calls(
+                        calls=response.tool_calls,
+                        response=response,
+                        message=message,
+                        trace=trace,
+                        reason="Only one order tool can be executed per message.",
+                        code="multiple_tool_calls",
+                    )
+                deterministic_selection = True
+                provider_call = _deterministic_tool_call(
+                    expected_tool,
+                    explicit_order_number,
+                    text,
+                )
+            else:
+                provider_call = response.tool_calls[0]
+                if expected_tool is not None and provider_call.name != expected_tool:
+                    deterministic_selection = True
+                    provider_call = _deterministic_tool_call(
+                        expected_tool,
+                        explicit_order_number,
+                        text,
+                    )
+        else:
+            deterministic_selection = explicit_order_number is not None
+            provider_call = _deterministic_tool_call(
+                expected_tool or "get_order_status",
+                explicit_order_number,
+                text,
             )
-
-        provider_call = response.tool_calls[0]
         argument_model = TOOL_ARGUMENT_MODELS.get(provider_call.name)
         if argument_model is None:
             return self._reject_tool_calls(
@@ -146,7 +223,23 @@ class OrdersAgent:
                 code="tool_not_allowed",
             )
 
-        arguments = provider_call.arguments
+        tool_selection_reason = (
+            "Selected deterministically from the explicit order request."
+            if deterministic_selection
+            else "Selected by the orders model using function calling."
+        )
+        arguments = dict(provider_call.arguments)
+        if explicit_order_number is not None:
+            arguments["order_number"] = explicit_order_number
+            if provider_call.name == "issue_refund":
+                extracted_reason = _refund_reason(text)
+                arguments["reason"] = extracted_reason or "Customer requested a refund."
+                arguments["amount"] = _refund_amount(text)
+                provider_call = LLMToolCall(
+                    name=provider_call.name,
+                    arguments=arguments,
+                    id=provider_call.id,
+                )
         idempotency_key, request_hash = _tool_keys(
             f"{message.id}:0",
             provider_call.name,
@@ -177,7 +270,7 @@ class OrdersAgent:
             arguments_json=_json(arguments),
             status="pending",
             result_summary="Tool selected; awaiting validated execution.",
-            reason="Selected by the orders model using function calling.",
+            reason=tool_selection_reason,
             attempt_count=0,
             input_tokens=response.tokens.prompt_tokens,
             output_tokens=response.tokens.completion_tokens,
@@ -228,7 +321,9 @@ class OrdersAgent:
         tool_call.status = "success"
         tool_call.result_json = _json(result)
         tool_call.result_summary = _result_summary(provider_call.name, result)
-        tool_call.reason = "Order tool completed after ownership and policy validation."
+        tool_call.reason = (
+            f"{tool_selection_reason} Tool completed after ownership and policy validation."
+        )
         tool_call.finished_at = datetime.now(timezone.utc)
         tool_call.latency_ms = response.latency_ms + _elapsed_ms(tool_started_at)
         self.db.commit()
@@ -316,9 +411,25 @@ class OrdersAgent:
         if tool_name == "get_order_status":
             return tools.get_order_status(arguments["order_number"])
         if tool_name == "issue_refund":
+            amount = arguments["amount"]
+            if amount is None:
+                order_status = tools.get_order_status(arguments["order_number"])
+                remaining_minor = order_status["remaining_minor"]
+                if remaining_minor <= 0:
+                    if order_status["refund_minor"] > 0:
+                        raise OrderToolError(
+                            "duplicate_refund",
+                            "A refund has already been issued for that order; "
+                            "no refundable balance remains.",
+                        )
+                    raise OrderToolError(
+                        "no_refundable_balance",
+                        "There is no refundable balance remaining for that order.",
+                    )
+                amount = Decimal(remaining_minor) / Decimal(100)
             return tools.issue_refund(
                 order_number=arguments["order_number"],
-                amount=arguments["amount"],
+                amount=amount,
                 reason=arguments["reason"],
                 idempotency_key=idempotency_key,
                 tool_call_id=tool_call_id,
@@ -462,6 +573,60 @@ def _tool_keys(
         f"order-tool:{message_id}".encode("utf-8")
     ).hexdigest()
     return idempotency_key, request_hash
+
+
+def _requested_tool(text: str) -> str:
+    if REFUND_NEGATION_PATTERN.search(text):
+        return "get_order_status"
+    if REFUND_REQUEST_PATTERN.search(text):
+        return "issue_refund"
+    if UPDATE_INTENT_PATTERN.search(text):
+        return "update_order"
+    return "get_order_status"
+
+
+def _deterministic_tool_call(
+    tool_name: str,
+    order_number: str,
+    text: str,
+) -> LLMToolCall:
+    arguments: dict[str, Any] = {"order_number": order_number}
+    if tool_name == "issue_refund":
+        arguments["amount"] = _refund_amount(text)
+        arguments["reason"] = _refund_reason(text) or "Customer requested a refund."
+    return LLMToolCall(name=tool_name, arguments=arguments)
+
+
+def _refund_amount(text: str) -> Decimal | None:
+    without_order = ORDER_NUMBER_PATTERN.sub("", text)
+    match = re.search(
+        r"(?:£\s*|GBP\s*)(\d+(?:[.,]\d{1,2})?)|"
+        r"(\d+(?:[.,]\d{1,2})?)\s*(?:GBP|pounds?)\b",
+        without_order,
+        re.IGNORECASE,
+    )
+    if match is None:
+        return None
+    value = next(group for group in match.groups() if group is not None)
+    return Decimal(value.replace(",", "."))
+
+
+def _refund_reason(text: str) -> str | None:
+    reason = ORDER_NUMBER_PATTERN.sub("", text)
+    reason = re.sub(
+        r"^\s*(?:please\s+)?(?:i\s+(?:want|need|would like)\s+)?"
+        r"(?:to\s+)?(?:request\s+)?(?:a\s+)?refund"
+        r"(?:\s+(?:for|on))?(?:\s+order)?",
+        "",
+        reason,
+        flags=re.IGNORECASE,
+    )
+    reason = re.sub(r"\b(?:again|please)\b", "", reason, flags=re.IGNORECASE)
+    reason = re.sub(r"^\s*(?:because|as|since)\s+", "", reason, flags=re.IGNORECASE)
+    reason = reason.strip(" ,.;:-")
+    if not reason or not re.search(r"[A-Za-z]{3}", reason):
+        return None
+    return reason[:500]
 
 
 def _json(value: Any) -> str:

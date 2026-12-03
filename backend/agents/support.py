@@ -22,4 +22,4 @@ class SupportAgent:
             )
         else:
             question = text
-        return answer_question(question)
+        return answer_question(question, retrieval_query=text)

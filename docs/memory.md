@@ -4,12 +4,17 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Fixed the Phase 4 support regression: history remains available to answer generation but no longer pollutes the retrieval query. Calibrated the default `RAG_MIN_SCORE` to 1.5 based on the relevant return-policy query's 1.9407 reranker score; unrelated electric-scooter and CEO queries scored below -8. The RAG prompt now explicitly requires numeric citations on every factual sentence.
+- RAG results now include status, exact fallback reason, provider/model, and token usage; these fields are persisted in the support trace. Live `/chat` answered the return-policy question with a citation to `data/pdf/returns-policy.pdf`, page 1.
+- Fixed explicit-order handling: the selected tool is determined from the request when needed, the extracted order number overrides model arguments, and a deterministic validated tool call is used if the model returns no tool call or fails. Unspecified refund amounts use the server-verified remaining balance; customer reason text is retained. Duplicate refunds and cross-customer order access are denied without exposing order details.
+- Added Phase 3/4 regression tests for relevant low rerank scores, citation prompting, support retrieval-query separation, trace fallback metadata, explicit refund tool fallback, missing-amount safety, provider failure, duplicate balance, and ownership checks. `.\.venv\Scripts\python.exe -m unittest discover -s backend\tests` passes all 35 tests; backend compilation and `git diff --check` pass.
+- Ran all four requested orchestrator scenarios against a disposable SQLite clone: return policy answered with citations; CAD-UK-100002 refunded for £38.97 with reason “it arrived damaged”; repeat refund denied as already issued; CAD-UK-100004 denied as not found for the identified customer. The first live verification also recorded that £38.97 refund in the original local `app.db`; no payment-gateway request was made.
 - Completed Phase 4: added shared conversation/customer memory, validated API-mode routing, RAG support specialist, function-calling order specialist, database-backed status/refund/update tools, deterministic escalation, and orchestration with persisted agent/tool traces.
 - Added synchronous unauthenticated `POST /chat`, optional body/header idempotency, explicit validation/access/database errors, and `scripts/show_test_orders.py`.
 - Added refund audit records and backward-compatible startup migration for existing `tool_calls`/`agent_traces` schemas. Response citations are persisted so idempotent replays preserve them.
 - Added `ROUTER_MODE=api|finetuned` and `REFUND_LIMIT_GBP`; fine-tuned routing remains reserved for Phase 5. Added final RAG answer normalization for full-width citation brackets and non-breaking hyphens.
 - Added isolated Phase 4 tests for memory and ownership, router output, refund safety/idempotency, model-selected order tools, escalation, orchestration fallback/replay, API registration, the order listing script, and schema migration.
-- Ran Phase 3 and Phase 4 tests through `.\.venv\Scripts\python.exe`: 28 tests pass. Python compilation passed; focused Pylance checks found no new errors (the existing FastAPI `on_event` deprecation warning remains). No live LLM calls or real order mutations were made in Phase 4 tests.
+- Ran Phase 3 and Phase 4 tests through `.\.venv\Scripts\python.exe`: 35 tests pass. Python compilation passed; focused Pylance diagnostics found no issues (the existing FastAPI `on_event` deprecation warning remains).
 - Updated the API, agents, architecture, database, and project context documentation to distinguish implemented Phase 4 behavior from planned features.
 - Implemented Phase 2, part 2 ingestion tooling: Markdown-to-PDF conversion, retrying web-page fetch/cleanup, and product-table CSV export.
 - Added the initial RAG ingestion package: PDF, Markdown, HTML, and CSV row loaders; model-tokenizer chunking (500 tokens, 80 overlap); stable chunk IDs and metadata; CPU BGE embeddings; persistent ChromaDB rebuilds; and a JSON BM25 corpus.
@@ -53,7 +58,7 @@ Last updated: 2026-12-03
 
 - **Current phase:** Phase 4 (Multi-agent system) - complete
 - **Current file:** `docs/memory.md`
-- No work remains in the requested phase.
+- The reported support and orders regressions are fixed and verified; no further Phase 4 work remains.
 
 ## Next
 
@@ -63,7 +68,7 @@ Last updated: 2026-12-03
 
 - Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
 - The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live Gemini API call was made.
-- Phase 4 validation used isolated SQLite databases and mocked provider responses. A live `/chat` request and a real refund were intentionally not run.
+- One local demo `app.db` test run recorded a £38.97 refund for `CAD-UK-100002`; this database-side action does not call a payment gateway. The four repeatable scenario checks used a disposable database clone that was removed after testing.
 - The legacy-schema migration test currently covers SQLite; a PostgreSQL migration has not been exercised.
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
@@ -101,7 +106,7 @@ No real values should be placed in source control.
 | `LLM_API_KEY` | Legacy/generic Groq key fallback |
 | `LLM_PROVIDER` | Selected provider: `groq` or `gemini` |
 | `LLM_MODEL` | Optional provider model override |
-| `RAG_MIN_SCORE` | Minimum cross-encoder score for answering |
+| `RAG_MIN_SCORE` | Minimum cross-encoder score for answering (default `1.5`) |
 | `ROUTER_MODE` | `api` for Phase 4; `finetuned` is reserved for Phase 5 |
 | `REFUND_LIMIT_GBP` | Maximum amount allowed per automated refund |
 | `CHROMA_PATH` | Persistent ChromaDB and BM25 index directory |

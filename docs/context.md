@@ -70,10 +70,10 @@ Overall: Phase 4 complete; 5 of 10 phases complete. About 50% done.
 - [ ] Phase 10: Docker + Deploy + Submission
 
 Current phase: Phase 4 (Multi-agent system) - complete
-Currently working on: Nothing; synchronous chat orchestration, tools, fallback, and citations are implemented
+Currently working on: Phase 4 bug fixes completed; support retrieval, citations, trace metadata, and explicit-order tool handling are verified
 Last file touched: docs/memory.md
 Next step: Wait for the next request; do not start Phase 5
-Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them
+Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them. The local demo database contains the verified £38.97 refund test for CAD-UK-100002.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

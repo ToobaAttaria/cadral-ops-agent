@@ -15,6 +15,7 @@ from backend.agents.memory import AgentMemory, ConversationAccessError, SharedMe
 from backend.agents.orders import OrdersAgent
 from backend.agents.orchestrator import AgentOrchestrator
 from backend.agents.router import RouteDecision, RouterAgent, RouterError, RouterResult
+from backend.agents.support import SupportAgent
 from backend.agents.tools import OrderToolError, OrderTools
 from backend.api.chat import ChatRequest, post_chat
 from backend.config import settings
@@ -29,7 +30,7 @@ from backend.db.models import (
     ToolCall as ToolCallRecord,
 )
 from backend.db.migrations.phase4_tool_call_audit import upgrade
-from backend.llm.client import LLMResponse, TokenUsage, ToolCall
+from backend.llm.client import LLMClientError, LLMResponse, TokenUsage, ToolCall
 from scripts import show_test_orders
 
 
@@ -377,6 +378,198 @@ class PhaseFourTests(unittest.TestCase):
             ).status,
             "denied",
         )
+
+    def test_explicit_refund_uses_tool_even_without_model_tool_call(self):
+        customer, order = self._create_customer_order()
+        _, message, trace = self._create_trace_message(customer)
+        memory = AgentMemory(
+            conversation_id=message.conversation_id,
+            customer_id=customer.id,
+            conversation_history=[],
+            customer_history={},
+        )
+        llm = Mock()
+        llm.generate.return_value = LLMResponse(
+            text="",
+            tokens=TokenUsage(8, 3, 11),
+            latency_ms=14,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+
+        result = OrdersAgent(self.db, llm_client=llm).reply(
+            text=(
+                f"I want a refund for order {order.order_number}, "
+                "it arrived damaged"
+            ),
+            memory=memory,
+            message=message,
+            trace=trace,
+        )
+
+        audit = self.db.scalar(select(ToolCallRecord))
+        refund = self.db.scalar(select(Order))
+        self.assertEqual(result["status"], "success")
+        self.assertIn("A refund of £55.00 was recorded", result["answer"])
+        self.assertEqual(refund.refund_minor, 5500)
+        self.assertEqual(audit.tool_name, "issue_refund")
+        self.assertEqual(audit.status, "success")
+        self.assertEqual(result["tool_calls"][0]["result"]["amount_minor"], 5500)
+        self.assertIn("arrived damaged", audit.arguments_json)
+        self.assertEqual(
+            llm.generate.call_args.kwargs["tool_choice"],
+            "auto",
+        )
+
+    def test_support_uses_current_question_for_retrieval_and_keeps_model_trace(self):
+        customer, _ = self._create_customer_order()
+        memory = AgentMemory(
+            conversation_id="conversation-1",
+            customer_id=customer.id,
+            conversation_history=[
+                {"role": "customer", "content": "What is your return policy?"},
+                {"role": "assistant", "content": "I don't know"},
+                {"role": "customer", "content": "What is your return policy?"},
+            ],
+            customer_history={},
+        )
+        answer = {
+            "answer": "I don't know",
+            "citations": [],
+            "confidence": 0.0,
+            "status": "fallback",
+            "reason": "Top rerank score 1.9407 is below RAG_MIN_SCORE=3.0000.",
+            "tokens": {"prompt": 4, "completion": 2, "total": 6},
+            "latency_ms": 24,
+            "provider": "groq",
+            "model": "mock-model",
+        }
+        with patch("backend.agents.support.answer_question", return_value=answer) as rag:
+            result = SupportAgent().reply("What is your return policy?", memory)
+
+        self.assertEqual(result, answer)
+        self.assertEqual(
+            rag.call_args.kwargs["retrieval_query"],
+            "What is your return policy?",
+        )
+        self.assertIn("Recent conversation:", rag.call_args.args[0])
+
+    def test_refund_ignores_model_amount_when_customer_provided_none(self):
+        customer, order = self._create_customer_order()
+        _, message, trace = self._create_trace_message(customer)
+        memory = AgentMemory(
+            conversation_id=message.conversation_id,
+            customer_id=customer.id,
+            conversation_history=[],
+            customer_history={},
+        )
+        llm = Mock()
+        llm.generate.return_value = LLMResponse(
+            text="",
+            tokens=TokenUsage(8, 3, 11),
+            latency_ms=14,
+            tool_calls=[
+                ToolCall(
+                    name="issue_refund",
+                    arguments={
+                        "order_number": order.order_number,
+                        "amount": 1,
+                        "reason": "Model guessed a reason",
+                    },
+                )
+            ],
+            model="mock-model",
+            provider="groq",
+        )
+
+        result = OrdersAgent(self.db, llm_client=llm).reply(
+            text=f"Please refund order {order.order_number}, it arrived damaged",
+            memory=memory,
+            message=message,
+            trace=trace,
+        )
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["tool_calls"][0]["result"]["amount_minor"], 5500)
+        self.assertEqual(
+            result["tool_calls"][0]["arguments"]["reason"],
+            "it arrived damaged",
+        )
+
+    def test_explicit_order_uses_tool_when_model_call_fails(self):
+        customer, order = self._create_customer_order()
+        _, message, trace = self._create_trace_message(customer)
+        memory = AgentMemory(
+            conversation_id=message.conversation_id,
+            customer_id=customer.id,
+            conversation_history=[],
+            customer_history={},
+        )
+        llm = Mock()
+        llm.generate.side_effect = LLMClientError("provider unavailable")
+
+        result = OrdersAgent(self.db, llm_client=llm).reply(
+            text=f"Please refund order {order.order_number}",
+            memory=memory,
+            message=message,
+            trace=trace,
+        )
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["provider"], "deterministic")
+        self.assertIn("refund", result["answer"])
+        self.assertEqual(result["tool_calls"][0]["status"], "success")
+        self.assertEqual(
+            result["tool_calls"][0]["reason"],
+            "Selected deterministically from the explicit order request. "
+            "Tool completed after ownership and policy validation.",
+        )
+
+    def test_orchestrator_persists_rag_fallback_reason_and_model_usage(self):
+        response = LLMResponse(
+            text='{"intent":"support","confidence":0.95,"reason":"Policy question"}',
+            tokens=TokenUsage(10, 5, 15),
+            latency_ms=20,
+            tool_calls=[],
+            model="router-model",
+            provider="groq",
+        )
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.95,
+                reason="Policy question",
+            ),
+            response=response,
+        )
+        support = Mock()
+        support.reply.return_value = {
+            "answer": "I don't know",
+            "citations": [],
+            "confidence": 0.0,
+            "status": "fallback",
+            "reason": "The LLM said I don't know.",
+            "tokens": {"prompt": 8, "completion": 2, "total": 10},
+            "latency_ms": 31,
+            "provider": "groq",
+            "model": "rag-model",
+        }
+
+        result = AgentOrchestrator(
+            self.db,
+            router=router,
+            support=support,
+        ).handle_message("webchat", None, "What is your return policy?")
+
+        support_step = result["trace"]["steps"][1]
+        self.assertEqual(support_step["status"], "fallback")
+        self.assertEqual(support_step["reason"], "The LLM said I don't know.")
+        self.assertEqual(support_step["input_tokens"], 8)
+        self.assertEqual(support_step["output_tokens"], 2)
+        self.assertEqual(support_step["provider"], "groq")
+        self.assertEqual(support_step["model"], "rag-model")
 
     def test_escalation_signal_creates_human_follow_up_record(self):
         customer, _ = self._create_customer_order()

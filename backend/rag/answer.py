@@ -1,3 +1,4 @@
+import logging
 import re
 import time
 from math import exp
@@ -9,6 +10,7 @@ from backend.rag.retriever import HybridRetriever
 
 
 UNKNOWN_ANSWER = "I don't know"
+LOGGER = logging.getLogger(__name__)
 CITATION_GROUP_PATTERN = re.compile(
     r"\[(\s*\d+(?:\s*[,;，；]\s*\d+)*\s*)\]"
     r"|【(\s*\d+(?:\s*[,;，；]\s*\d+)*\s*)】"
@@ -19,6 +21,7 @@ CITATION_GROUP_PATTERN = re.compile(
 def answer_question(
     question: str,
     *,
+    retrieval_query: str | None = None,
     retriever: HybridRetriever | None = None,
     llm_client: LLMClient | None = None,
     debug_callback: Callable[[str], None] | None = None,
@@ -27,31 +30,38 @@ def answer_question(
         raise ValueError("Question must not be empty.")
 
     started_at = time.perf_counter()
-    chunks = (retriever or HybridRetriever()).retrieve(question)
+    search_query = retrieval_query if retrieval_query is not None else question
+    if not search_query.strip():
+        raise ValueError("Retrieval query must not be empty.")
+    chunks = (retriever or HybridRetriever()).retrieve(search_query)
     _debug_retrieval(chunks, debug_callback)
     if not chunks:
-        _debug(debug_callback, "Fallback: below threshold; no chunks were retrieved.")
-        return _unknown_result(_elapsed_ms(started_at))
+        reason = "No chunks were retrieved."
+        _debug(debug_callback, f"Fallback: below threshold; {reason}")
+        return _unknown_result(_elapsed_ms(started_at), reason=reason)
     if float(chunks[0]["score"]) < settings.rag_min_score:
+        reason = (
+            f"Top rerank score {float(chunks[0]['score']):.4f} is below "
+            f"RAG_MIN_SCORE={settings.rag_min_score:.4f}."
+        )
         _debug(
             debug_callback,
-            "Fallback: below threshold; "
-            f"top rerank score {float(chunks[0]['score']):.4f} "
-            f"is less than RAG_MIN_SCORE={settings.rag_min_score:.4f}.",
+            f"Fallback: below threshold; {reason}",
         )
-        return _unknown_result(_elapsed_ms(started_at))
+        return _unknown_result(_elapsed_ms(started_at), reason=reason)
 
     messages = [
         {
             "role": "system",
             "content": (
-                "Answer the user using only the supplied source excerpts. "
-                "Do not add facts, assumptions, or outside knowledge. Cite factual "
-                "claims using only excerpt numbers that are present. Citation formats "
-                "include [1], [1][2], [1, 2], and 【1】【2】. A citation may follow "
-                "the supported sentence or be grouped at the end of the answer when "
-                "the cited excerpts support the full answer. If the excerpts do not "
-                "support an answer, reply exactly: I don't know"
+                "Answer in 1-3 concise sentences using only the supplied excerpts. "
+                "Do not add facts, assumptions, or outside knowledge. Every factual "
+                "sentence must end with an exact numeric citation such as [1] or [1][2], "
+                "using only the excerpt numbers shown. Source names without numeric "
+                "citations are not citations. Example: 'You may return an eligible item "
+                "within 30 calendar days after delivery [1].' If you cannot cite every "
+                "factual sentence, or the excerpts do not support an answer, reply "
+                "exactly: I don't know"
             ),
         },
         {
@@ -66,19 +76,25 @@ def answer_question(
     answer_text = _normalize_final_answer(response.text.strip())
     _debug(debug_callback, f"RAW LLM OUTPUT:\n{response.text}")
     if answer_text.casefold().rstrip(".") == UNKNOWN_ANSWER.casefold():
-        _debug(debug_callback, "Fallback: LLM said I don't know.")
-        return _unknown_result(_elapsed_ms(started_at), response)
+        reason = "The LLM said I don't know."
+        _debug(debug_callback, f"Fallback: {reason}")
+        return _unknown_result(_elapsed_ms(started_at), reason=reason, response=response)
 
     citations, validation_error = _validated_citations(answer_text, chunks)
     if citations is None:
-        _debug(debug_callback, f"Fallback: citation validation failed; {validation_error}")
-        return _unknown_result(_elapsed_ms(started_at), response)
+        reason = f"Citation validation failed: {validation_error}"
+        _debug(debug_callback, f"Fallback: {reason}")
+        return _unknown_result(_elapsed_ms(started_at), reason=reason, response=response)
     return {
         "answer": answer_text,
         "citations": citations,
         "confidence": _confidence(float(chunks[0]["score"])),
+        "status": "success",
+        "reason": "Grounded answer passed citation validation.",
         "tokens": response.tokens.as_dict(),
         "latency_ms": _elapsed_ms(started_at),
+        "provider": response.provider,
+        "model": response.model,
     }
 
 
@@ -191,18 +207,25 @@ def _confidence(score: float) -> float:
 
 def _unknown_result(
     latency_ms: int,
+    *,
+    reason: str,
     response: LLMResponse | None = None,
 ) -> dict[str, Any]:
+    LOGGER.info("RAG answer fallback: %s", reason)
     return {
         "answer": UNKNOWN_ANSWER,
         "citations": [],
         "confidence": 0.0,
+        "status": "fallback",
+        "reason": reason,
         "tokens": (
             response.tokens.as_dict()
             if response is not None
             else {"prompt": 0, "completion": 0, "total": 0}
         ),
         "latency_ms": latency_ms,
+        "provider": response.provider if response is not None else None,
+        "model": response.model if response is not None else None,
     }
 
 

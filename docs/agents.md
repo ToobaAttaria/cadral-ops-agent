@@ -11,11 +11,16 @@ up to four recent messages.
 
 The router returns `support`, `orders`, or `escalation`; confidence below 0.75
 and deterministic anger/fraud/legal/safety signals go to escalation. Support
-calls the Phase 3 RAG answerer. The orders LLM selects one function call from
-`get_order_status`, `issue_refund`, and `update_order`; server-side code checks
-customer ownership, delivered status, GBP, the configured per-refund limit,
-remaining order balance, and refund idempotency. Order updates are restricted
-to `status`, `carrier`, `tracking_number`, and `estimated_delivery_at`.
+uses the current message as the retrieval query while preserving conversation
+context for answer generation. RAG fallback reasons, provider/model, and token
+usage are included in the support trace. The orders LLM selects one function
+call from `get_order_status`, `issue_refund`, and `update_order`; when an order
+number is explicit, a deterministic tool selection is used if the model declines
+or cannot make the call. A refund without a customer-provided amount uses the
+verified remaining balance. Server-side code checks customer ownership,
+delivered status, GBP, the configured per-refund limit, remaining balance, and
+refund idempotency. Order updates are restricted to `status`, `carrier`,
+`tracking_number`, and `estimated_delivery_at`.
 Escalations are persisted with a short conversation summary. Trace, tool-call,
 message, and response citation data are stored for replay.
 Refunds update the local database and audit records only; no payment-gateway

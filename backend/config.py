@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     router_mode: Literal["api", "finetuned"] = "api"
     refund_limit_gbp: Decimal = Decimal("100.00")
-    rag_min_score: float = 3.0
+    rag_min_score: float = 1.5
     chroma_path: str = "./chroma_db"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     jwt_secret: str = "change-me-in-development"

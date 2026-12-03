@@ -40,10 +40,17 @@ ORDER_TOOL_SCHEMAS: list[dict[str, Any]] = [
                         "type": "string",
                         "pattern": "^CAD-UK-[0-9]{6}$",
                     },
-                    "amount": {"type": "number", "exclusiveMinimum": 0},
+                    "amount": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": (
+                            "Optional. If omitted, use the order's remaining refundable "
+                            "balance after ownership and policy checks."
+                        ),
+                    },
                     "reason": {"type": "string", "minLength": 1, "maxLength": 500},
                 },
-                "required": ["order_number", "amount", "reason"],
+                "required": ["order_number", "reason"],
             },
         },
     },
