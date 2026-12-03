@@ -4,7 +4,7 @@ Last updated: 2026-12-03
 
 ## Completed
 
-- Implemented Phase 7B conversation data and live web chat. Added admin/agent-only `GET /api/v1/conversations` with status, channel, assignment, and text filters plus bounded pagination and latest-message previews; added protected detail retrieval with ordered messages, sender, status, channel, and timestamps. Legacy `webchat` values are exposed as `web`; no schema migration was needed.
+- Implemented Phase 7B conversation data and live web chat, committed on `main` as `e4b77c7`. Added admin/agent-only `GET /api/v1/conversations` with status, channel, assignment, and text filters plus bounded pagination and latest-message previews; added protected detail retrieval with ordered messages, sender, status, channel, and timestamps. Legacy `webchat` values are exposed as `web`; no schema migration was needed.
 - Added public `POST /api/v1/chat/stream` using SSE and preserved `POST /chat`. Both routes share request validation, idempotency, orchestration, persistence, and error mapping. The stream emits incremental token frames only after the normal pipeline has validated and persisted the reply, followed by a `done` event containing message/conversation IDs and citations.
 - Added public `/chat` with a channel=`web` request, streamed text display, and source citations. Replaced the dashboard Conversations placeholder with searchable/filterable/paginated left-side inbox, selected message history, channel/status badges, and five-second list/detail refresh.
 - Added mocked conversation API tests for admin/agent access, unauthenticated `401`, forbidden `403`, filters, pagination, message ordering/status/timestamps, missing conversations, and public SSE event framing. The first focused test run showed `TypeError: can't compare offset-naive and offset-aware datetimes`; detail ordering now normalizes timestamps before comparing. First frontend lint showed `react-hooks/set-state-in-effect` for effect-triggered fetches/state clearing; initial loads are scheduled and stale detail is hidden by the selected ID. All 79 backend tests and 5 fine-tuning tests pass from empty temporary directories; frontend lint and production build pass.
@@ -103,14 +103,14 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 7B (conversation data workspace and streaming web chat)
+- **Current phase:** Phase 7B complete (conversation data workspace and streaming web chat)
 - **Current files:** `backend/api/conversations.py`, `backend/api/chat.py`, `frontend/app/chat/page.tsx`, `frontend/app/dashboard/conversations/page.tsx`, `frontend/lib/api.ts`, and phase tests/docs.
 - Phase 7B validation passes: 79 backend tests, 5 fine-tuning tests, frontend lint, frontend production build, Pylance diagnostics, and `git diff --check`. Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Commit completed Phase 7B on main; defer remaining Phase 7 analytics, trace, and reply-review work until requested.
+1. Defer remaining Phase 7 analytics, trace, and reply-review work until requested.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs

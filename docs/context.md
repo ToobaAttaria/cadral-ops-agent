@@ -86,9 +86,9 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [ ] Phase 10: Docker + Deploy + Submission
 
 Current phase: Phase 7B (live conversations and streaming)
-Currently working on: Implemented admin/agent-only conversation list/detail APIs with channel, status, search, assignment filters, pagination, latest message summaries, and ordered message status/timestamps. Added public `POST /api/v1/chat/stream` SSE while preserving public `POST /chat`; only validated and persisted reply text is streamed. Added the public `/chat` page and protected polling Conversations workspace with web/email and pending approval/escalated/resolved badges.
+Currently working on: Phase 7B is complete and committed as `e4b77c7`. It includes admin/agent-only conversation list/detail APIs with channel, status, search, assignment filters, pagination, latest message summaries, and ordered message status/timestamps; public `POST /api/v1/chat/stream` SSE while preserving public `POST /chat`; the public `/chat` page; and the protected polling Conversations workspace with web/email and pending approval/escalated/resolved badges.
 Last file touched: `docs/context.md`
-Next step: Commit Phase 7B on main; defer remaining Phase 7 dashboard work until requested.
+Next step: Continue remaining Phase 7 dashboard work only when requested.
 Blockers / bugs: Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
 
 ## 5. Update rule (MANDATORY)
