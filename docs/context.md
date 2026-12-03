@@ -45,7 +45,10 @@ cadral-ops-agent/
 │   └── seed.py
 ├── scripts/         (ingestion utilities and test-order listing)
 ├── frontend/        (Next.js dashboard)
-├── finetune/        (dataset, Colab notebook, benchmark)
+├── finetune/        (dataset, Colab notebook, benchmark, comparison)
+│   ├── data/        (generated JSONL classifier dataset)
+│   ├── results/     (API and Colab benchmark JSON)
+│   └── tests/       (fine-tuning script tests)
 ├── evals/           (50+ test cases, run_evals.py)
 ├── data/            (PDF sources/outputs, docs, web pages, CSVs)
 ├── docker-compose.yml
@@ -55,7 +58,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 4 complete; 5 of 10 phases complete. About 50% done.
+Overall: Phase 4 complete; Phase 5 fine-tuning implementation in progress. 5 of 10 phases complete, about 50% done.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -69,11 +72,11 @@ Overall: Phase 4 complete; 5 of 10 phases complete. About 50% done.
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 4 (Multi-agent system) - complete
-Currently working on: Phase 4 bug fixes completed; support retrieval, citations, trace metadata, and explicit-order tool handling are verified
+Current phase: Phase 5 (Fine-tuning)
+Currently working on: Dataset generation, API benchmarking, and the comparison report are complete. Groq `openai/gpt-oss-20b` scored 87.86% on 140 test messages (1,511.7 ms average; free-tier cost estimate $0); two unparseable outputs count as incorrect. Colab T4 training/evaluation and the Hugging Face push remain.
 Last file touched: docs/memory.md
-Next step: Wait for the next request; do not start Phase 5
-Blockers / bugs: Two configured web URLs currently return HTTP 404; fetch script reports and skips them. The local demo database contains the verified £38.97 refund test for CAD-UK-100002.
+Next step: Run the Colab notebook, copy `colab.json` into `finetune/results/`, rerun the comparison; do not start Phase 6.
+Blockers / bugs: No large model has been downloaded or run locally. Colab results are pending a user-run T4 session; the API benchmark counted two unparseable outputs as invalid.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

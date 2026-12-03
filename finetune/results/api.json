@@ -1,0 +1,34 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "model_type": "api",
+  "model_size": "Hosted API (size not disclosed)",
+  "sample_count": 140,
+  "accuracy": 0.8785714285714286,
+  "per_class": {
+    "support": {
+      "precision": 0.9361702127659575,
+      "recall": 0.9361702127659575,
+      "support": 47
+    },
+    "orders": {
+      "precision": 0.8070175438596491,
+      "recall": 1.0,
+      "support": 46
+    },
+    "escalation": {
+      "precision": 0.9705882352941176,
+      "recall": 0.7021276595744681,
+      "support": 47
+    }
+  },
+  "invalid_predictions": 2,
+  "avg_latency_ms": 1511.7285714285715,
+  "average_prompt_tokens": 172.81428571428572,
+  "average_completion_tokens": 88.92857142857143,
+  "cost_per_1000_requests_usd": 0.0,
+  "input_price_per_million_usd": 0.0,
+  "output_price_per_million_usd": 0.0,
+  "cost_note": "Free-tier API billing is estimated as $0. Set GROQ_INPUT_PRICE_PER_MILLION_USD and GROQ_OUTPUT_PRICE_PER_MILLION_USD for a paid-equivalent estimate.",
+  "measured_at": "2026-12-03T10:03:32.994052+00:00"
+}

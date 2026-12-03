@@ -4,6 +4,13 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 5 fine-tuning assets: a resumable, deduplicating API dataset generator; a Colab-only Unsloth/Qwen2.5-1.5B-Instruct 4-bit LoRA classifier notebook; the Groq held-out benchmark; and the JSON-to-Markdown comparison report.
+- Generated and verified 700 synthetic examples balanced across support (234), orders (233), and escalation (233), split deterministically into 560 train and 140 test rows. Verified no duplicate text or detected email/phone contact details.
+- Benchmarked the configured `openai/gpt-oss-20b` Groq model on all 140 test rows: 87.86% accuracy, 1,511.7 ms average latency, and $0/1,000 requests at the free-tier default. Two responses produced no parseable label and count as invalid/incorrect; per-class metrics are in `finetune/results/api.json`.
+- Fixed the benchmark's initial empty-output failure: the 8-token generation cap was consumed by the model's reasoning (finish reason `length`), leaving response text empty. Increasing the cap to 256 returned labels; the final run completed with 2 invalid outputs.
+- Generated `finetune/results.md` from the API benchmark. The Colab base/fine-tuned comparison rows will appear after a user-run Colab session saves `colab.json`.
+- Added focused fine-tuning tests for stratification, dataset privacy filtering, classification metrics, cost configuration, and comparison-result parsing. The 5-test fine-tuning suite and 35-test backend suite pass; notebook JSON and code cells parse.
+- Added optional `GROQ_INPUT_PRICE_PER_MILLION_USD` and `GROQ_OUTPUT_PRICE_PER_MILLION_USD` settings, defaulting to zero for free-tier cost estimates.
 - Fixed the Phase 4 support regression: history remains available to answer generation but no longer pollutes the retrieval query. Calibrated the default `RAG_MIN_SCORE` to 1.5 based on the relevant return-policy query's 1.9407 reranker score; unrelated electric-scooter and CEO queries scored below -8. The RAG prompt now explicitly requires numeric citations on every factual sentence.
 - RAG results now include status, exact fallback reason, provider/model, and token usage; these fields are persisted in the support trace. Live `/chat` answered the return-policy question with a citation to `data/pdf/returns-policy.pdf`, page 1.
 - Fixed explicit-order handling: the selected tool is determined from the request when needed, the extracted order number overrides model arguments, and a deterministic validated tool call is used if the model returns no tool call or fails. Unspecified refund amounts use the server-verified remaining balance; customer reason text is retained. Duplicate refunds and cross-customer order access are denied without exposing order details.
@@ -56,13 +63,14 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 4 (Multi-agent system) - complete
+- **Current phase:** Phase 5 (Fine-tuning)
 - **Current file:** `docs/memory.md`
-- The reported support and orders regressions are fixed and verified; no further Phase 4 work remains.
+- The dataset, API benchmark, comparison report, and fine-tuning tooling are complete. Colab T4 training/evaluation and the Hub push remain to be run in Colab; no large model was downloaded or run locally.
 
 ## Next
 
-1. Wait for the next request. Do not start Phase 5.
+1. Run `finetune/train_colab.ipynb` on a free Colab T4, then copy the downloaded `colab.json` into `finetune/results/` and rerun the comparison.
+2. Do not start Phase 6 until Phase 5 is complete.
 
 ## Known Bugs
 
@@ -75,6 +83,8 @@ Last updated: 2026-12-03
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Authentication, streaming, channel adapters, Slack delivery, and the dashboard are not implemented in Phase 4.
+- The Colab training/evaluation and Hugging Face adapter push are not yet executed; the notebook reads `HF_TOKEN` from Colab Secrets and does not print it.
+- The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.
 
 ## Decisions Made
 
@@ -109,6 +119,8 @@ No real values should be placed in source control.
 | `RAG_MIN_SCORE` | Minimum cross-encoder score for answering (default `1.5`) |
 | `ROUTER_MODE` | `api` for Phase 4; `finetuned` is reserved for Phase 5 |
 | `REFUND_LIMIT_GBP` | Maximum amount allowed per automated refund |
+| `GROQ_INPUT_PRICE_PER_MILLION_USD` | Optional paid-equivalent input token price for API benchmark estimates |
+| `GROQ_OUTPUT_PRICE_PER_MILLION_USD` | Optional paid-equivalent output token price for API benchmark estimates |
 | `CHROMA_PATH` | Persistent ChromaDB and BM25 index directory |
 | `EMBEDDING_MODEL` | Sentence-transformer embedding model |
 | `SUPABASE_URL` | Hosted Supabase database/API URL |

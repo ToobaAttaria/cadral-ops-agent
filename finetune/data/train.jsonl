@@ -1,0 +1,560 @@
+{"text": "What are your return policies for eletronics?", "label": "support"}
+{"text": "Can I get a discount if I buy in bulk?", "label": "support"}
+{"text": "I changed my shipping address after placing the order. It still says the original address. When will it update?", "label": "orders"}
+{"text": "Where is my package? I ordered it a week ago and still havent received it...", "label": "orders"}
+{"text": "I can't log into my account, what should I do? I've tried resetting my pass.", "label": "support"}
+{"text": "I tried to add a gift card to my cart but it didn't work. Why?", "label": "support"}
+{"text": "Can you track my package? I ordered on Monday and no updates.", "label": "orders"}
+{"text": "The item I received is a safety risk – it could cause injury. I demand a recall and a refund.", "label": "escalation"}
+{"text": "Can I pay with Apple Pay?", "label": "support"}
+{"text": "Do you accept credit cards or only PayPal?", "label": "support"}
+{"text": "I'm not sure if the size chart is accurate for the jacket I bought. The sleeve length seems off. Can you explain how the measurements work?", "label": "support"}
+{"text": "I can't find the payment options for my purchase. What methods do you accept?", "label": "support"}
+{"text": "I need to cancel my order #55555 before it ships. Is that still possible?", "label": "orders"}
+{"text": "This item poses a serious safety risk; I am requesting an immediate recall and compensation for damages.", "label": "escalation"}
+{"text": "This is a safety issue: the product I bought is defective and could cause injury. I want a refund and you must investigate.", "label": "escalation"}
+{"text": "The tracking says my parcel is in the warehouse, but it's been three days. Why the holdup?", "label": "orders"}
+{"text": "I need to know if my order was shipped today. The system only says 'processing'.", "label": "orders"}
+{"text": "I got a notification that my order shipped, but no tracking number. Why is that?", "label": "support"}
+{"text": "Your system is showing a duplicate charge, I will dispute this with my bank. Stop messing up my finances.", "label": "escalation"}
+{"text": "I have evidence that the product I received is counterfeit. I want a full refund and investigation.", "label": "escalation"}
+{"text": "I placed an order yesterday but I still have no tracking number. What's the hold-up?", "label": "orders"}
+{"text": "I ordered a laptop and it arrived damaged. I need a replacment ASAP.", "label": "orders"}
+{"text": "Do you ship to rural areas? I live in a small town and I'm not sure if I can get my order delivered?", "label": "support"}
+{"text": "I've got a problem with my recent purchase – I ordered a phone case, but the colour is wrong. Can I change it?", "label": "orders"}
+{"text": "My tracking number shows the package is still in transit, but I haven't received any updates. Where is it? Is it lost?", "label": "orders"}
+{"text": "I have evidence of fraud in my acccount, please secure my profile.", "label": "escalation"}
+{"text": "Hey, can you tell me where my order 12345 is? It's been a week and the tracking says delayed.", "label": "orders"}
+{"text": "Please investigate the unauthorized transaction on my account; I will report to the authorities if not resolved.", "label": "escalation"}
+{"text": "I want to know the estimated delivery time for a product shipped from France.", "label": "support"}
+{"text": "Your product is contaminated. I am filing a health complaint and will seek compensation.", "label": "escalation"}
+{"text": "I've received a package with a broken seal. This is dangerous. If I don't get a refund, I will take legal action.", "label": "escalation"}
+{"text": "Is there a warranty on the electronics I bought?", "label": "support"}
+{"text": "This is a serious breach of contract; I demand a full refund or legal action will ensue.", "label": "escalation"}
+{"text": "I have evidence that my credit card details were used without my consent. I will report this fraud to the bank and pursue legal action.", "label": "escalation"}
+{"text": "My tracking numbr hasn't moved in days, what is going on??", "label": "orders"}
+{"text": "Could you tell me if there are any ongoing promotions for the winter collection?", "label": "support"}
+{"text": "I just bought a jacket from your site but the size listed was wrong. I need to know how to exchane it before it ships. The site says it's not possible, but I think it should be. Also, can you tell me why my promo code didn't work? I'm really frustated.", "label": "support"}
+{"text": "I was promised a refund but I still don't see the money in my account. When will it arrive?", "label": "orders"}
+{"text": "Where is my order? I have been waiting for over a week and no updates.", "label": "orders"}
+{"text": "This product is dangerous, I'm going to report it to authorities.", "label": "escalation"}
+{"text": "I think I was charged twice for the same order. How do I check and fix this?", "label": "support"}
+{"text": "Did you shippd my order yet? I haven't received any tracking info.", "label": "orders"}
+{"text": "Your customer service has been ignoring my emails for weeks. I am prepared to take legal action.", "label": "escalation"}
+{"text": "I have been waiting for weeks and your tracking system shows nothing. I will file a complaint with the regulator if this isn't fixed.", "label": "escalation"}
+{"text": "Can you confirm if my payment was successful for order 778899?", "label": "orders"}
+{"text": "How do I reset my account password?", "label": "support"}
+{"text": "I will take legal action if you fail to correct the billing error on my last invoice.", "label": "escalation"}
+{"text": "Can you tell me where my parcel is? I'm getting really annoyed.", "label": "orders"}
+{"text": "I placed an order yesterday and it's still pending. Is there a problem with payment?", "label": "orders"}
+{"text": "Your return policy is a scam. I want a full refund or I will take this to the Better Business Bureau.", "label": "escalation"}
+{"text": "I need help understanding the promo code I received; it doesn't seem to apply.", "label": "support"}
+{"text": "I will report your company to the consumer protection agency if I don't get a response.", "label": "escalation"}
+{"text": "My order is still pending, can you expedite shipping?", "label": "orders"}
+{"text": "I am threatening to post a negative review and notify regulators if this issue isn't addressed.", "label": "escalation"}
+{"text": "I need to cancel order 54321, it's no longer needed.", "label": "orders"}
+{"text": "I found a counterfeit item in my shipment, this is unacceptable. I will take legal action if you don't fix this.", "label": "escalation"}
+{"text": "This item is dangerous; it has a safety warning that was not mentioned. I need to report this to the authorities.", "label": "escalation"}
+{"text": "Your site says my order is out for delivery, but I never got a notification. Why did you not email me? I need to know where it is.", "label": "orders"}
+{"text": "I have reported this issue to the regulator and will take legal action if no response.", "label": "escalation"}
+{"text": "If you don't correct the wrong delivery address immediately, I'll report you to the consumer protection agency.", "label": "escalation"}
+{"text": "What are the payment methods accepted on your site?", "label": "support"}
+{"text": "The product description says it is waterproof, but it got damaged after one use. Is it covered?", "label": "support"}
+{"text": "Can you explain your return policy for items that are damaged?", "label": "support"}
+{"text": "Your company is selling counterfeit products. If this continues, I'll report you to the FCA and take legal action.", "label": "escalation"}
+{"text": "I have a safety concern about the product. If not addressed, I'll contact the health authority.", "label": "escalation"}
+{"text": "What are the accepted payment methods for international orders?", "label": "support"}
+{"text": "If you do not resolve this issue within 48 hours, I will be forced to take legal action against your company.", "label": "escalation"}
+{"text": "When will my refund for order #33445 be processed? I have not seen the amount in my account. Is it delayed?", "label": "orders"}
+{"text": "I need to change the delivery address for my order 11223.", "label": "orders"}
+{"text": "The packaging I received was ripped and exposed a sharp edge – this is a safety risk. Fix this.", "label": "escalation"}
+{"text": "I have proof of fraud; please delete my account or I will report to the police.", "label": "escalation"}
+{"text": "I have already initiated a chargeback with my bank for the wrong item I received; please stop further attempts to charge me.", "label": "escalation"}
+{"text": "What are the available payment methods for my order?", "label": "support"}
+{"text": "I noticed a suspicious login on my account, please investigate immediately. I will report this to the authorities if this isn't resolved.", "label": "escalation"}
+{"text": "My order #33445 was delayed and I need it urgently. Can you expedite shipping?", "label": "orders"}
+{"text": "How do I apply the promo code 'SAVE10' to my cart?", "label": "support"}
+{"text": "My account was logged in from a new device and I suspect unauthorized access. How do I secure it?", "label": "support"}
+{"text": "Can anyone tell me where my order #12345 is? I was told it would arrive yesterday, but nothing shows up. Is there a delay?", "label": "orders"}
+{"text": "The product I received has a defect that could cause injury. I want it replaced and a safety inspection. Please handle this seriously.", "label": "escalation"}
+{"text": "I received the wrong item in my order 4567. I need to know how to return it.", "label": "orders"}
+{"text": "Where is my order? It's been two weeks and I haven't received anything!", "label": "orders"}
+{"text": "I demand a full refund and comp for the delay.", "label": "escalation"}
+{"text": "I need to know why my order hasn't shipped yet, it's been 3 days.", "label": "orders"}
+{"text": "My order was delayed, can u give me a new ETA?", "label": "orders"}
+{"text": "I have been charged twice for the same order, and I suspect fraud. Please resolve this immediately or I will file a chargeback.", "label": "escalation"}
+{"text": "Why hasn't my order shipped? I placed it last Friday and now it's Monday. I need a status update and a new shipping date.", "label": "orders"}
+{"text": "I need to cancel order #54321 before it ships, but I can't find the option on the website.", "label": "orders"}
+{"text": "I was scammed by this seller, I will sue if I don't get my money back.", "label": "escalation"}
+{"text": "I need to cancel my order #23456 before it ships. Please confirm.", "label": "orders"}
+{"text": "I am threatening legal action if the defective item is not replaced.", "label": "escalation"}
+{"text": "What is the discount code for the summer sale?", "label": "support"}
+{"text": "I think I received the wrong item. I ordered a phone case but got a charger. Please fix this.", "label": "orders"}
+{"text": "My order number 987654 is still pending after 3 weeks. I have no idea where it is. Is it lost? I need to know ASAP.", "label": "orders"}
+{"text": "Can you change the shipping address for my order 112233 to 4th Street, London?", "label": "orders"}
+{"text": "My order was marked as delivered, but I never received it. I want to file a claim.", "label": "orders"}
+{"text": "I'm concerned about a possible data breach; I need to know how you are protecting my personal info.", "label": "escalation"}
+{"text": "I received my order but the wrong colour was sent. Can I exchange it?", "label": "orders"}
+{"text": "Can you cancel my order for the blue hoodie? I just realized I don't need it.", "label": "orders"}
+{"text": "Hi, I placed an order last week but I still haven't received any traking info. Can you tell me where it is?", "label": "orders"}
+{"text": "I placed an order last week, why hasn't it shipped yet?", "label": "orders"}
+{"text": "I need to cancle my order ASAP, it's no longer needed.", "label": "orders"}
+{"text": "My order #12345 is still listed as 'processing' after a month. When will it ship?", "label": "orders"}
+{"text": "My package was marked delivered but I never received it. What do I do?", "label": "orders"}
+{"text": "I ordered a pair of shoes and they arrived with a broken laces. What is the return process? I want to send them back.", "label": "orders"}
+{"text": "Is there a discount available for bulk purchases of 10 units?", "label": "support"}
+{"text": "I want to cancel order 9876 before it ships. Can you do that?", "label": "orders"}
+{"text": "Can I return the watch I ordered because it's defective?", "label": "orders"}
+{"text": "Can you tell me when my package will arrive? I've been waiting forad.", "label": "orders"}
+{"text": "The delivery was late, but I still received my item. Is there a way to get a discount for the delay? I’m not happy.", "label": "support"}
+{"text": "I was promised delivery on Monday but it's Friday and nothing shows up. When will my order arrive?", "label": "orders"}
+{"text": "Is free shipping available for orders over £50?", "label": "support"}
+{"text": "Please confirm you will issue a refund or I will request a chargeback.", "label": "escalation"}
+{"text": "Can you explain your return policy for damged items?", "label": "support"}
+{"text": "This product poses a safety risk; I expect a full recall and will inform regulatory bodies if not handled.", "label": "escalation"}
+{"text": "How do I update my email adress in the account?", "label": "support"}
+{"text": "The packaging of the product was damaged and exposed me to a sharp edge. I’m concerned about safety. I want a refund and to know how you handle such incidents.", "label": "escalation"}
+{"text": "What is the estimted delivery time for orders shipped from Germany?", "label": "support"}
+{"text": "I never received a tracking number and I'm going to dispute this transaction with my credit card company.", "label": "escalation"}
+{"text": "I need to know the status of my return shipping. My package hasn't arrived at your warehouse.", "label": "orders"}
+{"text": "How do I reset my password on my account?", "label": "support"}
+{"text": "Where's my order #12345? It's been 10 days and I still haven't received it.", "label": "orders"}
+{"text": "I was charged twice for the same order. I need a refund for the duplicate charge and a confirmation that the issue has been resolved.", "label": "escalation"}
+{"text": "I think my card was used without permission. Please investigate this fraud.", "label": "escalation"}
+{"text": "I have evidence that this product is counterfeit. I demand a full refund and an investigation.", "label": "escalation"}
+{"text": "My tracking number isn't working. Why can't I see where my package is?", "label": "orders"}
+{"text": "I need to know if my order was dispatched, it's been a month.", "label": "orders"}
+{"text": "I want to report a fraudulent charge on my account; please investigate immediately.", "label": "escalation"}
+{"text": "Do you accecpt PayPal as a payment method?", "label": "support"}
+{"text": "The product I received is defective and poses a serious risk. I demand a full refund or I will take legal action.", "label": "escalation"}
+{"text": "How do I update my payment method in my account?", "label": "support"}
+{"text": "Is it possible to change the shipping method after I've placed the order?", "label": "support"}
+{"text": "Is this product in stock? I need it for a gift.", "label": "support"}
+{"text": "My order #12345 shows 'delivered' but I never got it. Where is it?", "label": "orders"}
+{"text": "Can I use a discount code on my order?", "label": "support"}
+{"text": "I can't find the promo code you mentioned in the email, can you confirm what it is? I need to use it before it exipres.", "label": "support"}
+{"text": "I ordered two items but only received one. Where is the missing one?", "label": "orders"}
+{"text": "Can I view my account activity history online?", "label": "support"}
+{"text": "Where is my order #123456? I was told it would arrive by Thursday but it's still not in my mailbox.", "label": "orders"}
+{"text": "If you don't resolve this, I will report this transaction to the authorities for fraud.", "label": "escalation"}
+{"text": "Can you explain your return policy for online purchases?", "label": "support"}
+{"text": "My package was damaged and I suspect theft. I want a full replacement and an assurance that this will not happen again, or I will take legal steps.", "label": "escalation"}
+{"text": "I will notify my bank to reverse the transaction if you fail to comply.", "label": "escalation"}
+{"text": "What's the status of my return for order #9988? I sent it back last week.", "label": "orders"}
+{"text": "I will lodge a complaint with the FCA if the payment is not refunded.", "label": "escalation"}
+{"text": "Oi, I've been waiting for my new hoodie for a week now, but I can't find any tracking info. I'm not sure if it's still on its way or if there's a problem. Also, can you tell me if I can return it for a different size? I'm not happy with the fit.", "label": "support"}
+{"text": "This is a serious breach of trust. I demand compensation or I will take legal action.", "label": "escalation"}
+{"text": "What is the return policy for electronic items?", "label": "support"}
+{"text": "The delivery was made to a location I did not authorize. I demand a full investigation and a refund for the fraudulent delivery.", "label": "escalation"}
+{"text": "I placed an order last week, but I never received a confirmation email. What happened?", "label": "orders"}
+{"text": "What payment methods do you accept for my subscription?", "label": "support"}
+{"text": "The product I received is hazardous and could cause injury. I want a full refund and you must recall it.", "label": "escalation"}
+{"text": "Why was my order refunded? I didn't request a refund.", "label": "orders"}
+{"text": "I ordered a phone, but the wrong model arrived. Pleas fix.", "label": "orders"}
+{"text": "I want to cancel my order #12345, but the website says I can't. Can you do it for me?", "label": "orders"}
+{"text": "I want to check the status of my refund for order #654321.", "label": "orders"}
+{"text": "My package was lost, what is the next step?", "label": "orders"}
+{"text": "How do i change my account password? I forgot it.", "label": "support"}
+{"text": "Can I change the shipping address for order #98765? It says it will be delivered to the wrong city.", "label": "orders"}
+{"text": "I have evidence that my payment was duplicated; I insist on a full refund and a written confirmation that no further charges will be made. Failure to comply will lead me to dispute the transaction with my bank.", "label": "escalation"}
+{"text": "Do you offer free shipping on orders over £50? I saw something about it but I'm not sure.", "label": "support"}
+{"text": "Your website says there's a 20% discount on all items, but the checkout page doesn’t apply it. Why is that? Can I still get the discount?", "label": "support"}
+{"text": "My account shows a different payment method than i used. What should I do?", "label": "support"}
+{"text": "Is there a discount code for first time buyers?", "label": "support"}
+{"text": "I was promised delivery by Friday, but it's Monday and nothing's here.", "label": "orders"}
+{"text": "I have already contacted my bank about a fraudulent transaction. If you do not issue a refund immediately, I will proceed with a chargeback.", "label": "escalation"}
+{"text": "When will my order #12345 arrive? It's been two weeks!", "label": "orders"}
+{"text": "I suspect fraud on my account; I never authorized this recent purchase.", "label": "escalation"}
+{"text": "I demand a refund for the faulty item I received, and I will consider legal action if you don't respond within 48 hours.", "label": "escalation"}
+{"text": "I noticed a discrepancy in the product description and the item I received. Is there a way to report this?", "label": "support"}
+{"text": "This is a serious breach of privacy; my personal data was exposed in the order confirmation email.", "label": "escalation"}
+{"text": "Your staff have been harassing me during calls. I want to report this.", "label": "escalation"}
+{"text": "I want to change the shipping address for order #1111. Is that possible?", "label": "orders"}
+{"text": "I need help with my account password reset, but I keep getting an error message.", "label": "support"}
+{"text": "I can't remember my password. How do I reset it?", "label": "support"}
+{"text": "I tried to add a promo code but it doesn't work. What is the correct code?", "label": "support"}
+{"text": "I will file a chargeback if I don't get a refund within 7 days.", "label": "escalation"}
+{"text": "Do you offer free shippng on orders over £50?", "label": "support"}
+{"text": "I want to file a chargeback with my bank because I never received my order.", "label": "escalation"}
+{"text": "I found an unauthorized transaction on my card, please cancel the charge immediately.", "label": "escalation"}
+{"text": "I need to cancel order 9876, can u do that?", "label": "orders"}
+{"text": "Could you tell me the current status of my order #45678? I placed it yesterday.", "label": "orders"}
+{"text": "Do you offer any discounts for bulk purchases?", "label": "support"}
+{"text": "My account was accessed without my permission. I suspec fraud. I will report this to the authorities if not resolved.", "label": "escalation"}
+{"text": "I found a counterfeit item in my delivery. This is a safety risk. I demand a full investigation and compensation.", "label": "escalation"}
+{"text": "Can you tell me if the product I'm interested in is in stock?", "label": "support"}
+{"text": "How do loyalty points work on your site?", "label": "support"}
+{"text": "I suspect fraudulent activity on my account. Someone has placed orders I didn't authorize.", "label": "escalation"}
+{"text": "Can you explain the size chart for your shoes?", "label": "support"}
+{"text": "Can you explain how the return policy works for items bought in February?", "label": "support"}
+{"text": "I will report you to the FCA if I don't get a refund for the defective product.", "label": "escalation"}
+{"text": "I was notified that my personal data was exposed in a breach. I demand an investigation and proper mitigation.", "label": "escalation"}
+{"text": "The delivery was delayed for two days, can you tell me where it is?", "label": "orders"}
+{"text": "The product was tampered with and I suspect it is a safety risk. I want to stop this.", "label": "escalation"}
+{"text": "I want to dispute this charge on my card. The item never arrived, and I'm threatening a chargeback if I don't get a full refund.", "label": "escalation"}
+{"text": "I want a copy of my data and a statement that no personal info was shared with third parties.", "label": "escalation"}
+{"text": "I will contatc the consumer protection agency if you do not refund me.", "label": "escalation"}
+{"text": "Is there a discount for students on your website?", "label": "support"}
+{"text": "I want to know if you provide free shipping for orders over £50.", "label": "support"}
+{"text": "Order 12345 shows 'shipped' but I never got a confirmation email. Is it still on its way?", "label": "orders"}
+{"text": "I am concerned about the safety of my personal data after the recent data breach. Please secure my account.", "label": "escalation"}
+{"text": "My order was supposed to be delivered yesterday, but I never got a notfication. What the heck?", "label": "orders"}
+{"text": "Is there a promotion code I can use for my next order?", "label": "support"}
+{"text": "I demand a full refund and will file a chargeback if you don't resolve this within 48 hours.", "label": "escalation"}
+{"text": "Where is my package? I was told it would arrive by Friday, but it's still not here.", "label": "orders"}
+{"text": "This is unacceptable – I want a full refund and the company must be held liable for the faulty product.", "label": "escalation"}
+{"text": "I received a counterfeit item; this is a serious fraud case and I will involve law enforcement.", "label": "escalation"}
+{"text": "How long does it take for a delivery to reach me in Manchester?", "label": "support"}
+{"text": "I need a refund for the wrong item I recieved. Can you process it?", "label": "orders"}
+{"text": "Where is my order? I placed it two weeks ago and no update.", "label": "orders"}
+{"text": "I bought a pair of shoes last week but the return window says 30 days, and it's now 31 days. Can I still return them, or is there an exception for online purchases?", "label": "support"}
+{"text": "I'm going to file a chargeback with my bank because I never received the item and you refuse to send a tracking number.", "label": "escalation"}
+{"text": "Your support team hasn't responded to my issue. I will file a complaint with the consumer protection agency.", "label": "escalation"}
+{"text": "Is there a discount for first time customers? I want to know if I can get a promo.", "label": "support"}
+{"text": "I want to cancel my order #98765, but the website says it's already shipped. Fix this!", "label": "orders"}
+{"text": "My order was delayed again. I need a new ETA.", "label": "orders"}
+{"text": "I need to change the shipping address for order #123456.", "label": "orders"}
+{"text": "The product I received is counterfeit and I want to file a police report.", "label": "escalation"}
+{"text": "I thought the sale was still going on but the checkout says it's over. Is there a mistake? I want to buy before it's too late.", "label": "support"}
+{"text": "Do you accept UK debit cards for payment?", "label": "support"}
+{"text": "Has my return been processed? I sent the item back last Monday.", "label": "orders"}
+{"text": "What payment methods do you accept for online purchases?", "label": "support"}
+{"text": "My order was due yesterday, but I still haven't received anything. I'm extremely annoyed.", "label": "orders"}
+{"text": "How long does it take for a refund to appear in my account?", "label": "support"}
+{"text": "I've changed my mind about the colour of the jacket I ordered. Can you change it before it ships?", "label": "orders"}
+{"text": "Do you offer free shiping for orders over £100?", "label": "support"}
+{"text": "Can you change the delivery address for order #11223? I moved last week.", "label": "orders"}
+{"text": "My package is still in transit after 12 days. Why is it taking so long? I need this item for an event tomorrow. What’s happening?", "label": "orders"}
+{"text": "I've been waiting forever for my order #12345. Stop ignoring me.", "label": "orders"}
+{"text": "What payment methods do you accept for international orders?", "label": "support"}
+{"text": "I will cancel my subscription and seek a refund for the last month if the service is not restored to full functionality.", "label": "escalation"}
+{"text": "Do you accept UK bank transfers for payment?", "label": "support"}
+{"text": "I want to change my shipping adress to a different city.", "label": "orders"}
+{"text": "I just received a wrong item. My order #98765 had a blue shirt, but I ordered red. Please send the correct one.", "label": "orders"}
+{"text": "I will take legal action if the product is not delivered.", "label": "escalation"}
+{"text": "I saw a promotion on your site but when I tried to use the code it didn't work. I also noticed that the shipping fee for orders over £50 is higher than before. Can you explain why? I'm frustrated because I keep getting these errors.", "label": "support"}
+{"text": "Hi, I received a faulty product and I am considering a chargeback. If this isn't resolved, I will take it to the consumer protection agency. What do you propose?", "label": "escalation"}
+{"text": "Why was I charged twice for the same order?", "label": "support"}
+{"text": "What is your policy on free shipping promotions?", "label": "support"}
+{"text": "Do you ship to Scotland? I live there.", "label": "support"}
+{"text": "I saw a promotion code that didn't work; can you help me apply it?", "label": "support"}
+{"text": "I think my account was hacked and unauthorized purchases were made. I want a full investigation and a refund for the fraudulent charges. Please act swiftly.", "label": "escalation"}
+{"text": "I noticed a transaction I did not authorize on my statement for your store. Please investigate and remove the charge immediately.", "label": "escalation"}
+{"text": "The tracking number says it's delivered but I never got it, what now?", "label": "orders"}
+{"text": "I suspect this product is counterfeite and I will report it to the consumer protection agency if you don't resolve this.", "label": "escalation"}
+{"text": "I'm planning to contact the police because I think there's fraud on my account.", "label": "escalation"}
+{"text": "I want to know if my account is secure after the recent data breach.", "label": "support"}
+{"text": "Can you explain your return policy for items bought online? I'm not sure if I can return this.", "label": "support"}
+{"text": "I have evidence that my card details were used without permission.", "label": "escalation"}
+{"text": "My order hasn't shown any progress in the app, and the email confirmation says it's on the way. What's going on?", "label": "orders"}
+{"text": "What is your return policy for items bought online?", "label": "support"}
+{"text": "The item I bought looks like a cheap knockoff. I want to report this as fraud and will file a chargeback.", "label": "escalation"}
+{"text": "I want to file a formal complaint about the fraudulent charge on my account. This is a breach of consumer rights and I demand a full refund immediately.", "label": "escalation"}
+{"text": "I noticed a fraudulent charge on my card. I will dispute this with my bank.", "label": "escalation"}
+{"text": "I have evidence that my personal information was compromised during checkout. I want to know what you are doing to fix this.", "label": "escalation"}
+{"text": "Is there a promo code for first time customers? I need a discount.", "label": "support"}
+{"text": "I will lodge a formal complaint with the FCA if this issue isn't fixed promptly.", "label": "escalation"}
+{"text": "How do I update my billing address on my profile? I moved houses and need to change it.", "label": "support"}
+{"text": "I want to file a formal complaint and initiate a chargeback because the item was never delivered.", "label": "escalation"}
+{"text": "This is a serious breach of privacy, I will involve the police if this continues. I'm fed up.", "label": "escalation"}
+{"text": "The package I received is damaged and contains the wrong product. I demand a full refund or a replacement, otherwise I'll take legal action.", "label": "escalation"}
+{"text": "What is your policy on price matching?", "label": "support"}
+{"text": "Where is my refund for order #11223? It was supposed to be back in my account last week.", "label": "orders"}
+{"text": "My data was compromised after I used your site. I will report this to the police and take legal action.", "label": "escalation"}
+{"text": "I forgot my password. How do I reset it?", "label": "support"}
+{"text": "I will seek a court order to halt all marketing communications. This is harassment.", "label": "escalation"}
+{"text": "I want to know how long the standard shipping usually takes to the Midlands.", "label": "support"}
+{"text": "What is the return policy for items bought online? I'm not sure how it works.", "label": "support"}
+{"text": "I damand a full refund. If you don't process it within 48 hours, I'll initate a chargeback.", "label": "escalation"}
+{"text": "I will file a chargeback with my bank for this purchase because it was never delivered.", "label": "escalation"}
+{"text": "Please stop sending me unsolicited promotional emails or I will file a complaint with the ICO.", "label": "escalation"}
+{"text": "Your website is showing a fake product; I'm reporting fraud.", "label": "escalation"}
+{"text": "When will my order #12345 arrive? It's been 7 days already.", "label": "orders"}
+{"text": "Can you give me a tracking number for the package I ordered last week? I can't find it.", "label": "orders"}
+{"text": "I paid for my order but I haven't received a tracking number. When will it ship?", "label": "orders"}
+{"text": "When will my package be delivred? I keep getting no updates.", "label": "orders"}
+{"text": "What payment methods do you accept? I only have a debit card.", "label": "support"}
+{"text": "Why hasn't the refund for my return come through yet? It's been 10 days.", "label": "orders"}
+{"text": "I will pursue legal action if my data is not removed as required by GDPR.", "label": "escalation"}
+{"text": "I need to change the delivery time slot for my order 556677 to after 5pm.", "label": "orders"}
+{"text": "Is there a discount for students?", "label": "support"}
+{"text": "My package was delivered to the wrong address; what can I do?", "label": "orders"}
+{"text": "I need to cancel my order that I placed yesterday. It was a mistake.", "label": "orders"}
+{"text": "Could you explain the return policy for items bought online?", "label": "support"}
+{"text": "Do you offer gift wrapping for purchases?", "label": "support"}
+{"text": "I'm threatening legal action because my order was never delivered.", "label": "escalation"}
+{"text": "I want to change the shipping address for order #11223.", "label": "orders"}
+{"text": "Is there a discount for bulk orders of 10+ unites?", "label": "support"}
+{"text": "Do you offer a discount for buying in bulk? I'd like to place a large order.", "label": "support"}
+{"text": "Whre's my package? I ordered it a week ago and it's still not here!!", "label": "orders"}
+{"text": "I received a dangerous product; this is a safety violation.", "label": "escalation"}
+{"text": "Can you confirm when my parcel will arrive? I need it for a party tomorrow.", "label": "orders"}
+{"text": "I placed an order last week, but I still haven't received any shippng confirmation. Why?", "label": "orders"}
+{"text": "I noticed an unauthorized transaction; I want to know how this happened.", "label": "escalation"}
+{"text": "What are the shipping options for international delivery? I live in Spain.", "label": "support"}
+{"text": "I want to change the shipping address for order #9876 but the system won't let me. Why?", "label": "orders"}
+{"text": "I noticed a discrepancy in my last bill, can you clarify?", "label": "support"}
+{"text": "Do you offer any discount codes for first time customers?", "label": "support"}
+{"text": "I will be filing a complaint with the consumer protection agency if you don't rectify the defective item by tomorrow.", "label": "escalation"}
+{"text": "I am filing a formal complaint about your customer service. If the issue is not resolved, I will contact the regulator.", "label": "escalation"}
+{"text": "I want to know how to track my order once it ships.", "label": "support"}
+{"text": "I suspect this order was stolen from my account; please investigate and issue a refund immediately.", "label": "escalation"}
+{"text": "What shipping options do you have for international orders? I want to send a gift abroad.", "label": "support"}
+{"text": "I placed an order two days ago and the payment hasn't gone through. What's happening?", "label": "orders"}
+{"text": "I think my account was hacked and unauthorized purchases were made.", "label": "escalation"}
+{"text": "Where's my order? It's been 5 days and there's no traking info.", "label": "orders"}
+{"text": "I want a refund for order 54321, it never arrived.", "label": "orders"}
+{"text": "What are the accepted payment methods for international shipping?", "label": "support"}
+{"text": "I suspect fraudulent activity on my account. No one else has used my card, yet I see a charge I didn't authorize.", "label": "escalation"}
+{"text": "What is your return policy for electronics purchased online?", "label": "support"}
+{"text": "My order was delivered but I never got the reciept, can you send it?", "label": "orders"}
+{"text": "I tried to use my promo code at checkout but it just says it's invalid, even though I used it on the website yesterday. Why is this happening? I've already paid for shipping, and now I'm stuck. This is ridiculous!", "label": "support"}
+{"text": "What are your return policies for items bought online?", "label": "support"}
+{"text": "I can't log into my account, what should I do?", "label": "support"}
+{"text": "This is a serious breach of contract. I will contact a lawyer to pursue this matter.", "label": "escalation"}
+{"text": "Can I use a different payment method for my next order?", "label": "support"}
+{"text": "I will be filing a chargeback for the last transaction. Stop sending me emails.", "label": "escalation"}
+{"text": "Do you offer any discounts for bulk orders? I want to buy 10 units.", "label": "support"}
+{"text": "Do you offer any promotions for first-time customers?", "label": "support"}
+{"text": "I have been charged twice for the same item. If this isn't rectified within 48 hours, I'll dispute the payment with my bank.", "label": "escalation"}
+{"text": "How do I track my order once it's dispatched?", "label": "support"}
+{"text": "Can u track my package? I ordered a jacket last week.", "label": "orders"}
+{"text": "The product I received is hazardous; I need a full investigation and compensation.", "label": "escalation"}
+{"text": "I found a suspicious chip on the product. This could be a safety hazard. I need a full investigation.", "label": "escalation"}
+{"text": "Order #55555 shows as delivered but I never received the package. What happened?", "label": "orders"}
+{"text": "I suspect fraudulent activity on my account; please investigate immediately or I will report to the authorities.", "label": "escalation"}
+{"text": "I'm not sure if my account is still active, how can I verify it?", "label": "support"}
+{"text": "Where is my order 11223? I paid but no tracking info.", "label": "orders"}
+{"text": "This product looks counterfeite, I'm concerned about safety. Please investigate.", "label": "escalation"}
+{"text": "I just opened the packge I received and it contains a part that could be hazardous. I'm worried about safety and I want to know your plan before I contact the regulator.", "label": "escalation"}
+{"text": "This product looks dangerous, I think it might be a safety hazard. I want a full refund and you need to stop selling it.", "label": "escalation"}
+{"text": "What are the accepted payment methods for this website?", "label": "support"}
+{"text": "Please confirm when my order will be shipped. I need it by next Friday.", "label": "orders"}
+{"text": "I have evidence that my personal data was compromised; I need to know how you plan to fix this.", "label": "escalation"}
+{"text": "I want a refund for order 33445, the item is damaged.", "label": "orders"}
+{"text": "I need a refund for order 2222 because the product is damaged.", "label": "orders"}
+{"text": "I want a refund for the item I received, can you process it?", "label": "orders"}
+{"text": "Can you explain how the loyalty points work?", "label": "support"}
+{"text": "How do I update my account password? I forgot the old one.", "label": "support"}
+{"text": "I will file a chargeback if this item is not delivered within 30 days.", "label": "escalation"}
+{"text": "I think there's a mistake with my payment – I was charged twice for the same order.", "label": "support"}
+{"text": "I need to cancel my order but I keep getting an error. Why is this taking so long?", "label": "orders"}
+{"text": "I'm having trouble logging into my acct, what should I do?", "label": "support"}
+{"text": "I think someone has stolen my card details and used them on your site. Investigate this immediately.", "label": "escalation"}
+{"text": "The item I purchased is counterfeit. This is a fraud. I will take this to court.", "label": "escalation"}
+{"text": "My order hasn't arrived yet and I need it for an event tommorow.", "label": "orders"}
+{"text": "I received the wrong item in order #55667. Please send the correct one.", "label": "orders"}
+{"text": "Is there a promo code for free shipping on my first order?", "label": "support"}
+{"text": "I need to chnage the shipping address for order 33445.", "label": "orders"}
+{"text": "I received the wrong item in my order #54321. What do I do?", "label": "orders"}
+{"text": "How can I update my paymnet method in my profile?", "label": "support"}
+{"text": "Can you explain your return policy for electronics? I just bought a new TV.", "label": "support"}
+{"text": "I have evidence that the product is counterfeit. I will involve the authorities.", "label": "escalation"}
+{"text": "I want to file a chargeback cuz I never received my item.", "label": "escalation"}
+{"text": "This is a safety hazard, the product I bought is defective and could cause injury.", "label": "escalation"}
+{"text": "The item I recieved is a fake. I will report this to the police if not resolved.", "label": "escalation"}
+{"text": "I am extremely disappointed with the way my payment was handled. I suspect fraudulent activity and I will file a chargeback immediately if this isn't resolved. This is unacceptable.", "label": "escalation"}
+{"text": "I want to cancel my order #12345, because I changed my mind.", "label": "orders"}
+{"text": "Can I change the shipping address for order #98765? It's wrong.", "label": "orders"}
+{"text": "I want to track order #99887 but the tracking number hasn't been updated for 3 days.", "label": "orders"}
+{"text": "What payment methods do you accept on your website?", "label": "support"}
+{"text": "Where is my order #12345? It was supposed to arrive yesterday.", "label": "orders"}
+{"text": "What are the delivery times for orders shipped from the UK?", "label": "support"}
+{"text": "Is there a promo code I can use for a 10% discount on my next purchase?", "label": "support"}
+{"text": "If you don't fix this shipping error, I'm going to take legal action.", "label": "escalation"}
+{"text": "I want to change the shipping address for order #11223. Is that possible? I need it to go to a different address.", "label": "orders"}
+{"text": "I want a refund for my order but I keep getting error messages. Please help.", "label": "orders"}
+{"text": "I just realised I ordered the wrong size. Can you help me modify the order?", "label": "orders"}
+{"text": "Can you explain the difference between the two subscription plans?", "label": "support"}
+{"text": "I am threatening legal action if the faulty product is not replaced immediately.", "label": "escalation"}
+{"text": "Can you explain how the return policy works for items purchased online?", "label": "support"}
+{"text": "I need help creating a new passwrod for my account.", "label": "support"}
+{"text": "What is the warrenty period on the product I bought?", "label": "support"}
+{"text": "Do you offer a discount if I buy 10 or more items at once?", "label": "support"}
+{"text": "I need to cancel my order, but your site says I can't. This is ridiculous.", "label": "orders"}
+{"text": "If you don't replace this defective product, I will report it to the consumer safety board. Stop messing with me.", "label": "escalation"}
+{"text": "What is your shipping cost for orders over £50?", "label": "support"}
+{"text": "How do I track my shipment once I have the tracking number?", "label": "support"}
+{"text": "How do I apply a coupon code to my cart?", "label": "support"}
+{"text": "I would like to know if I can use a discount code on a sale item.", "label": "support"}
+{"text": "Can you explain your return policy for items purchased online?", "label": "support"}
+{"text": "Can you explain how the return policy works for items bought on sale?", "label": "support"}
+{"text": "Do you offer free shipping on orders over £50?", "label": "support"}
+{"text": "Is there a phone number I can call for customer support?", "label": "support"}
+{"text": "Could you let me know if there are any ongoing promotions this month?", "label": "support"}
+{"text": "I will report you to the FCA if you don't issue a refund for this faulty item.", "label": "escalation"}
+{"text": "I want a refund for the shoes I bought last week, they don't fit.", "label": "orders"}
+{"text": "I want to change the shippig address for order 45678, is that possible?", "label": "orders"}
+{"text": "Where's my order #54321? I was told it would arrive last Friday but nothing shows up.", "label": "orders"}
+{"text": "I'm threatening a chargeback if I don't receive a full refund within 48 hours.", "label": "escalation"}
+{"text": "This is a serious safety issue – the appliance I bought overheats and could cause a fire. I demand a refund or a replacement immediately.", "label": "escalation"}
+{"text": "The product I received has a defect that could cause a fire hazard. I need an immediate recall and replacement.", "label": "escalation"}
+{"text": "I will take this to the regulator if I don't get a refund for the delayed delivery.", "label": "escalation"}
+{"text": "There was a data breach and my personal information was exposed. I expect immediate action.", "label": "escalation"}
+{"text": "What are the available payment methods on your site?", "label": "support"}
+{"text": "I demand a refund or legal action will be taken.", "label": "escalation"}
+{"text": "Your customer service is a joke. I will initiate a chargeback and file a complaint with the FCA.", "label": "escalation"}
+{"text": "I need to cancel my order #12345, can you help me do that? ASAP!", "label": "orders"}
+{"text": "I want a full refund and I will report this to the police if not processed.", "label": "escalation"}
+{"text": "I've just noticed a strange charge on my card from your site, and I'm going to file a chargeback unless you sort this out immediately.", "label": "escalation"}
+{"text": "What is the typical delivery time for orders shipped internationally?", "label": "support"}
+{"text": "What are the return policies for clothing items?", "label": "support"}
+{"text": "Why hasn't my order shipped yet? I need it urgently.", "label": "orders"}
+{"text": "What is the warranty period for your products? I want to know.", "label": "support"}
+{"text": "Is there a way to track my order once it's shipped? I don't see any tracking number.", "label": "support"}
+{"text": "I need clarification on the warranty terms for the electronic device I bought.", "label": "support"}
+{"text": "Your customer service is unprofessional and I will file a complaint with the regulator.", "label": "escalation"}
+{"text": "I suspect fraud in my account, please investigate immediately.", "label": "escalation"}
+{"text": "I want a refund for my order but you keep saying it's too late. When will you process this?", "label": "orders"}
+{"text": "This item is a safety hazard; if you don't replace it immediately, I'll contact the authorities.", "label": "escalation"}
+{"text": "I can't log into my accoutn, it says my password is incorrect.", "label": "support"}
+{"text": "I need more info about the warranty on this product.", "label": "support"}
+{"text": "I've been waiting for my order #12345 for two weeks, can you tell me where it is?", "label": "orders"}
+{"text": "If I don't get a refund for the defective item within two weeks, I will take legal action.", "label": "escalation"}
+{"text": "I need a refund for the product I got yesterday. It doesn't work at all.", "label": "orders"}
+{"text": "I'm having trouble logging into my account. What should I do?", "label": "support"}
+{"text": "I want to cancel my order now, before it ships.", "label": "orders"}
+{"text": "Can u tell me the status of order #12345? I was expecting it by now!", "label": "orders"}
+{"text": "I placed an order on 5th March and I still don't see any tracking info. Is it lost?", "label": "orders"}
+{"text": "I need to cancle order 98765, I just changed my mind.", "label": "orders"}
+{"text": "My order hasn't arrived yet, but the tracking says it was delivered yesterday. Can you check?", "label": "orders"}
+{"text": "I want to know if my order was cancelled due to payment failure.", "label": "orders"}
+{"text": "I want a refund immediatly or I'll take this to the consumer tribunal.", "label": "escalation"}
+{"text": "I think someone stole my card details. I want a ful investigation.", "label": "escalation"}
+{"text": "I need to cancel order #987654 because I ordered the wrong size.", "label": "orders"}
+{"text": "I received the wrong item in order #44556, how do I return it?", "label": "orders"}
+{"text": "How do I change my email address on my account? I also want to know if I can use a different password?", "label": "support"}
+{"text": "I read your return policy says you accept returns within 30 days, but I see a 45-day window on the product page. Which is correct? Also, can I return via USPS?", "label": "support"}
+{"text": "What are the sizes availble for the jacket?", "label": "support"}
+{"text": "I forgot my password, how can I reset it?", "label": "support"}
+{"text": "Your company is defrauding customers; I will report you to the FCA.", "label": "escalation"}
+{"text": "I am threatening to sue if the defective product is not replaced within 48 hours.", "label": "escalation"}
+{"text": "I was told my refund would be processed within 7 days but it's been over a week. Where's the money?", "label": "orders"}
+{"text": "The delivery was delayed and I need to know when it will arrive.", "label": "orders"}
+{"text": "My order #33333 was delivered to the wrong address. I need it returned or replaced.", "label": "orders"}
+{"text": "The tracking shows it was delivered but I never received it. Who delivered it? I’m frustrated and need a solution.", "label": "orders"}
+{"text": "When will my order #12345 arrive? I was told it would be here yesterday.", "label": "orders"}
+{"text": "My order was delivered with a missing item and the packaging was damaged. This is a safety hazard. I will contact the police if no immediate action is taken.", "label": "escalation"}
+{"text": "The product I received is clearly a knock-off and poses a safety risk. I will pursue legal claims if you don't resolve this immediately.", "label": "escalation"}
+{"text": "The packaging contains exposed wires that could be dangerous. I request immediate removal from shelves.", "label": "escalation"}
+{"text": "I have been waiting for a refund for over a month and still see no credit. I will involve the authorities if this is not resolved.", "label": "escalation"}
+{"text": "I want to cancel my order #12345 but I can't find the cancel button.", "label": "orders"}
+{"text": "I received the wrong size for my shoes; can I get a refund or a correct size?", "label": "orders"}
+{"text": "I will report you to the consumer watchdog if you don't resolve this issue.", "label": "escalation"}
+{"text": "Payment keeps getting declined even though my card is good. I tried it twice and it still says declined. Any idea what’s wrong?", "label": "support"}
+{"text": "I forgot my passwrod, how can I reset it?", "label": "support"}
+{"text": "I want to cancel my order #12345. Please confirm cancellation and refund.", "label": "orders"}
+{"text": "I want to know if the item I bought is eligible for warranty. I heard some products have a 2-year warranty. How do I register it?", "label": "support"}
+{"text": "The item I got has a loose screw that could break off and hurt a child. I need to know what safety checks you perform before shipping.", "label": "escalation"}
+{"text": "I saw a product with a typo in the description, is that correct?", "label": "support"}
+{"text": "My order was marked delivered but I never received it. I want a trace right now.", "label": "orders"}
+{"text": "Is it possible to cancel my order #54321 before it ships?", "label": "orders"}
+{"text": "If you don't respond within 48 hours, I will file a formal complaint with the FCA.", "label": "escalation"}
+{"text": "I need to change my account password but I also saw a weird email claiming my order was canceled. Is that legit or a scam? I'd like to confirm my account's safety and get instructions on how to secure it.", "label": "support"}
+{"text": "I noticd my delivery is delayed and I'm not sure how long the shipping times usually take. Can you explain the standard shipping policy? Also, do you have any promotions going on right now?", "label": "support"}
+{"text": "What are the shipping options available for overseas delivery?", "label": "support"}
+{"text": "I will sue if you don't refund me within 48 hours.", "label": "escalation"}
+{"text": "I would like to know if you have a loyality program for frequent shoppers.", "label": "support"}
+{"text": "Could you tell me how long it usually takes for a refund to appear in my statement?", "label": "support"}
+{"text": "Order 11223 still shows pending, can you confirm shipping?", "label": "orders"}
+{"text": "Can I use a discount code on my next purchase? I saw a promotion but not sure if it applies.", "label": "support"}
+{"text": "I'm having trouble logging into my account, it keeps saying my password is incorrect. Is there a reset link? Can you help?", "label": "support"}
+{"text": "I have a complaint about a potential scam; I will involve the FCA.", "label": "escalation"}
+{"text": "I am formally requesting a full refund and immediate cancellation of my account due to fraudulent activity; if this is not resolved within 48 hours, I will initiate a chargeback and report this to the authorities.", "label": "escalation"}
+{"text": "What are your return policies for online purchases?", "label": "support"}
+{"text": "Do you accept returns if the product is faulty?", "label": "support"}
+{"text": "I placed an order but I see it hasn't shipped yet. Can you give me a tracking number?", "label": "orders"}
+{"text": "I placed an order two days ago and it still says pending. Can you expedite it? I'm worried it might be delayed.", "label": "orders"}
+{"text": "I'm furious! My order #12345 was supposed to arrive yesterday, and I still haven't seen any tracking info. Where is it?", "label": "orders"}
+{"text": "Wher is my order #98765? I was told it would arrive yesterday.", "label": "orders"}
+{"text": "I want to change the shipping adress for order 9876, how can I do that?!", "label": "orders"}
+{"text": "I suspect my personal data was compromised, I will file a complaint with the data protection authority. This is a breach.", "label": "escalation"}
+{"text": "I saw a mention of free returns for international orders but I'm not sure if it applies to my country. Do you offer free returns for international orders? I want to know the policy.", "label": "support"}
+{"text": "My order was delayed and I need a new delivery date.", "label": "orders"}
+{"text": "I was charged twice for the same item. I want a refund or I will sue your company for breach of contract.", "label": "escalation"}
+{"text": "I would like to know if I can apply the discount code I received to my next purchase.", "label": "support"}
+{"text": "How do I reset my account passowrd?", "label": "support"}
+{"text": "The product I received is clearly counterfeit; I expect a replacement or full refund and will report this to the consumer protection agency.", "label": "escalation"}
+{"text": "I noticed a small fee on my card statement after ordering. Why was I charged extra?", "label": "support"}
+{"text": "If you don't issue a refund, I will file a lawsuit.", "label": "escalation"}
+{"text": "Hi, I just ordered a set of kitchen knives from your website and I was hoping to swap them for a different blade length. I also saw that the shipping fee was a bit higher than what the product page had shown. Could you walk me through your return and exchange policy, explain why the cost was higher, and let me know if there are any promotions for paying with a credit card? Thanks for your help!", "label": "support"}
+{"text": "Is there a promo code for first time orders?", "label": "support"}
+{"text": "I would like to cancel my recent purchase of the blue jacket, order number 987654.", "label": "orders"}
+{"text": "I am formally notifying you of a potential data breach affecting my personal information. Please confirm the scope and remedial actions.", "label": "escalation"}
+{"text": "The package I received is missing a key component and the product is dangerous. I need a refund or replacement, otherwise I will report this to consumer protection.", "label": "escalation"}
+{"text": "I will be initiating a chargeback with my bank because the product was not delivered. Please provide a resolution before then.", "label": "escalation"}
+{"text": "My tracking number shows 'out for delivery' but I didn't get a notification. When will it arrive?", "label": "orders"}
+{"text": "I keep checking my email but no updates on my package. When will it arrive?", "label": "orders"}
+{"text": "I want to file a complaint about a fraudulent charge on my account. This is unacceptable and I will pursue legal action if not resolved immediately.", "label": "escalation"}
+{"text": "I want to cancel order #9876, but the site says it's too late. Please process it now.", "label": "orders"}
+{"text": "I will request a chargeback if my refund is not processed within 48 hours.", "label": "escalation"}
+{"text": "I have been charged twice for the same order, and I will be filing a chargeback if you don't correct this.", "label": "escalation"}
+{"text": "My order #33445 arrived damaged. I want a refund, please.", "label": "orders"}
+{"text": "Why was my payment declined, can you explain? It failed at checkout.", "label": "support"}
+{"text": "My order is delayed and I haven't received any apology email. Why is this happening?", "label": "orders"}
+{"text": "I just received my package and it's clearly damaged. I want a full refund or I will file a chargeback with my bank.", "label": "escalation"}
+{"text": "I placed a delivery for tomorrow but the system says it's still processing. Why hasn't it shipped yet?", "label": "orders"}
+{"text": "My data was compromised in a breach. I need to know how you will protect my information.", "label": "escalation"}
+{"text": "I'm not sure how to change my shipping address after placing an order.", "label": "support"}
+{"text": "My order #98765 was supposed to arrive yesterday. Where's the package?", "label": "orders"}
+{"text": "I'm having trouble logging into my account. Is there a way to reset my password?", "label": "support"}
+{"text": "I recived the wrong product, can you send the correct one?", "label": "orders"}
+{"text": "My order hasn't shown up yet, but the status says it's delivered. Please check.", "label": "orders"}
+{"text": "I will file a chargeback if you don't resolve this by tomorrow.", "label": "escalation"}
+{"text": "I am threatening to take legal action if you do not issue a refund for the damaged goods.", "label": "escalation"}
+{"text": "I was promised delivery by Friday, but it's Monday and nothing has arrived. What is happening?", "label": "orders"}
+{"text": "Can I use a discount code after I have added items to my cart?", "label": "support"}
+{"text": "The product I bought is a safety hazard – it could cause injury. I expect you to recall it and refund me.", "label": "escalation"}
+{"text": "I need to change the delivery address for order #98765.", "label": "orders"}
+{"text": "Do you have a loyality program for frequent shoppers?", "label": "support"}
+{"text": "I was promised free shipping, but I was charged. Why?", "label": "orders"}
+{"text": "I have evidence of fraud in my account. Please remove my card and investigate.", "label": "escalation"}
+{"text": "I will take legal action if you do not resolve this payment dispute within 48 hours.", "label": "escalation"}
+{"text": "I forgot my password. How can I reset it? I can't access my account.", "label": "support"}
+{"text": "I want to cancel my order #98765 before it ships. How do I do that? I'm not sure if I can cancel after placing it.", "label": "orders"}
+{"text": "I noticed a discrepancy in my statement, I will dispute this charge.", "label": "escalation"}
+{"text": "I noticed suspicious activity on my account – it looks like fraud. If you don't investigate, I'll file a police report.", "label": "escalation"}
+{"text": "I'm going to file a formal complaint and consider a lawsuit if my return request isn't processed within 48 hours.", "label": "escalation"}
+{"text": "Where can I find the status of my delivery for order 11223? It shows out for delivery but nothing has arrived.", "label": "orders"}
+{"text": "I received a damaged product. How do I claim a replacement?", "label": "support"}
+{"text": "How do I change my delivery address after I've already placed an order?", "label": "support"}
+{"text": "Where is my order #98765? It's been 12 days and I still have not received any tracking info.", "label": "orders"}
+{"text": "Do you offer free shipping for orders over £50?", "label": "support"}
+{"text": "I want a refund for order #98765 because the item was damaged.", "label": "orders"}
+{"text": "Could you explain the return policy for items that were damaged in transit?", "label": "support"}
+{"text": "I just checked the tracking link and it says 'delivered' but I didn't receive anything.", "label": "orders"}
+{"text": "I need to report a possible identity theft incident caused by your data breach. Please provide the steps you will take to secure my account and compensate me for any losses.", "label": "escalation"}
+{"text": "The product I received is defective and poses a fire hazard. I want a replacement or refund immediately.", "label": "escalation"}
+{"text": "I want a refund for the item I received. It was defctive.", "label": "orders"}
+{"text": "Is there a minimum purchase for free shippin?", "label": "support"}
+{"text": "I think my card was declined but I have sufficient funds. Can you check?", "label": "support"}
+{"text": "Where is my order? I've been waiting for over a week and it's not in my tracking system.", "label": "orders"}
+{"text": "What is your polciy regarding customer data?", "label": "support"}
+{"text": "I want to cancel this transaction and request a chargeback because the product was never delivered and you won't respond.", "label": "escalation"}
+{"text": "Hey, I just signed up for an account and I'm not sure how to change my passwrod. Also, can I add a second addres for shipping? I'm not sure if that's possbile. Thanks!", "label": "support"}
+{"text": "I have been charged twice for the same item; I will dispute this with my bank if you don't rectify it immediately.", "label": "escalation"}
+{"text": "I'm furious – I placed an order for a smartwatch, but I never received a confirmation email.", "label": "orders"}
+{"text": "I will contact the ICO if my personal data is mishandled. This is unacceptable.", "label": "escalation"}
+{"text": "I need a refund for the item I received, but I also want to keep the rest of my order.", "label": "orders"}
+{"text": "I want to know if the product I'm buying is eco-friendly.", "label": "support"}
+{"text": "I demand a full refund immediately, otherwise I will file a chargeback with my bank.", "label": "escalation"}
+{"text": "Can you explain your return policy for shoes? I want to know the timeline.", "label": "support"}
+{"text": "I need a refund for the shirt I bought last Friday. It doesn't fit, and I want to return it.", "label": "orders"}
+{"text": "What is your policy on international shipping? Do you ship to Northern Ireland?", "label": "support"}
+{"text": "Do you offer free returns on all items?", "label": "support"}
+{"text": "Where the hell is my order? I was promised it would arrive yesterday and it's still not here. Send me a tracking number now!", "label": "orders"}
+{"text": "I want to request a refund for the faulty lamp I ordered last week, order #445566.", "label": "orders"}
+{"text": "Can I pay with PayPal for my next purchase?", "label": "support"}
+{"text": "Can I change my account password? I think it's been compromised.", "label": "support"}
+{"text": "What are the return policies for clothing items? I bought a pair of jeans last Friay and want to know if I can return them.", "label": "support"}
+{"text": "Where's my order? I placed it last week and still haven't got a tracking number. I'm really annoyed.", "label": "orders"}
+{"text": "I received the wrong item in my order #54321. I need a replacement, please. I'm confused why I got the wrong one.", "label": "orders"}
+{"text": "Is there a way to change my delivery address after placing an order?", "label": "support"}
+{"text": "I want to cancel my order right now and get a full refund, otherwise I'll sue.", "label": "escalation"}
+{"text": "Do you accept credit cards, PayPal, or Apple Pay? I want to pay with my card.", "label": "support"}
+{"text": "I will initiate a dispute with my bank if I do not receive a refund within 48 hours.", "label": "escalation"}
+{"text": "Hello, could you please confirm the return period for items bought during the last sale? Thank you.", "label": "support"}
+{"text": "I received the wrong item. I want a refund or correct item shipped.", "label": "orders"}
+{"text": "There is a charge on my card that I don't recognise, and I suspect frad. Please confirm whether this was a legitimate transaction from your site.", "label": "escalation"}
+{"text": "I think my order was lost, can you confirm the status? I'm getting frustrated.", "label": "orders"}
+{"text": "I will cancel this order and seek a full refund, otherwise I will file a chargeback.", "label": "escalation"}
