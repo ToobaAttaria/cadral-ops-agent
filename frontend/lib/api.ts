@@ -46,6 +46,75 @@ export type ConversationDetails = {
   messages: ConversationMessage[];
 };
 
+export type ConversationTraceStep = {
+  agent: string | null;
+  route: string;
+  status: string;
+  reason: string | null;
+  provider: string | null;
+  model: string | null;
+  latency_ms: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  estimated_cost_minor: number;
+  created_at: string | null;
+};
+
+export type ConversationReplyTrace = {
+  reply: {
+    id: string;
+    status: string;
+    created_at: string | null;
+  };
+  router: {
+    agent: string;
+    route: string;
+    confidence: number | null;
+    status: string;
+    reason: string | null;
+  } | null;
+  specialist: ConversationTraceStep | null;
+  steps: ConversationTraceStep[];
+  tool_calls: Array<{
+    name: string;
+    arguments_summary: string;
+    result_summary: string;
+    status: string;
+  }>;
+  citations: Array<{
+    id?: string | number;
+    title?: string;
+    source?: string;
+    location?: string;
+    page?: string | number;
+    chunk_id?: string;
+  }>;
+  latency_ms: number;
+  tokens: { input: number; output: number; total: number };
+  estimated_cost_minor: number;
+};
+
+export type ConversationTraceResponse = {
+  items: ConversationReplyTrace[];
+  page: number;
+  limit: number;
+  total: number;
+};
+
+export type ReviewActionResponse = {
+  feedback_id: string;
+  action: "approved" | "edited" | "rejected";
+  message_status: string;
+  delivery_status: string;
+  conversation_status: string;
+  idempotent: boolean;
+  reviewer_id: string;
+  reviewer_name: string;
+  original_text: string;
+  final_text: string | null;
+  reason: string | null;
+};
+
 export type ConversationFilters = {
   page: number;
   limit: number;
@@ -142,6 +211,60 @@ export function getConversation(
 ): Promise<ConversationDetails> {
   return request<ConversationDetails>(
     `/api/v1/conversations/${encodeURIComponent(conversationId)}`
+  );
+}
+
+export function getConversationTraces(
+  conversationId: string,
+  page = 1,
+  limit = 50
+): Promise<ConversationTraceResponse> {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit)
+  });
+  return request<ConversationTraceResponse>(
+    `/api/v1/conversations/${encodeURIComponent(conversationId)}/traces?${params.toString()}`
+  );
+}
+
+export function approveMessage(
+  messageId: string,
+  reason?: string
+): Promise<ReviewActionResponse> {
+  return request<ReviewActionResponse>(
+    `/api/v1/messages/${encodeURIComponent(messageId)}/approve`,
+    {
+      method: "POST",
+      body: JSON.stringify(reason ? { reason } : {})
+    }
+  );
+}
+
+export function editMessage(
+  messageId: string,
+  text: string,
+  reason?: string
+): Promise<ReviewActionResponse> {
+  return request<ReviewActionResponse>(
+    `/api/v1/messages/${encodeURIComponent(messageId)}/edit`,
+    {
+      method: "POST",
+      body: JSON.stringify({ text, reason })
+    }
+  );
+}
+
+export function rejectMessage(
+  messageId: string,
+  reason: string
+): Promise<ReviewActionResponse> {
+  return request<ReviewActionResponse>(
+    `/api/v1/messages/${encodeURIComponent(messageId)}/reject`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reason })
+    }
   );
 }
 

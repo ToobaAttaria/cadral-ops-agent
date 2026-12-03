@@ -2,6 +2,7 @@ import argparse
 import email
 import hashlib
 import imaplib
+import json
 import logging
 import time
 import uuid
@@ -190,9 +191,12 @@ def _fetch_raw_message(
     raise EmailPollError("IMAP fetch returned no message content")
 
 
-def _set_delivery_status(
+def _store_email_review_context(
     message_id: str,
-    delivery_status: str,
+    *,
+    sender: str,
+    subject: str,
+    original_message_id: str,
     session_factory: SessionFactory,
 ) -> None:
     db = session_factory()
@@ -200,11 +204,31 @@ def _set_delivery_status(
         message = db.get(Message, message_id)
         if message is None or message.role != "assistant" or message.channel != "email":
             raise EmailPollError("Stored email reply was not found")
-        message.delivery_status = delivery_status
+        if message.delivery_status != "pending":
+            raise EmailPollError("Email reply is no longer awaiting human review")
+        context = json.dumps(
+            {
+                "sender": sender,
+                "subject": subject,
+                "original_message_id": original_message_id,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        if (
+            message.delivery_context_json is not None
+            and message.delivery_context_json != context
+        ):
+            raise EmailPollError("Stored email review context did not match the inbound message")
+        message.delivery_status = "pending"
+        message.delivery_context_json = context
         db.commit()
+    except EmailPollError:
+        db.rollback()
+        raise
     except SQLAlchemyError:
         db.rollback()
-        raise EmailPollError("Could not update email reply delivery status") from None
+        raise EmailPollError("Could not store email review context") from None
     finally:
         db.close()
 
@@ -301,7 +325,13 @@ def _process_message(
     if not isinstance(assistant_id, str) or not assistant_id:
         raise EmailPollError("Chat pipeline returned no stored reply identifier")
     if status in {"needs_human", "pending_review"}:
-        _set_delivery_status(assistant_id, "pending", session_factory)
+        _store_email_review_context(
+            assistant_id,
+            sender=sender,
+            subject=subject,
+            original_message_id=message_id,
+            session_factory=session_factory,
+        )
         _mark_seen(client, uid, sleep)
         return "pending_human"
     if status not in {"success", "fallback"}:

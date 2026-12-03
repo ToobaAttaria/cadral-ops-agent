@@ -2,10 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  approveMessage,
   ConversationDetails,
   ConversationListItem,
+  ConversationMessage,
+  ConversationReplyTrace,
+  editMessage,
+  getConversationTraces,
   getConversation,
-  getConversations
+  getConversations,
+  rejectMessage,
+  ReviewActionResponse
 } from "@/lib/api";
 
 const PAGE_SIZE = 20;
@@ -80,12 +87,318 @@ function ConversationRow({
   );
 }
 
+function TracePanel({
+  trace,
+  isLoading,
+  error
+}: {
+  trace: ConversationReplyTrace | undefined;
+  isLoading: boolean;
+  error: string;
+}) {
+  if (error) {
+    return (
+      <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-danger" role="alert">
+        Trace unavailable: {error}
+      </p>
+    );
+  }
+  if (!trace) {
+    return (
+      <p className="mt-4 text-xs text-muted">
+        {isLoading ? "Loading agent trace…" : "No agent trace was recorded."}
+      </p>
+    );
+  }
+
+  return (
+    <section className="mt-4 rounded-lg border border-line bg-white/80 p-3" aria-label="Agent trace">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-bold uppercase tracking-wide text-accent">
+          Agent trace
+        </h3>
+        <span className="rounded-full bg-cyan-50 px-2 py-1 text-[11px] font-bold text-cyan-800">
+          {trace.specialist?.agent ?? trace.router?.agent ?? "Agent unavailable"}
+        </span>
+      </div>
+      <div className="mt-3 grid gap-2 text-xs text-secondary sm:grid-cols-3">
+        <p>
+          <span className="font-semibold text-ink">Route:</span>{" "}
+          {trace.router?.route ?? "Unavailable"} ·{" "}
+          {trace.router?.reason ?? "No router reason recorded."}
+        </p>
+        <p>
+          <span className="font-semibold text-ink">Specialist:</span>{" "}
+          {trace.specialist?.agent ?? "Unavailable"} ·{" "}
+          {trace.specialist?.reason ?? "No specialist reason recorded."}
+        </p>
+        <p>
+          <span className="font-semibold text-ink">Latency / cost / tokens:</span>{" "}
+          {trace.latency_ms} ms · £{(trace.estimated_cost_minor / 100).toFixed(2)} ·{" "}
+          {trace.tokens.total}
+        </p>
+      </div>
+
+      {trace.tool_calls.length ? (
+        <div className="mt-3">
+          <h4 className="text-xs font-semibold text-ink">Tools</h4>
+          <ul className="mt-1 space-y-2">
+            {trace.tool_calls.map((tool, index) => (
+              <li
+                key={`${tool.name}-${index}`}
+                className="rounded border border-line bg-slate-50 p-2 text-xs"
+              >
+                <p className="font-semibold text-ink">
+                  {tool.name} · {tool.status.replaceAll("_", " ")}
+                </p>
+                <p className="mt-1 text-secondary">{tool.arguments_summary}</p>
+                <p className="mt-1 text-muted">{tool.result_summary}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {trace.citations.length ? (
+        <div className="mt-3">
+          <h4 className="text-xs font-semibold text-ink">Sources</h4>
+          <ul className="mt-1 space-y-1 text-xs">
+            {trace.citations.map((citation, index) => (
+              <li key={citation.chunk_id ?? String(citation.id ?? index)}>
+                {citation.source && /^https?:\/\//i.test(citation.source) ? (
+                  <a
+                    className="break-all text-primary underline"
+                    href={citation.source}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {citation.title ?? citation.source}
+                  </a>
+                ) : (
+                  citation.title ?? citation.source ?? citation.chunk_id ?? "Source"
+                )}
+                {citation.location || citation.page
+                  ? ` · ${citation.location ?? `page ${citation.page}`}`
+                  : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <details className="mt-3 text-xs text-secondary">
+        <summary className="cursor-pointer font-semibold text-primary">
+          Trace steps
+        </summary>
+        <ul className="mt-2 space-y-2">
+          {trace.steps.map((step, index) => (
+            <li key={`${step.agent ?? "step"}-${index}`}>
+              <span className="font-semibold text-ink">
+                {step.agent ?? "Agent"} · {step.status}
+              </span>
+              {step.provider || step.model
+                ? ` · ${[step.provider, step.model].filter(Boolean).join(" / ")}`
+                : ""}
+              {step.reason ? <p>{step.reason}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  );
+}
+
+function ReviewControls({ message }: { message: ConversationMessage }) {
+  const [mode, setMode] = useState<"edit" | "reject" | null>(null);
+  const [editText, setEditText] = useState(message.content);
+  const [reason, setReason] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [completed, setCompleted] = useState<ReviewActionResponse | null>(null);
+
+  const runAction = async (
+    action: "approve" | "edit" | "reject"
+  ) => {
+    setIsSaving(true);
+    setError("");
+    try {
+      const result =
+        action === "approve"
+          ? await approveMessage(message.id)
+          : action === "edit"
+            ? await editMessage(message.id, editText, reason || undefined)
+            : await rejectMessage(message.id, reason);
+      setCompleted(result);
+      setMode(null);
+    } catch (actionError) {
+      setError(
+        actionError instanceof Error
+          ? actionError.message
+          : "The review action could not be saved."
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (completed) {
+    const outcome =
+      completed.delivery_status === "queued"
+        ? "Email reply queued."
+        : completed.delivery_status === "sent"
+          ? "Reply approved and marked sent."
+          : "Reply rejected; nothing was sent.";
+    return (
+      <div className="mt-3 text-xs text-emerald-700">
+        <p className="font-semibold" role="status">
+          {outcome} Reviewed by {completed.reviewer_name}.
+        </p>
+        {completed.action === "edited" ? (
+          <details className="mt-2 text-secondary">
+            <summary className="cursor-pointer font-semibold text-primary">
+              Review changes
+            </summary>
+            <p className="mt-1 whitespace-pre-wrap break-words">
+              Original: {completed.original_text}
+            </p>
+            <p className="mt-1 whitespace-pre-wrap break-words">
+              Final: {completed.final_text}
+            </p>
+          </details>
+        ) : null}
+        {completed.action === "rejected" && completed.reason ? (
+          <p className="mt-1 text-secondary">
+            Rejection reason: {completed.reason}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+  if (message.status !== "pending") return null;
+
+  return (
+    <div className="mt-3 border-t border-blue-100 pt-3">
+      <p className="text-xs font-semibold text-amber-800">Pending approval</p>
+      {error ? (
+        <p className="mt-2 text-xs text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {mode === "edit" ? (
+        <div className="mt-2 space-y-2">
+          <label className="sr-only" htmlFor={`edit-${message.id}`}>
+            Edit reply text
+          </label>
+          <textarea
+            id={`edit-${message.id}`}
+            className="min-h-24 w-full rounded-lg border border-line bg-white p-2 text-sm text-ink"
+            value={editText}
+            onChange={(event) => setEditText(event.target.value)}
+          />
+          <label className="sr-only" htmlFor={`edit-reason-${message.id}`}>
+            Edit reason
+          </label>
+          <input
+            id={`edit-reason-${message.id}`}
+            className="min-h-10 w-full rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            placeholder="Optional edit reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white disabled:opacity-60"
+              disabled={isSaving || !editText.trim()}
+              onClick={() => void runAction("edit")}
+            >
+              {isSaving ? "Saving…" : "Save edit"}
+            </button>
+            <button
+              type="button"
+              className="min-h-9 rounded-lg px-3 text-xs font-semibold text-secondary"
+              disabled={isSaving}
+              onClick={() => setMode(null)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : mode === "reject" ? (
+        <div className="mt-2 space-y-2">
+          <label className="sr-only" htmlFor={`reject-reason-${message.id}`}>
+            Rejection reason
+          </label>
+          <textarea
+            id={`reject-reason-${message.id}`}
+            className="min-h-20 w-full rounded-lg border border-line bg-white p-2 text-sm text-ink"
+            placeholder="Why should this reply be rejected?"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="min-h-9 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
+              disabled={isSaving || !reason.trim()}
+              onClick={() => void runAction("reject")}
+            >
+              {isSaving ? "Saving…" : "Confirm rejection"}
+            </button>
+            <button
+              type="button"
+              className="min-h-9 rounded-lg px-3 text-xs font-semibold text-secondary"
+              disabled={isSaving}
+              onClick={() => {
+                setMode(null);
+                setReason("");
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
+            disabled={isSaving}
+            onClick={() => void runAction("approve")}
+          >
+            {isSaving ? "Saving…" : "Approve"}
+          </button>
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-primary px-3 text-xs font-semibold text-primary"
+            disabled={isSaving}
+            onClick={() => setMode("edit")}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-red-300 px-3 text-xs font-semibold text-red-700"
+            disabled={isSaving}
+            onClick={() => setMode("reject")}
+          >
+            Reject
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ConversationsPage() {
   const [items, setItems] = useState<ConversationListItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [conversation, setConversation] = useState<ConversationDetails | null>(
     null
   );
+  const [traces, setTraces] = useState<ConversationReplyTrace[]>([]);
+  const [traceError, setTraceError] = useState("");
+  const [isTraceLoading, setIsTraceLoading] = useState(false);
   const [channel, setChannel] = useState<"" | "web" | "email">("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -135,17 +448,34 @@ export default function ConversationsPage() {
     if (!selectedId) return;
     let active = true;
     const refreshDetail = async () => {
-      try {
-        const result = await getConversation(selectedId);
-        if (active) setConversation(result);
-      } catch (loadError) {
-        if (active) {
+      setIsTraceLoading(true);
+      const [detailResult, traceResult] = await Promise.allSettled([
+        getConversation(selectedId),
+        getConversationTraces(selectedId)
+      ]);
+      if (active) {
+        if (detailResult.status === "fulfilled") {
+          setConversation(detailResult.value);
+        } else {
+          const loadError = detailResult.reason;
           setError(
             loadError instanceof Error
               ? loadError.message
               : "Unable to load this conversation."
           );
         }
+        if (traceResult.status === "fulfilled") {
+          setTraces(traceResult.value.items);
+          setTraceError("");
+        } else {
+          const loadError = traceResult.reason;
+          setTraceError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Unable to load agent traces."
+          );
+        }
+        setIsTraceLoading(false);
       }
     };
     const initialLoad = window.setTimeout(() => void refreshDetail(), 0);
@@ -160,6 +490,9 @@ export default function ConversationsPage() {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const selectedConversation =
     conversation?.id === selectedId ? conversation : null;
+  const tracesByReply = new Map(
+    traces.map((trace) => [trace.reply.id, trace])
+  );
 
   return (
     <section>
@@ -334,6 +667,16 @@ export default function ConversationsPage() {
                     <p className="mt-2 text-[11px] capitalize text-muted">
                       {message.status.replaceAll("_", " ")}
                     </p>
+                    {message.sender === "assistant" ? (
+                      <>
+                        <TracePanel
+                          trace={tracesByReply.get(message.id)}
+                          isLoading={isTraceLoading}
+                          error={traceError}
+                        />
+                        <ReviewControls message={message} />
+                      </>
+                    ) : null}
                   </article>
                 ))}
                 {!selectedConversation.messages.length ? (

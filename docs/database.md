@@ -237,7 +237,7 @@ Indexes:
 
 ### 4.7 `messages`
 
-Immutable conversation records.
+Conversation records. Edits preserve the original text in the feedback audit.
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -247,8 +247,9 @@ Immutable conversation records.
 | `content` | TEXT | NOT NULL | Message text |
 | `channel` | VARCHAR(20) | NOT NULL | Source/delivery channel |
 | `external_message_id` | VARCHAR(255) | NULLABLE | Channel message identifier |
+| `delivery_context_json` | TEXT | NULLABLE | Email sender/thread metadata retained for human-approved delivery |
 | `idempotency_key` | VARCHAR(255) | NULLABLE, UNIQUE | Duplicate ingestion prevention |
-| `delivery_status` | VARCHAR(20) | NOT NULL, default `pending` | `pending`, `streaming`, `sent`, `failed`, `retrying` |
+| `delivery_status` | VARCHAR(20) | NOT NULL, default `pending` | `pending`, `queued`, `sending`, `sent`, `failed`, `rejected` |
 | `created_at` | TIMESTAMP | NOT NULL | UTC creation time |
 
 Indexes:
@@ -258,6 +259,13 @@ Indexes:
 - `role`;
 - `delivery_status`;
 - `created_at`.
+
+`delivery_context_json` is populated for email replies awaiting human review so
+an approved reply can be queued with the correct recipient and threading
+headers. It is cleared after review and is not logged or returned in trace
+responses. The Phase 7C
+`phase7c_email_review_context` migration adds this nullable column to existing
+databases.
 
 ### 4.8 `agent_traces`
 
@@ -372,7 +380,7 @@ Human review and correction records.
 | `agent_trace_id` | UUID / TEXT | NULLABLE, FK | Trace for the reviewed response |
 | `action` | VARCHAR(20) | NOT NULL | `approved`, `edited`, `rejected` |
 | `original_text` | TEXT | NOT NULL | Original AI output |
-| `final_text` | TEXT | NULLABLE | Approved/edited result |
+| `final_text` | TEXT | NULLABLE | Approved/edited result; null for rejected replies |
 | `reason` | TEXT | NULLABLE | Human reason |
 | `is_usable_for_training` | BOOLEAN | NOT NULL, default false | Candidate eligibility |
 | `version` | VARCHAR(30) | NULLABLE | Prompt/dataset version |

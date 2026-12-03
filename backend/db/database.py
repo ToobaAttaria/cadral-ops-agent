@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.config import settings
 from backend.db.migrations.phase4_tool_call_audit import upgrade as upgrade_phase4_tool_call_audit
 from backend.db.migrations.phase6_outbox_delivery import upgrade as upgrade_phase6_outbox_delivery
+from backend.db.migrations.phase7c_email_review_context import upgrade as upgrade_phase7c_email_review_context
 from backend.db.models import Base
 
 
@@ -37,6 +38,7 @@ SessionLocal = sessionmaker(
 def initialize_database() -> None:
     upgrade_phase4_tool_call_audit(engine)
     upgrade_phase6_outbox_delivery(engine)
+    upgrade_phase7c_email_review_context(engine)
     Base.metadata.create_all(bind=engine)
 
 

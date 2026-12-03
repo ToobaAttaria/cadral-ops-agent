@@ -225,13 +225,13 @@ Controls must be available under a suggested reply and near escalated conversati
 
 | Control | Style | Behavior |
 |---|---|---|
-| Approve | Solid emerald success button | Records approval and sends/keeps reply according to workflow |
+| Approve | Solid emerald success button | Records approval; queues email or marks web reply sent |
 | Edit | Secondary outline primary button | Opens inline editor, preserves original text |
-| Reject | Outline or solid danger button | Opens reason field and records rejection |
+| Reject | Outline or solid danger button | Requires a reason, records rejection, and never sends |
 
 Rules:
 
-- reject requires or strongly prompts an optional reason;
+- reject requires a reason;
 - edit shows original versus final text and reviewer identity;
 - approve is disabled until a source-grounded or tool-confirmed response exists;
 - refund and record-update buttons require separate server-side approval and confirmation;

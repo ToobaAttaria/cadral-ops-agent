@@ -195,6 +195,7 @@ class Message(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     channel: Mapped[str] = mapped_column(String(20), nullable=False)
     external_message_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    delivery_context_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     idempotency_key: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True, index=True)
     delivery_status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", index=True)
     created_at: Mapped[datetime] = mapped_column(nullable=False, default=utc_now, index=True)

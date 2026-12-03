@@ -7,6 +7,7 @@ from sqlalchemy import text
 from backend.api.auth import router as auth_router
 from backend.api.chat import router as chat_router
 from backend.api.conversations import router as conversations_router
+from backend.api.reviews import router as reviews_router
 from backend.auth import seed_operator_users
 from backend.config import settings
 from backend.db.database import engine, initialize_database
@@ -38,6 +39,7 @@ app.add_middleware(
 app.include_router(chat_router)
 app.include_router(auth_router)
 app.include_router(conversations_router)
+app.include_router(reviews_router)
 
 
 @app.on_event("startup")

@@ -123,6 +123,14 @@ flowchart LR
   origins are configured through environment variables.
 - Conversation list filtering, latest-message previews, details, and message
   status/timestamps use the existing schema; no migration is required.
+- Conversation traces are paginated per assistant reply and expose safe
+  tool summaries, citations, router/specialist steps, latency, token usage, and
+  estimated cost. Admin and agent-only review endpoints persist feedback and
+  transition only pending assistant replies.
+- Email replies awaiting review persist their recipient and threading metadata
+  before inbound mail is marked read. Approval enqueues delivery through the
+  existing outbox; web approval marks the reply sent. Phase 7C adds this
+  nullable message metadata column through a backward-compatible migration.
 - SSE emits only after the normal response passes existing validation and is
   persisted, then sends the saved text as incremental token events.
 
@@ -158,7 +166,8 @@ flowchart LR
 
 - Supabase is preferred for a live hosted deployment.
 - SQLite is the local/Docker-free-tier fallback and demo database.
-- Conversation state includes immutable message records and a bounded rolling summary.
+- Conversation state includes message records and a bounded rolling summary;
+  edited replies retain their original text in the feedback audit.
 - Customer history is separate from conversation memory and must be access-controlled.
 
 ### Dashboard
@@ -168,6 +177,8 @@ flowchart LR
   plus persisted citations without requiring operator login.
 - Protected Conversations workspace filters/paginates the inbox and polls the
   list and selected message history every five seconds.
+- Each assistant reply displays its trace; pending replies offer approve, edit,
+  and reject controls with persisted success/error status.
 - Live conversation updates with streaming display.
 - Agent trace, retrieved chunks, tool calls, model, cost, and latency.
 - Approve/edit/reject feedback controls.
@@ -292,6 +303,7 @@ cadral-ops-agent/
       db/
         migrations/
           phase6_outbox_delivery.py
+          phase7c_email_review_context.py
         seed/
         schema.sql
     tests/

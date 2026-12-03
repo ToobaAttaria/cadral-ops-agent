@@ -1,13 +1,15 @@
+import json
+import logging
 from datetime import datetime, timezone
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, literal, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from backend.auth import require_roles
 from backend.db.database import get_db
-from backend.db.models import Conversation, Customer, Message
+from backend.db.models import AgentTrace, Conversation, Customer, Message, ToolCall
 
 
 router = APIRouter(
@@ -23,6 +25,7 @@ _CONVERSATION_STATUSES = {
     "closed",
     "failed",
 }
+LOGGER = logging.getLogger(__name__)
 
 
 @router.get("")
@@ -157,6 +160,83 @@ def get_conversation(
     }
 
 
+@router.get("/{conversation_id}/traces")
+def get_conversation_traces(
+    conversation_id: str,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if db.get(Conversation, conversation_id) is None:
+        raise HTTPException(status_code=404, detail="Conversation was not found.")
+
+    replies = (
+        select(
+            AgentTrace.message_id.label("source_message_id"),
+            Message.id.label("reply_id"),
+            Message.created_at.label("reply_created_at"),
+        )
+        .join(
+            Message,
+            Message.idempotency_key
+            == literal("assistant:") + AgentTrace.message_id,
+        )
+        .where(AgentTrace.conversation_id == conversation_id)
+        .group_by(AgentTrace.message_id, Message.id, Message.created_at)
+        .subquery()
+    )
+    total = db.scalar(select(func.count()).select_from(replies)) or 0
+    reply_rows = db.execute(
+        select(
+            replies.c.source_message_id,
+            replies.c.reply_id,
+            replies.c.reply_created_at,
+        )
+        .order_by(replies.c.reply_created_at.desc(), replies.c.reply_id.desc())
+        .offset((page - 1) * limit)
+        .limit(limit)
+    ).all()
+    if not reply_rows:
+        return {"items": [], "page": page, "limit": limit, "total": total}
+
+    source_ids = [row.source_message_id for row in reply_rows]
+    reply_ids = [row.reply_id for row in reply_rows]
+    trace_rows = list(
+        db.scalars(
+            select(AgentTrace)
+            .options(selectinload(AgentTrace.tool_calls))
+            .where(
+                AgentTrace.conversation_id == conversation_id,
+                AgentTrace.message_id.in_(source_ids),
+            )
+            .order_by(AgentTrace.created_at, AgentTrace.id)
+        )
+    )
+    replies_by_id = {
+        message.id: message
+        for message in db.scalars(
+            select(Message).where(Message.id.in_(reply_ids))
+        )
+    }
+    traces_by_source: dict[str, list[AgentTrace]] = {}
+    for trace in trace_rows:
+        traces_by_source.setdefault(trace.message_id, []).append(trace)
+
+    return {
+        "items": [
+            _reply_trace(
+                replies_by_id[row.reply_id],
+                traces_by_source.get(row.source_message_id, []),
+            )
+            for row in reply_rows
+            if row.reply_id in replies_by_id
+        ],
+        "page": page,
+        "limit": limit,
+        "total": total,
+    }
+
+
 def _parse_status_filter(status: str | None) -> list[str]:
     if not status:
         return []
@@ -223,3 +303,147 @@ def _timestamp(value: datetime | None) -> str | None:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc).isoformat()
+
+
+def _reply_trace(reply: Message, traces: list[AgentTrace]) -> dict[str, Any]:
+    ordered = sorted(traces, key=lambda trace: (trace.created_at, trace.id))
+    router = next((trace for trace in ordered if trace.specialist == "router"), None)
+    specialist_traces = [
+        trace for trace in ordered if trace.specialist != "router"
+    ]
+    specialist = specialist_traces[-1] if specialist_traces else None
+    citation_trace = next(
+        (trace for trace in reversed(specialist_traces) if trace.citations_json),
+        None,
+    )
+    tool_calls = [
+        _tool_call_summary(call)
+        for trace in ordered
+        for call in sorted(trace.tool_calls, key=lambda item: (item.started_at, item.id))
+    ]
+    input_tokens = sum(trace.input_tokens or 0 for trace in ordered)
+    output_tokens = sum(trace.output_tokens or 0 for trace in ordered)
+    return {
+        "reply": {
+            "id": reply.id,
+            "status": reply.delivery_status,
+            "created_at": _timestamp(reply.created_at),
+        },
+        "router": (
+            {
+                "agent": router.router_agent,
+                "route": router.route,
+                "confidence": router.route_confidence,
+                "status": router.status,
+                "reason": router.reason_summary,
+            }
+            if router
+            else None
+        ),
+        "specialist": _trace_step(specialist) if specialist else None,
+        "steps": [_trace_step(trace) for trace in ordered],
+        "tool_calls": tool_calls,
+        "citations": (
+            _safe_citations(citation_trace.citations_json)
+            if citation_trace
+            else []
+        ),
+        "latency_ms": sum(trace.latency_ms or 0 for trace in ordered),
+        "tokens": {
+            "input": input_tokens,
+            "output": output_tokens,
+            "total": input_tokens + output_tokens,
+        },
+        "estimated_cost_minor": sum(
+            trace.estimated_cost_minor or 0 for trace in ordered
+        ),
+    }
+
+
+def _trace_step(trace: AgentTrace) -> dict[str, Any]:
+    return {
+        "agent": trace.specialist,
+        "route": trace.route,
+        "status": trace.status,
+        "reason": trace.reason_summary,
+        "provider": trace.provider,
+        "model": trace.model_name,
+        "latency_ms": trace.latency_ms,
+        "input_tokens": trace.input_tokens,
+        "output_tokens": trace.output_tokens,
+        "estimated_cost_minor": trace.estimated_cost_minor,
+        "created_at": _timestamp(trace.created_at),
+    }
+
+
+def _tool_call_summary(tool_call: ToolCall) -> dict[str, Any]:
+    try:
+        arguments = json.loads(tool_call.arguments_json)
+    except (json.JSONDecodeError, TypeError):
+        LOGGER.warning("Stored tool arguments could not be decoded.")
+        arguments = {}
+    argument_labels = {
+        "order_number": "Order identifier provided",
+        "amount_minor": "Refund amount provided",
+        "currency": "Currency provided",
+        "field": "Update field provided",
+        "value": "Update value provided",
+        "reason": "Reason provided",
+        "query": "Search query provided",
+        "top_k": "Result limit provided",
+        "chunk_ids": "Source identifiers provided",
+    }
+    labels = [
+        label for key, label in argument_labels.items()
+        if isinstance(arguments, dict) and key in arguments
+    ]
+    result_summary = _safe_result_summary(tool_call)
+    return {
+        "name": tool_call.tool_name,
+        "arguments_summary": "; ".join(labels) if labels else "No safe arguments recorded.",
+        "result_summary": result_summary,
+        "status": tool_call.status,
+    }
+
+
+def _safe_result_summary(tool_call: ToolCall) -> str:
+    if tool_call.status == "pending":
+        return "Tool is awaiting approval."
+    if tool_call.status != "success":
+        return f"Tool ended with status: {tool_call.status}."
+    try:
+        result = json.loads(tool_call.result_json or "{}")
+    except (json.JSONDecodeError, TypeError):
+        LOGGER.warning("Stored tool result could not be decoded.")
+        result = {}
+    if not isinstance(result, dict):
+        result = {}
+    if tool_call.tool_name == "get_order_status":
+        status = result.get("status")
+        if status in {"processing", "shipped", "delivered", "cancelled", "returned"}:
+            return f"Order lookup returned status: {status}."
+        return "Order status lookup completed."
+    if tool_call.tool_name == "issue_refund":
+        return "Refund action completed."
+    if tool_call.tool_name == "update_order":
+        field = result.get("field")
+        if field in {"status", "carrier", "tracking_number", "estimated_delivery_at"}:
+            return f"Order update completed for field: {field}."
+        return "Order update completed."
+    return "Tool completed successfully."
+
+
+def _safe_citations(citations_json: str) -> list[dict[str, Any]]:
+    try:
+        citations = json.loads(citations_json)
+    except (json.JSONDecodeError, TypeError):
+        LOGGER.warning("Stored trace citations could not be decoded.")
+        return []
+    if not isinstance(citations, list):
+        return []
+    allowed = {"id", "title", "source", "location", "page", "chunk_id"}
+    return [
+        {key: value for key, value in citation.items() if key in allowed}
+        for citation in citations
+        if isinstance(citation, dict)
+    ]

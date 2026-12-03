@@ -320,16 +320,26 @@ Response `200`:
 
 Auth: bearer/session. Roles: agent, admin.
 
+### `GET /api/v1/conversations/{conversation_id}/traces`
+
+Query parameters: `page=1`, `limit=20` (maximum `100`).
+
+Returns paginated assistant replies with the router decision/reason, specialist
+steps, safe tool argument/result summaries, retrieved citations, latency, token
+totals, and estimated cost. Raw tool arguments/results and retrieved snippets
+are not returned.
+
+Auth: bearer/session. Roles: agent, admin.
+
 ## 6. Reply Review
 
-### `POST /api/v1/conversations/{conversation_id}/replies/{message_id}/approve`
+### `POST /api/v1/messages/{message_id}/approve`
 
-Request:
+Request body is optional:
 
 ```json
 {
-  "reason": "Accurate and grounded",
-  "deliver": true
+  "reason": "Accurate and grounded"
 }
 ```
 
@@ -337,65 +347,58 @@ Response `200`:
 
 ```json
 {
-  "feedback_id": "fbk_01...",
+  "feedback_id": "feedback-id",
   "action": "approved",
-  "message_status": "approved",
-  "delivered": true
+  "message_status": "queued",
+  "delivery_status": "queued",
+  "conversation_status": "open",
+  "idempotent": false,
+  "reviewer_id": "usr_01...",
+  "reviewer_name": "Alex Agent",
+  "original_text": "The original draft.",
+  "final_text": "The original draft.",
+  "reason": "Accurate and grounded"
 }
 ```
 
-Auth: bearer/session. Roles: agent, admin.
+Web replies are marked sent; email replies are queued through the existing
+outbox and delivered asynchronously. Repeating the same action returns the
+existing feedback record without another queue operation.
 
-### `POST /api/v1/conversations/{conversation_id}/replies/{message_id}/edit`
+### `POST /api/v1/messages/{message_id}/edit`
 
 Request:
 
 ```json
 {
-  "edited_text": "The order is with Royal Mail and is due tomorrow.",
-  "reason": "Corrected the delivery estimate",
-  "deliver": true
+  "text": "The order is with Royal Mail and is due tomorrow.",
+  "reason": "Corrected the delivery estimate"
 }
 ```
 
-Response `200`:
-
-```json
-{
-  "feedback_id": "fbk_02...",
-  "action": "edited",
-  "message_status": "edited",
-  "delivered": true
-}
-```
-
-Auth: bearer/session. Roles: agent, admin.
-
-### `POST /api/v1/conversations/{conversation_id}/replies/{message_id}/reject`
+### `POST /api/v1/messages/{message_id}/reject`
 
 Request:
 
 ```json
 {
-  "reason": "Unsupported claim about delivery",
-  "handoff_to_human": true
+  "reason": "Unsupported claim about delivery"
 }
 ```
 
-Response `200`:
+Edit follows the same web/email delivery behavior as approval. Reject stores the
+reason and original text, leaves `final_text` null, marks the reply rejected,
+and does not queue or send it. All three actions require a pending assistant
+reply; stale/conflicting actions return `409`. Email review requires persisted
+sender/thread context or returns `409` without changing the pending reply.
 
-```json
-{
-  "feedback_id": "fbk_03...",
-  "action": "rejected",
-  "message_status": "rejected",
-  "conversation_status": "pending_review"
-}
-```
+All three endpoints return the feedback ID, action, message/delivery status,
+conversation status, and an `idempotent` flag.
 
 Auth: bearer/session. Roles: agent, admin.
 
-The original response, edited/final text, reviewer, trace ID, and reason are persisted.
+The existing feedback table records the original text, final text (null for a
+rejection), reviewer, timestamp, trace ID, action, and reason.
 
 ## 7. Feedback
 

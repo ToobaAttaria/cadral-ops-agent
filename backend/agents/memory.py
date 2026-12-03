@@ -231,7 +231,12 @@ class SharedMemory:
             content=text,
             channel=conversation.channel,
             idempotency_key=idempotency_key,
-            delivery_status="pending" if conversation.channel == "email" else "sent",
+            delivery_status=(
+                "pending"
+                if conversation.channel == "email"
+                or status in {"needs_human", "pending_review"}
+                else "sent"
+            ),
             created_at=utc_now(),
         )
         conversation.status = "escalated" if status == "needs_human" else "open"

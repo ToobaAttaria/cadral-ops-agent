@@ -35,9 +35,11 @@ Slack escalation/system-error alerts and retries are implemented through
 Slack failures and missing configuration are warned about without blocking
 requests. Failed LLM requests are retried from their persisted prompt and tool
 arguments; successful retry output is stored for review and is not automatically
-sent to a customer. Authentication, streaming, and a human-review dashboard
-remain future work. Email replies needing human approval stay pending and are
-not sent.
+sent to a customer. Phase 7 adds operator authentication, public web streaming,
+the live Conversations workspace, paginated trace visibility, and human
+approve/edit/reject actions. Replies needing review stay pending until an
+operator acts; approved email replies enter the outbox and rejected replies are
+never sent.
 
 The Phase 6C daily management report aggregates UTC-day conversation volume,
 router intents, GBP refunds, escalations, feedback-based accuracy, completed

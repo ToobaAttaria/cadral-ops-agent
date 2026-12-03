@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import timedelta
 from email.message import EmailMessage
@@ -166,6 +167,14 @@ class PhaseSixEmailTests(unittest.TestCase):
             select(Message).where(Message.role == "assistant")
         )
         self.assertEqual(assistant.delivery_status, "pending")
+        self.assertEqual(
+            json.loads(assistant.delivery_context_json),
+            {
+                "sender": "customer@example.test",
+                "subject": "Return question",
+                "original_message_id": "<incoming-1@example.test>",
+            },
+        )
         imap_client.uid.assert_called_with("store", "41", "+FLAGS", "(\\Seen)")
 
     def test_transient_smtp_failure_is_queued_and_worker_retries(self):
