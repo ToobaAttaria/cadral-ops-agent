@@ -3,6 +3,8 @@
 | Model | Accuracy | Average latency | Cost per 1,000 requests | Size |
 |---|---:|---:|---:|---|
 | openai/gpt-oss-20b | 87.9% | 1511.7 ms | $0.000000 | Hosted API (size not disclosed) |
+| Qwen2.5-1.5B-Instruct (base) | 72.1% | 148.7 ms | $0.000000 | 1.5B parameters, 4-bit |
+| Qwen2.5-1.5B-Instruct + LoRA | 98.6% | 196.2 ms | $0.000000 | 1.5B parameters, 4-bit + LoRA adapter |
 
 ## When to use the fine-tuned model vs RAG vs a large API model
 
