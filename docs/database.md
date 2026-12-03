@@ -396,6 +396,11 @@ Indexes:
 - `created_at`.
 
 Personal fields must be redacted before candidate datasets are generated.
+The existing `message_id` and `agent_trace_id` provide the reviewed reply,
+customer source message, and specialist route needed by Phase 8. Runtime
+examples are derived from successful specialist traces; training exports also
+require `is_usable_for_training=true`. No new feedback or learning table is
+required.
 
 ### 4.12 `eval_runs`
 

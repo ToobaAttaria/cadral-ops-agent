@@ -163,6 +163,19 @@ export type AnalyticsTimeseries = {
   items: AnalyticsTimeseriesPoint[];
 };
 
+export type FeedbackStats = {
+  counts: {
+    approved: number;
+    edited: number;
+    rejected: number;
+    total: number;
+  };
+  training_eligible_count: number;
+  learning_examples_in_use: number;
+  max_examples_per_prompt: number;
+  last_learn_run: string | null;
+};
+
 export type ConversationFilters = {
   page: number;
   limit: number;
@@ -282,6 +295,10 @@ export function getAnalyticsTimeseries(
   return request<AnalyticsTimeseries>(
     `/api/v1/analytics/timeseries?${params}`
   );
+}
+
+export function getFeedbackStats(): Promise<FeedbackStats> {
+  return request<FeedbackStats>("/api/v1/feedback/stats");
 }
 
 export function getConversationTraces(

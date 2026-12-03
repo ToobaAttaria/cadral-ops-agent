@@ -8,6 +8,7 @@ from backend.api.analytics import router as analytics_router
 from backend.api.auth import router as auth_router
 from backend.api.chat import router as chat_router
 from backend.api.conversations import router as conversations_router
+from backend.api.feedback import router as feedback_router
 from backend.api.reviews import router as reviews_router
 from backend.auth import seed_operator_users
 from backend.config import settings
@@ -41,6 +42,7 @@ app.include_router(chat_router)
 app.include_router(auth_router)
 app.include_router(conversations_router)
 app.include_router(reviews_router)
+app.include_router(feedback_router)
 app.include_router(analytics_router)
 
 

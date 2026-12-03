@@ -13,6 +13,9 @@ role-aware Next.js login/dashboard shell. Phase 7B adds protected conversation
 list/detail APIs, a public SSE web-chat route, and a polling conversation
 workspace. Phase 7C adds protected agent traces and human reply review. Phase
 7D adds administrator-only date-range analytics APIs and dashboard charts.
+Phase 8 reuses feedback, message, and trace records for bounded specialist
+examples, reviewable prompt-rule suggestions, and de-identified training
+exports; no schema migration is required.
 
 The system uses the following control principles:
 
@@ -43,7 +46,9 @@ Customer message
   -> Streamed or delivered response
   -> Human approve/edit/reject
   -> Feedback store
-  -> Candidate prompt examples / retraining dataset
+  -> De-identified, route-matched prompt examples
+  -> Suggested rules (admin review) -> approved rules file
+  -> Explicitly eligible retraining dataset exports
   -> Evaluation -> gated activation
 ```
 
@@ -59,6 +64,11 @@ Detailed step order:
 8. Cadral stores the final response, citations, trace, cost, latency, tool results, and outcome.
 9. The dashboard streams or refreshes the conversation and exposes approval/edit/reject actions.
 10. Human feedback is persisted and passed through evaluation before changing prompts or retraining data.
+11. The specialist retrieves up to three similar approved/edited examples or
+    rejection notes; only the separate administrator-approved rules file is
+    loaded as prompt guidance.
+12. Learning and export CLIs never activate rules or train models; dataset
+    exports require explicit feedback eligibility and are de-identified.
 
 ## 3. Architecture Diagram
 
@@ -190,6 +200,8 @@ flowchart LR
 - Administrator analytics date filters, KPI cards, and charts for accuracy,
   channel volume, cost per conversation, response time, auto-resolution,
   escalations, and refunds.
+- The Analytics feedback-learning card shows review counts, the eligible
+  de-identified example pool, per-prompt cap, and last learn run.
 
 ### Automation
 
@@ -204,6 +216,11 @@ flowchart LR
 - Successful LLM retries are stored in the outbox result for review; they do not
   silently replace a customer reply.
 - Job runs and delivery failures remain visible in the dashboard/logs.
+- `python -m backend.feedback.learn` writes review-only suggestions; administrators
+  manually copy approved bullets into `data/feedback/approved_rules.md`.
+- `python -m backend.feedback.export_dataset` exports eligible de-identified
+  router and edited-reply records. Generated datasets and suggestions are
+  ignored by Git; the approved runtime rule file is tracked.
 
 ## 5. Failure and Reliability Rules
 

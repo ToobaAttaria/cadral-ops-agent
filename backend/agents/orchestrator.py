@@ -2,6 +2,7 @@ import json
 import logging
 import time
 import uuid
+from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import select
@@ -30,6 +31,10 @@ from backend.db.models import (
     Escalation,
     ToolCall,
     utc_now,
+)
+from backend.feedback.learning import (
+    read_approved_prompt_rules,
+    retrieve_past_corrections,
 )
 from backend.llm.client import LLMResponse
 from backend.outbox import process_outbox_item, send_alert
@@ -120,12 +125,23 @@ class AgentOrchestrator:
         specialist_started_at = time.perf_counter()
         escalation_row = None
         try:
+            specialist_memory = incoming.memory
+            if route in {"support", "orders"}:
+                specialist_memory = replace(
+                    incoming.memory,
+                    past_corrections=retrieve_past_corrections(
+                        self.db,
+                        route=route,
+                        message=text,
+                    ),
+                    approved_prompt_rules=read_approved_prompt_rules(),
+                )
             if route == "support":
-                result = self.support.reply(text, incoming.memory)
+                result = self.support.reply(text, specialist_memory)
             elif route == "orders":
                 result = OrdersAgent(self.db).reply(
                     text=text,
-                    memory=incoming.memory,
+                    memory=specialist_memory,
                     message=incoming.message,
                     trace=specialist_trace,
                 )

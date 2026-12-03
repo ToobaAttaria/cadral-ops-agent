@@ -358,6 +358,11 @@ KPI cards, daily accuracy and channel-volume charts, cost-per-conversation and
 response-time charts, plus explicit loading, empty, insufficient-feedback, and
 error states.
 
+The admin Analytics workspace also includes a feedback-learning card with
+approved/edited/rejected counts, the de-identified retrieval-pool size, the
+per-prompt example cap, last learn run, and loading/error/retry states. Generated
+rule suggestions are visibly separate from rules approved for runtime use.
+
 ### Shared Screens
 
 - login;

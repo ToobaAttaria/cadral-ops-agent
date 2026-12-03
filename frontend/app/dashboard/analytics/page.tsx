@@ -14,6 +14,7 @@ import {
   YAxis
 } from "recharts";
 
+import { FeedbackLearningCard } from "@/components/feedback-learning-card";
 import {
   AnalyticsSummary,
   AnalyticsTimeseries,
@@ -206,6 +207,8 @@ export default function AnalyticsPage() {
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Operational performance for the selected UTC date range.
       </p>
+
+      <FeedbackLearningCard />
 
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-white p-4">
         <label className="grid gap-1 text-xs font-semibold text-secondary">

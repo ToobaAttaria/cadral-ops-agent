@@ -1,5 +1,5 @@
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -28,11 +28,20 @@ class AgentMemory:
     customer_id: str | None
     conversation_history: list[dict[str, Any]]
     customer_history: dict[str, list[dict[str, Any]]]
+    past_corrections: list[dict[str, str]] = field(default_factory=list)
+    approved_prompt_rules: list[str] = field(default_factory=list)
 
     def as_prompt_context(self) -> dict[str, Any]:
         return {
             "conversation_history": self.conversation_history,
             "customer_history": self.customer_history,
+        }
+
+    def as_specialist_prompt_context(self) -> dict[str, Any]:
+        return {
+            **self.as_prompt_context(),
+            "past_corrections": self.past_corrections,
+            "approved_prompt_rules": self.approved_prompt_rules,
         }
 
 

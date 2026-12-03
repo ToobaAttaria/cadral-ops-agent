@@ -7,4 +7,8 @@ node_modules/
 .next/
 *.db
 chroma_db/
+/data/feedback/suggested_rules.md
+/data/feedback/router_retrain.jsonl
+/data/feedback/edits_sft.jsonl
+/data/feedback/*.tmp
 .DS_Store

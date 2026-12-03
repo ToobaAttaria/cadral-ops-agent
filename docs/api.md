@@ -439,14 +439,14 @@ Auth: bearer/session. Roles: agent, admin.
 
 ### `PATCH /api/v1/feedback/{feedback_id}`
 
-Admin or authorized reviewer updates candidate eligibility.
+An administrator or the agent who reviewed the reply updates whether the
+example is eligible for training exports.
 
 Request:
 
 ```json
 {
-  "is_usable_for_training": true,
-  "reason": "Verified against the source policy"
+  "is_usable_for_training": true
 }
 ```
 
@@ -455,12 +455,59 @@ Response `200`:
 ```json
 {
   "id": "fbk_02...",
-  "is_usable_for_training": true,
-  "updated_at": "2026-12-03T12:36:00Z"
+  "is_usable_for_training": true
 }
 ```
 
-Auth: bearer/session. Roles: agent for own feedback, admin for eligibility decisions.
+Auth: bearer/session. Roles: agent for their own feedback, admin for any feedback.
+
+### `GET /api/v1/feedback/stats`
+
+Returns feedback action counts, explicitly training-eligible records, the
+privacy-filtered example pool used for specialist prompts, and the most recent
+prompt-rule learning run.
+
+Response `200`:
+
+```json
+{
+  "counts": {
+    "approved": 12,
+    "edited": 4,
+    "rejected": 2,
+    "total": 18
+  },
+  "training_eligible_count": 7,
+  "learning_examples_in_use": 16,
+  "max_examples_per_prompt": 3,
+  "last_learn_run": "2026-12-03T12:30:00+00:00"
+}
+```
+
+The learning pool includes successful support/orders traces with a human
+approval or edit, and rejected replies only when a reason was recorded.
+Examples are de-identified, selected by BM25 similarity, and capped at three
+and 850 estimated tokens per specialist prompt. Training exports require
+`is_usable_for_training=true`.
+
+Auth: bearer/session. Roles: admin.
+
+Run the deterministic, review-only learning and export commands with the project
+venv:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.feedback.learn
+.\.venv\Scripts\python.exe -m backend.feedback.export_dataset
+```
+
+`learn` writes `data/feedback/suggested_rules.md`; these suggestions are never
+loaded into prompts automatically. An administrator reviews them and copies
+approved, de-identified bullet rules into
+`data/feedback/approved_rules.md`. Only that separate file is loaded by the
+specialists. The exporter writes `router_retrain.jsonl` in the established
+`{"text": "...", "label": "support"}` classifier format and
+`edits_sft.jsonl` as user/assistant `messages` records. Generated datasets are
+ignored by Git; they contain reviewed, de-identified customer-derived text.
 
 ## 8. Analytics
 

@@ -45,6 +45,25 @@ trace, feedback, conversation, escalation, and refund records. Token pricing,
 feedback accuracy, and response-time calculations share helpers with the daily
 management report.
 
+Phase 8 derives route and customer-message context from each feedback row's
+existing assistant message and specialist trace; no database migration is
+needed. Support and orders prompts retrieve up to three similar de-identified
+approved, edited, or reasoned-rejected examples with BM25. The rendered example
+context is capped at 850 estimated tokens. Email addresses, phone numbers,
+order identifiers, UK postcodes, street-address patterns, and known customer
+identifiers/names are redacted before examples are used. Examples guide style
+and review quality only; current approved sources and order tools remain the
+authority for facts.
+
+`python -m backend.feedback.learn` groups repeated de-identified reviewer notes
+from the previous 90 days into `data/feedback/suggested_rules.md`. Suggestions
+are not runtime input. Only administrator-approved bullet rules placed in
+`data/feedback/approved_rules.md` are loaded, with a ten-rule/400-token cap and
+system policies taking precedence. The dataset exporter requires the existing
+`is_usable_for_training` flag and a successful trace; it produces the router
+`text`/`label` format and edited-reply chat `messages` records. Rejected replies
+are not used as preferred SFT responses.
+
 The Phase 6C daily management report aggregates UTC-day conversation volume,
 router intents, GBP refunds, escalations, feedback-based accuracy, completed
 response latency, token usage, and estimated token cost. It is emailed as HTML
@@ -659,11 +678,34 @@ Base and fine-tuned models are compared on the same held-out test set for accura
 3. Unsafe, sensitive, unverifiable, duplicate, or customer-specific records are excluded.
 4. Accepted edited responses become redacted few-shot examples.
 5. Few-shot examples are retrieved only from reviewed, source-grounded examples.
-6. Candidate prompt examples are versioned and eval-tested.
+6. Candidate prompt-rule and model-data changes are versioned and eval-tested;
+   live examples remain human-reviewed, de-identified, route-matched, and
+   bounded.
 7. Approved rejections and corrections may become classification/reply-tone retraining examples.
 8. A new dataset is built with separate train, validation, and held-out test splits.
 9. Candidate prompt or adapter is activated only after eval pass thresholds.
 10. The previous prompt/model remains available for rollback.
+
+### Phase 8 implementation
+
+- Edits retain the customer question through the source message, route through
+  the existing specialist trace, and original/corrected text through the
+  existing feedback row.
+- Approvals are positive examples. Rejections are injected only as
+  de-identified "avoid this" notes when a reviewer reason exists.
+- Runtime examples are chosen only from successful support/orders traces and
+  are bounded to three per prompt and 850 estimated tokens.
+- `backend.feedback.learn` is deterministic and does not call an LLM. It writes
+  suggestions with an evidence count and timestamp; an administrator must
+  explicitly copy approved rules into the separate runtime file.
+- `backend.feedback.export_dataset` writes only feedback explicitly marked
+  `is_usable_for_training=true`, with de-identification and duplicate removal.
+  Router examples are `{"text": ..., "label": ...}`; edited-reply SFT examples
+  are chat `messages` pairs. No training or prompt-rule activation runs
+  automatically.
+- Admins can inspect feedback counts, the active example pool, and last learn
+  run through `GET /api/v1/feedback/stats` and the Analytics feedback-learning
+  card.
 
 Example few-shot record:
 

@@ -4,6 +4,10 @@ Last updated: 2026-12-04
 
 ## Completed
 
+- Implemented Phase 8 using the existing `feedback`, `messages`, and `agent_traces` rows; no migration or new table was needed. Specialist retrieval now uses route-matched BM25 examples (approved/edited positive examples and reasoned rejection notes), capped at three examples and 850 estimated prompt tokens. PII redaction covers emails, UK/international phones, order IDs, postcodes, address patterns, and known customer values. Support still uses current approved source excerpts for facts; orders still rely on validated tools.
+- Added deterministic `python -m backend.feedback.learn` to group repeated de-identified review notes from the previous 90 days into `data/feedback/suggested_rules.md`. Suggestions are never loaded directly. Only explicit administrator-approved bullet rules in tracked `data/feedback/approved_rules.md` are read at runtime. Added `python -m backend.feedback.export_dataset` for deduplicated router `text`/`label` rows and edited-reply chat `messages`; exports require successful traces and `is_usable_for_training=true`. Generated customer-derived outputs are Git-ignored.
+- Added admin-only `GET /api/v1/feedback/stats` and an Analytics feedback-learning card with action counts, eligible retrieval-pool size, per-prompt cap, training eligibility, last learn run, and loading/error/retry states. Added the documented `PATCH /api/v1/feedback/{feedback_id}` eligibility control for admins or the agent who reviewed that record; stats count only eligible records with a successful trace and valid customer-message route.
+- Added mock-only Phase 8 tests for admin/agent/unauthenticated access, feedback eligibility ownership, BM25 route scoping and bounds, privacy redaction, approval/rejection prompt semantics, before/after reply change with a mocked LLM, suggestions not being auto-applied, and eligible de-identified exports. The first full backend run found `ImportError: cannot import name 'load_approved_prompt_rules'`; corrected the orchestrator to call `read_approved_prompt_rules`. A later focused run showed `edited: 2 != 1` and `last_learn_run: None` instead of the expected marker; corrected the fixture count and made the parser accept Windows CRLF line endings. Final validation from empty temporary working directories with the project venv passes all 101 backend tests and all 5 fine-tuning tests. Frontend lint and production build pass; Pylance reports no diagnostics in the changed feedback API, learning module, and tests (the existing FastAPI `on_event` deprecation warning remains elsewhere) and `git diff --check` is clean. Next.js was run with no loadable frontend env files present; no `.env` or secret was opened or logged.
 - Implemented Phase 7D admin-only `GET /api/v1/analytics/summary` and `/timeseries` with inclusive UTC date ranges (maximum 366 days), response average/p95, auto-resolution, channel volumes, token costs, AI accuracy, escalations, and GBP refunds. Accuracy is unavailable until at least five feedback records exist; auto-resolution excludes any conversation with an edited/rejected reply or escalation.
 - Extracted UTC bounds, feedback accuracy, response-time samples/statistics, and token-cost estimation into `backend/reports/metrics.py`; the daily management report and analytics endpoints now share these calculations. No database migration was needed.
 - Replaced the Analytics placeholder with date controls, KPI cards, Recharts charts for accuracy, channel volume, per-conversation cost, and response time, plus loading, empty, insufficient-feedback, and error/retry states. Added Recharts to the frontend dependencies; `npm install` reported zero vulnerabilities.
@@ -113,14 +117,14 @@ Last updated: 2026-12-04
 
 ## In Progress
 
-- **Current phase:** Phase 7D complete (administrator analytics APIs and dashboard)
-- **Current files:** `backend/api/analytics.py`, `backend/reports/metrics.py`, `backend/reports/daily.py`, `frontend/app/dashboard/analytics/page.tsx`, `frontend/lib/api.ts`, and Phase 7D tests/docs.
-- Phase 7D validation passes: 92 backend tests, 5 fine-tuning tests, frontend lint/build, Pylance diagnostics, and `git diff --check`. No external provider/email service was contacted, and no credentials were read or logged.
+- **Current phase:** Phase 8 complete (self-improving feedback loop)
+- **Current files:** `backend/feedback/`, `backend/api/feedback.py`, specialist memory/orchestration, `frontend/components/feedback-learning-card.tsx`, Analytics API client/page, Phase 8 tests, and feedback/API/architecture/design documentation.
+- Phase 8 validation passes: 101 backend tests, 5 fine-tuning tests, frontend lint/build, Pylance diagnostics for the changed feedback API, learning module, and tests, and `git diff --check`. Test providers/delivery services were mocked; no `.env` or secret was opened or logged.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Stop at Phase 7D; start Phase 8 only when requested.
+1. Stop at Phase 8; start Phase 9 only when requested.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
