@@ -1,6 +1,6 @@
 # Getting your money back if you paid by card or PayPal - Citizens Advice
 
-Source URL: https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/%23%3A~%3Atext%3DIf%2520you%2520paid%2520using%2520money/
+Source URL: https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/
 
 # Getting your money back if you paid by card or PayPal
 

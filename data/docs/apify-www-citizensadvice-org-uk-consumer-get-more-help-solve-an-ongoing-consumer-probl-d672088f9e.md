@@ -1,6 +1,6 @@
 # Solve an ongoing consumer problem with a business seller - Citizens Advice
 
-Source URL: https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/?trk=public_post_comment-text
+Source URL: https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/
 
 # Solve an ongoing consumer problem with a business seller
 

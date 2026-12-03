@@ -32,6 +32,14 @@ def output_name(url: str) -> str:
     return f"apify-{slug or 'page'}-{suffix}.md"
 
 
+def clean_source_url(url: str) -> str:
+    cleaned = re.split(r"\?|#|%23", url, maxsplit=1, flags=re.IGNORECASE)[0].rstrip()
+    parts = urlsplit(cleaned)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        raise ValueError(f"Invalid source URL: {url}")
+    return cleaned
+
+
 def load_records() -> list[dict[str, Any]]:
     data = json.loads(EXPORT_PATH.read_text(encoding="utf-8"))
     if isinstance(data, list):
@@ -83,15 +91,16 @@ def main() -> int:
         url = record.get("url")
         if not isinstance(url, str) or not url.strip():
             raise ValueError("Apify record is missing a source URL.")
-        url = url.strip()
+        original_url = url.strip()
+        source_url = clean_source_url(original_url)
         title = record_title(record)
-        if url in seen_urls:
+        if source_url in seen_urls:
             skipped_duplicate += 1
             continue
-        seen_urls.add(url)
+        seen_urls.add(source_url)
 
-        content = f"# {title}\n\nSource URL: {url}\n\n{body}\n"
-        destination = OUTPUT_DIR / output_name(url)
+        content = f"# {title}\n\nSource URL: {source_url}\n\n{body}\n"
+        destination = OUTPUT_DIR / output_name(original_url)
         destination.write_text(content, encoding="utf-8")
         written += 1
 

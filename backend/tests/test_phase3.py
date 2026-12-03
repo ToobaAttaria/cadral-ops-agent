@@ -15,6 +15,7 @@ from backend.llm.client import (
 from backend.rag.answer import answer_question
 from backend.rag.ingest import load_markdown
 from backend.rag.retriever import reciprocal_rank_fusion
+from scripts.apify_to_docs import clean_source_url
 
 
 class FakeRetriever:
@@ -143,6 +144,19 @@ class PhaseThreeTests(unittest.TestCase):
         self.assertEqual(document_count, 1)
         self.assertEqual(records[0]["metadata"]["title"], "Returns policy")
         self.assertEqual(records[0]["metadata"]["source_file"], source_url)
+
+    def test_apify_source_url_drops_query_and_fragment_suffixes(self):
+        cases = (
+            ("https://example.com/page?tracking=1", "https://example.com/page"),
+            ("https://example.com/page#section", "https://example.com/page"),
+            (
+                "https://example.com/page/%23:~:text=snippet",
+                "https://example.com/page/",
+            ),
+        )
+        for source_url, expected in cases:
+            with self.subTest(source_url=source_url):
+                self.assertEqual(clean_source_url(source_url), expected)
 
     def test_accepts_single_combined_and_full_width_citation_formats(self):
         second_chunk = {
