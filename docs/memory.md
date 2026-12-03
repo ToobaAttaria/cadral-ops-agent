@@ -26,6 +26,11 @@ Last updated: 2026-12-03
 - Updated the API, agents, architecture, database, and project context documentation to distinguish implemented Phase 4 behavior from planned features.
 - Implemented Phase 2, part 2 ingestion tooling: Markdown-to-PDF conversion, retrying web-page fetch/cleanup, and product-table CSV export.
 - Added the initial RAG ingestion package: PDF, Markdown, HTML, and CSV row loaders; model-tokenizer chunking (500 tokens, 80 overlap); stable chunk IDs and metadata; CPU BGE embeddings; persistent ChromaDB rebuilds; and a JSON BM25 corpus.
+- Verified `data/apify/export.json` as valid JSON: 7 records, 3 unique domains, all records have titles and text of at least 1,828 characters, with no duplicate URLs or empty/short text. Imported the 7 pages as UTF-8 Markdown into `data/docs`; deterministic URL-derived slug names make reruns overwrite rather than duplicate. Running the importer twice wrote the same 7 files each time.
+- Preserved each Apify page's source URL as the ingested citation source by reading its `Source URL:` header in `load_markdown`. Added a focused test that checks the URL and title metadata.
+- Rebuilt the RAG index after the Apify import: PDF 7, Markdown 14, HTML 5, CSV 2 (28 source documents total), with 138 Chroma and 138 BM25 chunks; before the import there were 21 documents and 114 chunks.
+- Verified three real retrieval paths with fixture LLM output to avoid `.env`/secret access: a parcel-responsibility answer cited the House of Commons Library URL; the Northfield delivery answer cited the existing shipping PDF; the electric-scooter question returned `I don't know` below threshold (-8.7816 versus 1.5). The retrieval and citation mapping used the rebuilt index.
+- Ran the Phase 3 test module through the project venv from an empty working directory; all 16 tests passed. The importer was run twice and `git diff --check` passed.
 - Added the ingestion dependencies, configured the PyTorch CPU wheel index, and documented `CHROMA_PATH` and `EMBEDDING_MODEL` in `.env.example`.
 - Installed backend requirements into `.venv`; generated seven PDFs, exported 40 products, and built the indexes with 105 matching ChromaDB/BM25 chunks (7 PDFs, 7 Markdown files, 3 HTML pages, and 2 CSVs).
 - Rebuilt the indexes a second time and verified the chunk counts remained at 105 without duplicates. Checked PDF currency characters, cleaned HTML output, and product CSV row count.
@@ -65,8 +70,8 @@ Last updated: 2026-12-03
 ## In Progress
 
 - **Current phase:** Phase 5 (Fine-tuning)
-- **Current file:** `finetune/train_kaggle.ipynb`
-- The dataset, API benchmark, comparison report, and Colab/Kaggle fine-tuning notebooks are complete. GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
+- **Current file:** `scripts/apify_to_docs.py`
+- The Apify pages are imported and indexed. The dataset, API benchmark, comparison report, and Colab/Kaggle fine-tuning notebooks are complete. GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 

@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -11,6 +13,7 @@ from backend.llm.client import (
     _RetryableProviderError,
 )
 from backend.rag.answer import answer_question
+from backend.rag.ingest import load_markdown
 from backend.rag.retriever import reciprocal_rank_fusion
 
 
@@ -113,6 +116,33 @@ class PhaseThreeTests(unittest.TestCase):
         self.assertEqual(result["citations"][0]["id"], "chunk-1")
         self.assertEqual(result["citations"][0]["page"], 2)
         self.assertEqual(result["tokens"]["total"], 21)
+
+    def test_markdown_source_url_is_used_as_citation_source(self):
+        class FakeTokenizer:
+            model_max_length = 8
+
+            def encode(self, text, add_special_tokens=False):
+                return text.split()
+
+            def decode(self, tokens, **kwargs):
+                return " ".join(tokens)
+
+        source_url = "https://example.com/returns"
+        with TemporaryDirectory() as temporary_directory:
+            data_dir = Path(temporary_directory)
+            docs_dir = data_dir / "docs"
+            docs_dir.mkdir()
+            (docs_dir / "apify-page.md").write_text(
+                f"# Returns policy\n\nSource URL: {source_url}\n\n"
+                "Customers can cancel an online order within 14 days of delivery.",
+                encoding="utf-8",
+            )
+            with patch("backend.rag.ingest.DATA_DIR", data_dir):
+                records, document_count = load_markdown(FakeTokenizer())
+
+        self.assertEqual(document_count, 1)
+        self.assertEqual(records[0]["metadata"]["title"], "Returns policy")
+        self.assertEqual(records[0]["metadata"]["source_file"], source_url)
 
     def test_accepts_single_combined_and_full_width_citation_formats(self):
         second_chunk = {

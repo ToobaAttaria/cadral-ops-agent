@@ -114,10 +114,20 @@ def load_markdown(tokenizer: Any) -> tuple[list[dict[str, Any]], int]:
         content = path.read_text(encoding="utf-8-sig")
         heading = re.search(r"^\s{0,3}#\s+(.+?)\s*#*\s*$", content, re.MULTILINE)
         title = heading.group(1).strip() if heading else fallback_title(path)
+        source_url = re.search(
+            r"^\s*Source URL:\s*(https?://\S+)\s*$",
+            content,
+            re.MULTILINE,
+        )
+        source_file = (
+            source_url.group(1)
+            if source_url
+            else path.relative_to(ROOT_DIR).as_posix()
+        )
         add_chunks(
             records,
             markdown_text(content),
-            path.relative_to(ROOT_DIR).as_posix(),
+            source_file,
             "markdown",
             title,
             tokenizer,

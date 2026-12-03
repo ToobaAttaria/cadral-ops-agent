@@ -73,10 +73,10 @@ Overall: Phase 4 complete; Phase 5 fine-tuning implementation in progress. 5 of 
 - [ ] Phase 10: Docker + Deploy + Submission
 
 Current phase: Phase 5 (Fine-tuning)
-Currently working on: Dataset generation, API benchmarking, and the comparison report are complete. Groq `openai/gpt-oss-20b` scored 87.86% on 140 test messages (1,511.7 ms average; free-tier cost estimate $0); two unparseable outputs count as incorrect. Colab and Kaggle training/evaluation notebooks are ready; GPU training and the Hugging Face push remain.
-Last file touched: finetune/train_kaggle.ipynb
+Currently working on: Dataset generation, API benchmarking, and the comparison report are complete. Groq `openai/gpt-oss-20b` scored 87.86% on 140 test messages (1,511.7 ms average; free-tier cost estimate $0); two unparseable outputs count as incorrect. Colab and Kaggle training/evaluation notebooks are ready; GPU training and the Hugging Face push remain. Imported seven Apify pages into the existing Markdown ingestion folder; the index now has 28 documents and 138 chunks.
+Last file touched: scripts/apify_to_docs.py
 Next step: Run either training notebook, copy its `colab.json` into `finetune/results/`, rerun the comparison; do not start Phase 6.
-Blockers / bugs: No large model has been downloaded or run locally. Training results are pending a user-run Colab or Kaggle GPU session; the API benchmark counted two unparseable outputs as invalid.
+Blockers / bugs: No large model has been downloaded or run locally. Training results are pending a user-run Colab or Kaggle GPU session; the API benchmark counted two unparseable outputs as invalid. The Apify import and live retrieval/citation checks used no `.env` values or provider secrets.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:
