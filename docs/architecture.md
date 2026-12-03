@@ -9,8 +9,9 @@ IMAP poller. Phase 6B persists email replies, Slack alerts, and failed LLM calls
 in a database-backed outbox with bounded exponential retries. Phase 6C builds
 daily management reports and queues HTML/plain-text email through the same
 outbox. Phase 7A adds seeded admin/agent accounts, JWT authentication, and a
-role-aware Next.js login/dashboard shell. Conversation and analytics data
-workspaces remain planned work.
+role-aware Next.js login/dashboard shell. Phase 7B adds protected conversation
+list/detail APIs, a public SSE web-chat route, and a polling conversation
+workspace. Analytics, trace, and reply-review workspaces remain planned.
 
 The system uses the following control principles:
 
@@ -116,9 +117,14 @@ flowchart LR
 - Idempotency keys prevent duplicate channel messages or tool actions.
 - Pydantic request/response validation and typed internal records.
 - Short-lived JWTs authenticate operators; role dependencies distinguish admin
-  from admin/agent access. Customer `POST /chat` remains public.
+  from admin/agent access. Customer `POST /chat` and `POST /api/v1/chat/stream`
+  remain public. Conversation list/detail endpoints require an admin or agent.
 - Dashboard browser sessions use HttpOnly cookies; API credentials and frontend
   origins are configured through environment variables.
+- Conversation list filtering, latest-message previews, details, and message
+  status/timestamps use the existing schema; no migration is required.
+- SSE emits only after the normal response passes existing validation and is
+  persisted, then sends the saved text as incremental token events.
 
 ### Router
 
@@ -158,6 +164,10 @@ flowchart LR
 ### Dashboard
 
 - Next.js authenticated UI for admin and agent roles.
+- Public `/chat` submits `channel="web"` requests and renders SSE token events
+  plus persisted citations without requiring operator login.
+- Protected Conversations workspace filters/paginates the inbox and polls the
+  list and selected message history every five seconds.
 - Live conversation updates with streaming display.
 - Agent trace, retrieved chunks, tool calls, model, cost, and latency.
 - Approve/edit/reject feedback controls.

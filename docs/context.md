@@ -34,7 +34,9 @@ cadral-ops-agent/
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── api/         (Phase 4 chat endpoint)
-│   │   └── auth.py  (Phase 7A login, logout, and current-user routes)
+│   │   ├── auth.py  (Phase 7A login, logout, and current-user routes)
+│   │   ├── chat.py  (public synchronous and SSE chat routes)
+│   │   └── conversations.py (Phase 7B protected conversation data routes)
 │   ├── auth.py      (JWT, role dependencies, and operator seeding)
 │   ├── channels/    (Gmail IMAP polling and queued SMTP replies)
 │   │   └── email_delivery.py
@@ -52,8 +54,8 @@ cadral-ops-agent/
 │   ├── config.py
 │   └── seed.py
 ├── scripts/         (ingestion utilities and test-order listing)
-├── frontend/        (Next.js + Tailwind login and protected dashboard shell)
-│   ├── app/         (login, conversations, analytics routes)
+├── frontend/        (Next.js + Tailwind public chat and protected dashboard)
+│   ├── app/         (chat, login, conversations, analytics routes)
 │   ├── components/  (role-aware dashboard navigation)
 │   └── lib/         (credentialed API client)
 ├── finetune/        (dataset, Colab notebook, benchmark, comparison)
@@ -69,7 +71,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, and Phase 7A authentication/dashboard shell are implemented and validated.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, Phase 7A authentication/dashboard shell, and Phase 7B conversation APIs, public streaming web chat, and conversation workspace are implemented and validated.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -78,16 +80,16 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning (implementation complete; GPU run pending)
 - [x] Phase 6: Channels + Automation (6A/6B/6C implemented)
-- [ ] Phase 7: Dashboard (7A authentication and shell implemented; data workspaces remain)
+- [ ] Phase 7: Dashboard (7A shell and 7B conversation workspace done; analytics, trace, and reply review remain)
 - [ ] Phase 8: Self-improving loop
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 7A (login and role-based dashboard shell; implementation complete)
-Currently working on: Phase 7A authentication and dashboard shell are complete. Admin/agent accounts are seeded from environment values with bcrypt hashes. Login issues short-lived JWTs in HttpOnly cookies; API role dependencies distinguish admin from admin/agent, CORS uses configured origins, and `/chat` remains public. The Next.js/Tailwind dashboard has login, protected shell, role-aware links, and logout. Backend tests (74), fine-tuning tests (5), frontend lint/build, and npm audit all pass.
+Current phase: Phase 7B (live conversations and streaming)
+Currently working on: Implemented admin/agent-only conversation list/detail APIs with channel, status, search, assignment filters, pagination, latest message summaries, and ordered message status/timestamps. Added public `POST /api/v1/chat/stream` SSE while preserving public `POST /chat`; only validated and persisted reply text is streamed. Added the public `/chat` page and protected polling Conversations workspace with web/email and pending approval/escalated/resolved badges.
 Last file touched: `docs/context.md`
-Next step: Continue with the remaining dashboard workspace only when requested.
-Blockers / bugs: Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally.
+Next step: Commit Phase 7B on main; defer remaining Phase 7 dashboard work until requested.
+Blockers / bugs: Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

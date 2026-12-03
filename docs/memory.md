@@ -4,6 +4,11 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 7B conversation data and live web chat. Added admin/agent-only `GET /api/v1/conversations` with status, channel, assignment, and text filters plus bounded pagination and latest-message previews; added protected detail retrieval with ordered messages, sender, status, channel, and timestamps. Legacy `webchat` values are exposed as `web`; no schema migration was needed.
+- Added public `POST /api/v1/chat/stream` using SSE and preserved `POST /chat`. Both routes share request validation, idempotency, orchestration, persistence, and error mapping. The stream emits incremental token frames only after the normal pipeline has validated and persisted the reply, followed by a `done` event containing message/conversation IDs and citations.
+- Added public `/chat` with a channel=`web` request, streamed text display, and source citations. Replaced the dashboard Conversations placeholder with searchable/filterable/paginated left-side inbox, selected message history, channel/status badges, and five-second list/detail refresh.
+- Added mocked conversation API tests for admin/agent access, unauthenticated `401`, forbidden `403`, filters, pagination, message ordering/status/timestamps, missing conversations, and public SSE event framing. The first focused test run showed `TypeError: can't compare offset-naive and offset-aware datetimes`; detail ordering now normalizes timestamps before comparing. First frontend lint showed `react-hooks/set-state-in-effect` for effect-triggered fetches/state clearing; initial loads are scheduled and stale detail is hidden by the selected ID. All 79 backend tests and 5 fine-tuning tests pass from empty temporary directories; frontend lint and production build pass.
+- Updated the API and architecture contracts and this progress tracker for Phase 7B. No external provider calls or secret/config-file reads were used.
 - Implemented Phase 7A operator authentication: idempotently seeds configured admin/agent accounts from `ADMIN_EMAIL`/`ADMIN_PASSWORD` and `AGENT_EMAIL`/`AGENT_PASSWORD` using bcrypt; incomplete pairs and duplicate operator emails fail explicitly. Passwords over bcrypt's 72-byte input limit are rejected rather than truncated.
 - Added `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, and cookie-clearing logout. Login returns a short-lived HS256 JWT and sets it as an HttpOnly cookie. API clients may use Bearer tokens. JWTs require at least 32 bytes of `JWT_SECRET`; user active status and current role are checked against the database on every authenticated request. `require_roles("admin")` and `require_roles("admin", "agent")` provide server-side role dependencies; customer `POST /chat` remains public.
 - Replaced wildcard CORS with comma-separated `CORS_ALLOWED_ORIGINS`; added token duration, cookie secure/SameSite settings, and JWT/operator variables to `.env.example`.
@@ -98,14 +103,14 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 7A (authentication and dashboard shell; implementation and validation complete)
-- **Current files:** `backend/auth.py`, `backend/api/auth.py`, `frontend/`, and auth tests/docs/config.
-- Frontend lint/build/audit and all backend/fine-tuning tests pass. Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
+- **Current phase:** Phase 7B (conversation data workspace and streaming web chat)
+- **Current files:** `backend/api/conversations.py`, `backend/api/chat.py`, `frontend/app/chat/page.tsx`, `frontend/app/dashboard/conversations/page.tsx`, `frontend/lib/api.ts`, and phase tests/docs.
+- Phase 7B validation passes: 79 backend tests, 5 fine-tuning tests, frontend lint, frontend production build, Pylance diagnostics, and `git diff --check`. Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Continue the dashboard data workspaces only when requested; Phase 7A covers authentication and shell only.
+1. Commit completed Phase 7B on main; defer remaining Phase 7 analytics, trace, and reply-review work until requested.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
@@ -119,7 +124,8 @@ Last updated: 2026-12-03
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
-- Streaming and dashboard data workspaces remain unimplemented. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
+- Phase 7B conversation APIs and workspace are implemented; analytics, agent trace, and reply-review workspaces remain. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
+- Phase 7B's SSE progressively sends validated persisted reply text after generation; it does not expose raw provider tokens before citation validation.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
 - The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.
 

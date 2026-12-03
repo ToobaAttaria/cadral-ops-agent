@@ -205,41 +205,31 @@ The response is completed synchronously. Invalid input returns `422`, an
 unknown conversation returns `404`, identity/channel conflicts return `409`,
 and database persistence failures return `503`.
 
-Auth: none in Phase 4. Do not expose this endpoint publicly before adding
-authentication and abuse controls.
+Auth: none. This is the public customer chat route; deployments should apply
+appropriate abuse controls.
 
-### `GET /api/v1/chat/stream` (planned; not implemented)
+### `POST /api/v1/chat/stream`
 
-The future Server-Sent Events stream is outside the Phase 4 scope.
-
-Query:
-
-```text
-message_id=msg_01...
-```
-
-Auth: the same conversation session or bearer/session. Roles: public customer session, agent, or admin.
+Accepts the same request body and `Idempotency-Key` header as `POST /chat`,
+then returns a Server-Sent Events response. It is public for the unauthenticated
+web chat page. The normal chat pipeline validates citations and persists the
+assistant message before the stream is opened; validated reply text is then
+sent as incremental `token` frames so clients can render it progressively.
+This intentionally does not expose unvalidated provider output.
 
 SSE events:
 
 ```text
-event: trace
-data: {"trace_id":"trc_01...","step":"router","status":"started"}
-
 event: token
 data: {"token":"The "}
 
-event: citation
-data: {"citation":{"title":"UK Delivery Policy","source":"https://example.co.uk/delivery","location":"PDF p.4","chunk_id":"doc_chunk_..."}}
-
 event: done
-data: {"message_id":"msg_02...","status":"sent","citations":[...]}
-
-event: error
-data: {"code":"PROVIDER_UNAVAILABLE","message":"The response is awaiting human review.","retryable":true}
+data: {"conversation_id":"conv_01...","message_id":"msg_02...","status":"success","citations":[...]}
 ```
 
-Each stream closes after `done`, `error`, or timeout. If the connection drops, clients reconcile through the conversation detail endpoint.
+The stream closes after `done`. Input, conversation, or provider failures return
+the same HTTP error statuses as `POST /chat` before streaming starts. Clients
+can reconcile a dropped stream through `GET /api/v1/conversations/{id}`.
 
 ## 5. Conversations
 
@@ -249,7 +239,7 @@ Query parameters:
 
 ```text
 status=open,pending_review,escalated,resolved,closed,failed
-channel=web,email
+channel=web|email
 assigned_to=usr_01...
 search=CAD-UK
 page=1
@@ -272,7 +262,8 @@ Response `200`:
       "assigned_user_id": "usr_01...",
       "last_message_preview": "Where is my order?",
       "last_message_at": "2026-12-03T12:30:00Z",
-      "created_at": "2026-12-03T12:25:00Z"
+      "created_at": "2026-12-03T12:25:00Z",
+      "updated_at": "2026-12-03T12:30:00Z"
     }
   ],
   "page": 1,
@@ -301,43 +292,27 @@ Response `200`:
   "summary": "Customer asked for the status of one shipped order.",
   "assigned_user_id": null,
   "created_at": "2026-12-03T12:25:00Z",
+  "updated_at": "2026-12-03T12:30:00Z",
   "messages": [
     {
       "id": "msg_01...",
+      "sender": "customer",
       "role": "customer",
       "content": "Where is order CAD-UK-100001?",
       "channel": "email",
+      "status": "sent",
       "delivery_status": "sent",
       "created_at": "2026-12-03T12:25:10Z"
     },
     {
       "id": "msg_02...",
+      "sender": "assistant",
       "role": "assistant",
       "content": "Your order is in transit.",
       "channel": "email",
+      "status": "sent",
       "delivery_status": "sent",
       "created_at": "2026-12-03T12:25:12Z"
-    }
-  ],
-  "traces": [
-    {
-      "id": "trc_01...",
-      "route": "orders",
-      "specialist": "orders",
-      "provider": "groq",
-      "model_name": "example-model",
-      "status": "success",
-      "latency_ms": 870,
-      "estimated_cost_minor": 3,
-      "reason_summary": "Order status request",
-      "tool_calls": [
-        {
-          "id": "tool_01...",
-          "tool_name": "get_order_status",
-          "status": "success",
-          "result_summary": "Order status: shipped"
-        }
-      ]
     }
   ]
 }

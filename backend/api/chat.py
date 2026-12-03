@@ -1,11 +1,15 @@
+import json
 import logging
+import re
 import uuid
+from collections.abc import Iterator
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from starlette.responses import StreamingResponse
 
 from backend.agents.memory import ConversationAccessError
 from backend.agents.orchestrator import handle_message
@@ -32,6 +36,31 @@ def post_chat(
     payload: ChatRequest,
     db: Session = Depends(get_db),
     idempotency_header: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> dict[str, Any]:
+    return _process_chat(payload, db, idempotency_header)
+
+
+@router.post("/api/v1/chat/stream")
+def stream_chat(
+    payload: ChatRequest,
+    db: Session = Depends(get_db),
+    idempotency_header: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> StreamingResponse:
+    result = _process_chat(payload, db, idempotency_header)
+    return StreamingResponse(
+        _stream_reply(result),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+def _process_chat(
+    payload: ChatRequest,
+    db: Session,
+    idempotency_header: str | None,
 ) -> dict[str, Any]:
     if (
         payload.idempotency_key
@@ -82,3 +111,26 @@ def post_chat(
             status_code=500,
             detail="The chat request could not be completed.",
         ) from error
+
+
+def _stream_reply(result: dict[str, Any]) -> Iterator[str]:
+    reply = result["reply"]
+    text = str(reply["text"])
+    for token in re.findall(r"\S+\s*|\s+", text):
+        yield _sse_event("token", {"token": token})
+    yield _sse_event(
+        "done",
+        {
+            "conversation_id": result["conversation_id"],
+            "message_id": result["message_id"],
+            "status": reply.get("status", "success"),
+            "citations": reply.get("citations", []),
+        },
+    )
+
+
+def _sse_event(event: str, data: dict[str, Any]) -> str:
+    return (
+        f"event: {event}\n"
+        f"data: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\n\n"
+    )
