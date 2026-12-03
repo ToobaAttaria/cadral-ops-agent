@@ -9,8 +9,9 @@ memory reads the latest 20 conversation messages and up to 10 past conversations
 orders, and escalations for a verified customer. Each prior conversation includes
 up to four recent messages.
 
-Phase 6A adds a Gmail IMAP poller and SMTP reply path. Email assistant messages
-remain pending until delivery, and replies requiring human review are not sent.
+Phase 6A adds a Gmail IMAP poller and SMTP reply path. Phase 6B queues email
+replies before marking inbound mail read, and a database-backed worker retries
+delivery. Replies requiring human review remain pending and are not sent.
 
 The router returns `support`, `orders`, or `escalation`; confidence below 0.75
 and deterministic anger/fraud/legal/safety signals go to escalation. Support
@@ -29,9 +30,14 @@ message, and response citation data are stored for replay.
 Refunds update the local database and audit records only; no payment-gateway
 integration is implemented.
 
-Authentication, streaming, a human-review dashboard, and Slack notifications
-remain future work. The email adapter stores replies requiring human review as
-pending and does not send them.
+Slack escalation/system-error alerts and retries are implemented through
+`backend.outbox`; run `python -m backend.workers.outbox` once or add `--loop`.
+Slack failures and missing configuration are warned about without blocking
+requests. Failed LLM requests are retried from their persisted prompt and tool
+arguments; successful retry output is stored for review and is not automatically
+sent to a customer. Authentication, streaming, and a human-review dashboard
+remain future work. Email replies needing human approval stay pending and are
+not sent.
 
 ## 1. Shared Request Format
 

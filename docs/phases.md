@@ -232,8 +232,9 @@ This is an 24-hour envelope. Phase 5 training is charged once and runs in Colab 
 - Implement daily report generation and email delivery.
 - Implement persisted outbox, retry worker, and dead-letter status.
 
-Phase 6A (email and web chat) is implemented. Slack alerts, scheduled reports,
-and a general-purpose outbox remain for later Phase 6 work.
+Phase 6A (email and web chat) and Phase 6B (Slack alerts and durable outbox
+retries) are implemented. Daily management reports remain for later Phase 6
+work.
 
 ### Parallel work
 
@@ -244,9 +245,9 @@ and a general-purpose outbox remain for later Phase 6 work.
 - [x] At least two message channels work: web chat and email.
 - [x] Duplicate email Message-IDs do not create duplicate messages.
 - [ ] Daily report contains volume, top issues, refunds, accuracy, and cost.
-- [ ] Slack escalation alerts are sent for tested escalation cases.
-- [ ] Notification and report failures are persisted and retried.
-- [ ] Retry tests cover transient success and permanent failure.
+- [x] Slack escalation alerts are queued and sent for tested escalation cases.
+- [x] Email, Slack, and failed LLM work is persisted and retried.
+- [x] Retry tests cover transient success and permanent failure.
 
 ---
 

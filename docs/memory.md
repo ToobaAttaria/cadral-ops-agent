@@ -4,8 +4,15 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 6B durable delivery: an idempotent database outbox now handles queued email replies, Slack alerts, and failed LLM calls, with atomic leases, bounded exponential backoff, per-item attempt limits, safe error codes, and `pending`/`sent`/`failed` states. Added a backward-compatible migration and shared startup initialization used by the API, email poller, and worker.
+- Added `send_alert` with a four-second HTTPX timeout. Escalations queue customer, channel, short summary, and conversation ID in the escalation transaction. Chat API, LLM, SMTP, and IMAP failures enqueue safe alerts; a missing/invalid/failing webhook warns and does not crash the request. HTTPX request logs redact the configured webhook URL.
+- Email replies are committed to the outbox before inbound mail is marked read; SMTP delivery runs immediately after queueing and retries through `python -m backend.workers.outbox`. Human-review replies remain pending and are never sent automatically.
+- Failed LLM request payloads are durably queued after provider retry exhaustion. The outbox worker replays them and stores successful output in `result_json` for review; it does not silently replace a customer-facing fallback.
+- Added mocked tests for Slack success/failure/missing and invalid configuration, webhook redaction, SMTP delivery and safe error handling, email idempotency and retries, API/IMAP/LLM alerts, LLM replay results, escalation details, and the legacy outbox migration. The initial focused test exposed `TypeError: can't compare offset-naive and offset-aware datetimes` in SQLAlchemy's bulk-update evaluator; disabling ORM synchronization made the database evaluate the UTC claim predicate. A subsequent stale-object assertion (`'queued' != 'sent'`) and naive timestamp assertion were fixed by refreshing/normalizing only the test values.
+- Baseline before Phase 6B changes passed: 42 backend tests and 5 fine-tuning tests. Final full suites from an empty temp directory pass: 56 backend tests and 5 fine-tuning tests; backend compilation and `git diff --check` pass. The standalone outbox worker initializes the database and reports an empty queue successfully.
+- Added `httpx` to backend requirements and documented Slack/outbox variables, retry behavior, worker commands, and the fact that asynchronous LLM retry outputs require review.
 - Implemented Phase 6A email and web chat: `/chat` accepts `channel="web"`; the Gmail IMAP poller supports one-shot and `--loop` modes, parses plain-text/HTML MIME bodies, passes the inbound `Message-ID` as the idempotency key, and sends replies through Gmail SMTP.
-- Email assistant messages remain `pending` until sent. The poller stores human-review replies as pending without sending, tracks delivery claims to avoid concurrent duplicate sends, marks messages read only after delivery or durable pending storage, and retries transient network/SMTP errors without logging credentials or message contents.
+- Email assistant messages move from `pending` to `queued` before SMTP delivery. The poller stores human-review replies as pending without sending, marks inbound mail read only after durable outbox/human-review storage, and lets the worker retry transient SMTP failures without logging credentials or message contents.
 - Fixed the email delivery-state regression: inbound customer messages remain `sent`, while unsent email assistant messages start `pending`. The original focused failures reported `AssertionError: 0 != 1 : PollSummary(received=1, sent=0, pending_human=0, deferred=0, failed=0)` because the poller saw the reply as already sent and skipped SMTP.
 - Fixed retry classification so permanent SMTP responses are not retried as transient socket errors. Mocked tests cover delivery, pending human review, idempotency, transient retry, permanent failure without provider-response logging, and the web chat route.
 - The complete test suites pass from an empty working directory using the project venv: 42 backend tests and 5 fine-tuning tests. Compilation and `git diff --check` pass; no live Gmail access was used.
@@ -76,14 +83,14 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 6A (email and web chat; implementation and validation complete)
-- **Current file:** `backend/channels/email_poll.py`
-- Gmail was not contacted; no credentials or message contents are written to logs.
+- **Current phase:** Phase 6B (Slack alerts and durable outbox; implementation and full-suite validation complete, commit pending)
+- **Current files:** `backend/outbox.py`, `backend/workers/outbox.py`, `backend/channels/email_delivery.py`, and related wiring/tests/docs.
+- Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Leave Slack alerts, scheduled reports, and the general-purpose outbox for subsequent Phase 6 work.
+1. Continue Phase 6 only when requested; daily report generation remains.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
@@ -97,7 +104,7 @@ Last updated: 2026-12-03
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
-- Authentication, streaming, Slack delivery, and the dashboard remain unimplemented.
+- Authentication, streaming, scheduled reports, and the dashboard remain unimplemented.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
 - The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.
 
@@ -146,6 +153,10 @@ No real values should be placed in source control.
 | `EMAIL_ADDRESS` | Gmail inbox and SMTP account |
 | `EMAIL_APP_PASSWORD` | Gmail app password; keep secret |
 | `EMAIL_POLL_INTERVAL_SECONDS` | Background email polling interval |
+| `OUTBOX_MAX_ATTEMPTS` | Maximum delivery attempts per outbox item |
+| `OUTBOX_BASE_DELAY_SECONDS` | Initial retry backoff delay |
+| `OUTBOX_MAX_DELAY_SECONDS` | Maximum retry backoff delay |
+| `OUTBOX_WORKER_INTERVAL_SECONDS` | Background outbox worker interval |
 | `NEXT_PUBLIC_API_URL` | Browser-accessible FastAPI base URL |
 | `NEXT_PUBLIC_APP_URL` | Deployed dashboard URL |
 | `AUTH_SECRET` | Dashboard session/auth signing secret |

@@ -6,7 +6,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from backend.agents.memory import AgentMemory
-from backend.db.models import Conversation, Escalation
+from backend.db.models import Conversation, Customer, Escalation
+from backend.outbox import send_alert
 
 
 ESCALATION_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
@@ -106,6 +107,27 @@ class EscalationAgent:
         conversation.status = "escalated"
         self.db.add(escalation)
         self.db.flush()
+        customer = (
+            self.db.get(Customer, memory.customer_id)
+            if memory.customer_id
+            else None
+        )
+        alert_id = send_alert(
+            "escalation",
+            {
+                "customer": (
+                    customer.email or customer.display_name
+                    if customer
+                    else memory.customer_id or "Unidentified customer"
+                ),
+                "channel": conversation.channel,
+                "summary": summary,
+                "conversation_id": conversation.id,
+            },
+            idempotency_key=f"escalation:{escalation.id}",
+            session=self.db,
+            deliver=False,
+        )
         return (
             {
                 "answer": (
@@ -119,6 +141,7 @@ class EscalationAgent:
                 "tokens": {"prompt": 0, "completion": 0, "total": 0},
                 "latency_ms": 0,
                 "tool_calls": [],
+                "alert_outbox_id": alert_id,
             },
             escalation,
         )

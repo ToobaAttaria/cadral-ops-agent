@@ -5,9 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from backend.api.chat import router as chat_router
-from backend.db.database import engine
-from backend.db.models import Base
-from backend.db.migrations.phase4_tool_call_audit import upgrade as upgrade_phase4_tool_call_audit
+from backend.db.database import engine, initialize_database
 
 
 logging.basicConfig(
@@ -34,8 +32,7 @@ app.include_router(chat_router)
 
 @app.on_event("startup")
 def create_database_tables() -> None:
-    upgrade_phase4_tool_call_audit(engine)
-    Base.metadata.create_all(bind=engine)
+    initialize_database()
     logger.info("Database tables initialized")
 
 

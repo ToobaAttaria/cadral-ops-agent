@@ -1,4 +1,5 @@
 import logging
+import uuid
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 from backend.agents.memory import ConversationAccessError
 from backend.agents.orchestrator import handle_message
 from backend.db.database import get_db
+from backend.outbox import send_alert
 
 
 LOGGER = logging.getLogger(__name__)
@@ -56,8 +58,27 @@ def post_chat(
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except SQLAlchemyError as error:
-        LOGGER.exception("Chat request failed because of a database error")
+        LOGGER.error(
+            "Chat request failed because of a database error (%s).",
+            type(error).__name__,
+        )
+        send_alert(
+            "api_failure",
+            {"component": "chat_api", "error_type": type(error).__name__},
+            idempotency_key=f"api-failure:{uuid.uuid4()}",
+        )
         raise HTTPException(
             status_code=503,
             detail="The chat request could not be saved.",
+        ) from error
+    except Exception as error:
+        LOGGER.error("Chat request failed (%s).", type(error).__name__)
+        send_alert(
+            "api_failure",
+            {"component": "chat_api", "error_type": type(error).__name__},
+            idempotency_key=f"api-failure:{uuid.uuid4()}",
+        )
+        raise HTTPException(
+            status_code=500,
+            detail="The chat request could not be completed.",
         ) from error

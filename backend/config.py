@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     email_address: str = ""
     email_app_password: str = ""
     email_poll_interval_seconds: int = 60
+    slack_webhook_url: str = ""
+    outbox_max_attempts: int = 4
+    outbox_base_delay_seconds: float = 1.0
+    outbox_max_delay_seconds: float = 60.0
+    outbox_worker_interval_seconds: int = 15
     jwt_secret: str = "change-me-in-development"
     admin_email: str = "admin@cadral.example"
     admin_password: str = "Admin123!"

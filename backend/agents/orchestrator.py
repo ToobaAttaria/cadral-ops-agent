@@ -6,7 +6,7 @@ from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from backend.agents.escalation import EscalationAgent, EscalationSignal, detect_escalation
 from backend.agents.memory import (
@@ -32,6 +32,7 @@ from backend.db.models import (
     utc_now,
 )
 from backend.llm.client import LLMResponse
+from backend.outbox import process_outbox_item, send_alert
 
 
 LOGGER = logging.getLogger(__name__)
@@ -152,14 +153,30 @@ class AgentOrchestrator:
             )
         except Exception as error:
             self.db.rollback()
-            LOGGER.exception(
-                "Specialist failed; escalating safely",
+            LOGGER.error(
+                "Specialist failed (%s); escalating safely",
+                type(error).__name__,
                 extra={
                     "conversation_id": incoming.conversation.id,
                     "message_id": incoming.message.id,
                     "specialist": route,
-                    "error_type": type(error).__name__,
                 },
+            )
+            send_alert(
+                "agent_failure",
+                {
+                    "component": route,
+                    "error_type": type(error).__name__,
+                    "conversation_id": incoming.conversation.id,
+                },
+                idempotency_key=(
+                    f"agent-failure:{incoming.message.id}:{route}"
+                ),
+                session=self.db,
+                session_factory=sessionmaker(
+                    bind=self.db.get_bind(),
+                    expire_on_commit=False,
+                ),
             )
             specialist_trace = self._mark_trace_failed(
                 specialist_trace,
@@ -191,7 +208,14 @@ class AgentOrchestrator:
                 elapsed_ms=_elapsed_ms(fallback_started_at),
             )
 
+        alert_outbox_id = result.pop("alert_outbox_id", None)
         self.db.commit()
+        if isinstance(alert_outbox_id, str):
+            factory = sessionmaker(
+                bind=self.db.get_bind(),
+                expire_on_commit=False,
+            )
+            process_outbox_item(alert_outbox_id, session_factory=factory)
         assistant_message = self.memory_service.save_assistant_message(
             conversation=incoming.conversation,
             source_message=incoming.message,

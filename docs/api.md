@@ -604,9 +604,21 @@ Unread Gmail messages are processed by the one-shot poller:
 
 Use `--loop` to poll continuously; `--interval-seconds` changes the loop delay.
 The poller uses each inbound `Message-ID` as its idempotency key, marks messages
-read after delivery or durable human-review storage, and leaves failed or
-in-progress messages unread. Replies that require human approval remain pending
-and are not sent.
+read after an outgoing reply is durably queued or human-review storage is
+persisted. SMTP errors leave queued replies for retry; errors before a durable
+reply is stored leave the inbound email unread. Replies requiring human approval
+remain pending and are not queued for sending.
+
+Run the durable delivery worker once, or continuously:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.workers.outbox
+.\.venv\Scripts\python.exe -m backend.workers.outbox --loop
+```
+
+The worker retries email replies, Slack alerts, and failed LLM calls with
+bounded exponential backoff. Successful LLM retry results are stored for review
+and do not silently replace the original customer response.
 
 ## 11. Admin Users
 

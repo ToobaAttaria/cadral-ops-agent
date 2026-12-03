@@ -1,5 +1,5 @@
-import smtplib
 import unittest
+from datetime import timedelta
 from email.message import EmailMessage
 from unittest.mock import Mock, patch
 
@@ -12,11 +12,13 @@ from backend.agents.memory import SharedMemory
 from backend.agents.orchestrator import AgentOrchestrator
 from backend.agents.router import RouteDecision, RouterResult
 from backend.channels import email_poll
+from backend.channels.email_delivery import EmailDeliveryError
 from backend.config import settings
 from backend.db.database import get_db
-from backend.db.models import Base, Conversation, Message
+from backend.db.models import Base, Conversation, Message, Outbox, utc_now
 from backend.llm.client import LLMResponse, TokenUsage
 from backend.main import app
+from backend.outbox import run_outbox_once
 
 
 class PhaseSixEmailTests(unittest.TestCase):
@@ -33,6 +35,7 @@ class PhaseSixEmailTests(unittest.TestCase):
             settings,
             email_address="support@example.test",
             email_app_password="test-only-password",
+            slack_webhook_url="",
         )
         self.settings_patch.start()
         self.addCleanup(self.settings_patch.stop)
@@ -102,46 +105,43 @@ class PhaseSixEmailTests(unittest.TestCase):
     def test_email_is_processed_and_reply_is_sent_with_idempotency(self):
         raw_message = self._raw_email()
         imap_client = self._imap_client(raw_message)
-        smtp_client = Mock()
         handler, calls = self._chat_handler()
 
-        summary = email_poll.poll_once(
-            chat_handler=handler,
-            session_factory=self.session_factory,
-            imap_factory=Mock(return_value=imap_client),
-            smtp_factory=Mock(return_value=smtp_client),
-            sleep=lambda _delay: None,
-        )
+        with patch("backend.outbox.send_email") as send_email:
+            summary = email_poll.poll_once(
+                chat_handler=handler,
+                session_factory=self.session_factory,
+                imap_factory=Mock(return_value=imap_client),
+                sleep=lambda _delay: None,
+            )
 
-        self.assertEqual(summary.received, 1)
-        self.assertEqual(summary.sent, 1, summary)
-        self.assertEqual(calls[0]["channel"], "email")
-        self.assertEqual(calls[0]["idempotency_key"], "<incoming-1@example.test>")
-        outbound = smtp_client.send_message.call_args.args[0]
-        self.assertEqual(outbound["To"], "customer@example.test")
-        self.assertIn("https://example.test/returns, page 2", outbound.get_content())
-        assistant = self.db.scalar(
-            select(Message).where(Message.role == "assistant")
-        )
-        self.assertEqual(assistant.delivery_status, "sent")
-        customer = self.db.scalar(
-            select(Message).where(Message.role == "customer")
-        )
-        self.assertEqual(customer.delivery_status, "sent")
+            self.assertEqual(summary.received, 1)
+            self.assertEqual(summary.sent, 1, summary)
+            self.assertEqual(calls[0]["channel"], "email")
+            self.assertEqual(calls[0]["idempotency_key"], "<incoming-1@example.test>")
+            payload = send_email.call_args.args[0]
+            self.assertEqual(payload["to"], "customer@example.test")
+            self.assertIn("https://example.test/returns, page 2", payload["body"])
+            assistant = self.db.scalar(
+                select(Message).where(Message.role == "assistant")
+            )
+            self.assertEqual(assistant.delivery_status, "sent")
+            customer = self.db.scalar(
+                select(Message).where(Message.role == "customer")
+            )
+            self.assertEqual(customer.delivery_status, "sent")
 
-        repeated_imap = self._imap_client(raw_message)
-        repeated_smtp = Mock()
-        repeated_summary = email_poll.poll_once(
-            chat_handler=handler,
-            session_factory=self.session_factory,
-            imap_factory=Mock(return_value=repeated_imap),
-            smtp_factory=Mock(return_value=repeated_smtp),
-            sleep=lambda _delay: None,
-        )
-        self.assertEqual(repeated_summary.received, 1)
-        self.assertEqual(repeated_summary.sent, 0)
-        self.assertEqual(len(calls), 2)
-        repeated_smtp.send_message.assert_not_called()
+            repeated_imap = self._imap_client(raw_message)
+            repeated_summary = email_poll.poll_once(
+                chat_handler=handler,
+                session_factory=self.session_factory,
+                imap_factory=Mock(return_value=repeated_imap),
+                sleep=lambda _delay: None,
+            )
+            self.assertEqual(repeated_summary.received, 1)
+            self.assertEqual(repeated_summary.sent, 0)
+            self.assertEqual(len(calls), 2)
+            send_email.assert_called_once()
         self.assertEqual(
             self.db.scalar(select(func.count()).select_from(Message).where(Message.role == "customer")),
             1,
@@ -150,70 +150,96 @@ class PhaseSixEmailTests(unittest.TestCase):
     def test_human_review_reply_is_persisted_pending_without_smtp(self):
         imap_client = self._imap_client(self._raw_email())
         handler, _calls = self._chat_handler(status="needs_human")
-        smtp_factory = Mock(side_effect=AssertionError("SMTP must not be used"))
 
-        summary = email_poll.poll_once(
-            chat_handler=handler,
-            session_factory=self.session_factory,
-            imap_factory=Mock(return_value=imap_client),
-            smtp_factory=smtp_factory,
-            sleep=lambda _delay: None,
-        )
+        with patch("backend.outbox.send_email") as send_email:
+            summary = email_poll.poll_once(
+                chat_handler=handler,
+                session_factory=self.session_factory,
+                imap_factory=Mock(return_value=imap_client),
+                sleep=lambda _delay: None,
+            )
 
         self.assertEqual(summary.pending_human, 1)
-        smtp_factory.assert_not_called()
+        send_email.assert_not_called()
+        self.assertIsNone(self.db.scalar(select(Outbox)))
         assistant = self.db.scalar(
             select(Message).where(Message.role == "assistant")
         )
         self.assertEqual(assistant.delivery_status, "pending")
         imap_client.uid.assert_called_with("store", "41", "+FLAGS", "(\\Seen)")
 
-    def test_transient_smtp_failure_is_retried(self):
+    def test_transient_smtp_failure_is_queued_and_worker_retries(self):
         imap_client = self._imap_client(self._raw_email())
-        smtp_client = Mock()
-        smtp_client.send_message.side_effect = [
-            smtplib.SMTPServerDisconnected("private diagnostic"),
-            {},
-        ]
         handler, _calls = self._chat_handler()
 
-        summary = email_poll.poll_once(
-            chat_handler=handler,
-            session_factory=self.session_factory,
-            imap_factory=Mock(return_value=imap_client),
-            smtp_factory=Mock(return_value=smtp_client),
-            sleep=lambda _delay: None,
-        )
-
-        self.assertEqual(summary.sent, 1, summary)
-        self.assertEqual(smtp_client.send_message.call_count, 2)
-
-    def test_permanent_smtp_failure_keeps_reply_pending_and_message_unread(self):
-        imap_client = self._imap_client(self._raw_email())
-        smtp_client = Mock()
-        smtp_client.send_message.side_effect = smtplib.SMTPAuthenticationError(
-            535,
-            b"do-not-log-this-provider-response",
-        )
-        handler, _calls = self._chat_handler()
-
-        with self.assertLogs(email_poll.LOGGER, level="ERROR") as captured:
+        with (
+            patch(
+                "backend.outbox.send_email",
+                side_effect=[
+                    EmailDeliveryError("smtp_connection_failed", retryable=True),
+                    None,
+                ],
+            ) as send_email,
+            patch("backend.outbox.send_alert"),
+        ):
             summary = email_poll.poll_once(
                 chat_handler=handler,
                 session_factory=self.session_factory,
                 imap_factory=Mock(return_value=imap_client),
-                smtp_factory=Mock(return_value=smtp_client),
+                sleep=lambda _delay: None,
+            )
+            self.assertEqual(summary.queued, 1, summary)
+            assistant = self.db.scalar(
+                select(Message).where(Message.role == "assistant")
+            )
+            self.assertEqual(assistant.delivery_status, "queued")
+            self.assertIn(
+                ("store", "41", "+FLAGS", "(\\Seen)"),
+                [call.args for call in imap_client.uid.call_args_list],
+            )
+
+            outbox_item = self.db.scalar(select(Outbox))
+            outbox_item.next_attempt_at = utc_now() - timedelta(seconds=1)
+            self.db.commit()
+            retry_summary = run_outbox_once(session_factory=self.session_factory)
+            self.assertEqual(retry_summary["sent"], 1)
+            self.assertEqual(send_email.call_count, 2)
+            self.db.refresh(assistant)
+            self.assertEqual(assistant.delivery_status, "sent")
+
+    def test_permanent_smtp_failure_is_failed_without_logging_provider_text(self):
+        imap_client = self._imap_client(self._raw_email())
+        handler, _calls = self._chat_handler()
+
+        with (
+            self.assertLogs("backend.outbox", level="WARNING") as captured,
+            patch(
+                "backend.outbox.send_email",
+                side_effect=EmailDeliveryError(
+                    "smtp_permanent_rejection",
+                    retryable=False,
+                ),
+            ) as send_email,
+            patch("backend.outbox.send_alert"),
+        ):
+            summary = email_poll.poll_once(
+                chat_handler=handler,
+                session_factory=self.session_factory,
+                imap_factory=Mock(return_value=imap_client),
                 sleep=lambda _delay: None,
             )
 
         self.assertEqual(summary.failed, 1)
-        self.assertEqual(smtp_client.send_message.call_count, 1)
-        self.assertNotIn("do-not-log-this-provider-response", "\n".join(captured.output))
+        self.assertEqual(send_email.call_count, 1)
+        self.assertNotIn("provider-response", "\n".join(captured.output))
         assistant = self.db.scalar(
             select(Message).where(Message.role == "assistant")
         )
-        self.assertEqual(assistant.delivery_status, "pending")
-        self.assertNotIn("store", [call.args[0] for call in imap_client.uid.call_args_list])
+        self.assertEqual(assistant.delivery_status, "failed")
+        self.assertIn(
+            ("store", "41", "+FLAGS", "(\\Seen)"),
+            [call.args for call in imap_client.uid.call_args_list],
+        )
 
     def test_post_chat_accepts_web_and_runs_the_orchestrator(self):
         router = Mock()

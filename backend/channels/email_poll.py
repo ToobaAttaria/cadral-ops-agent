@@ -3,35 +3,32 @@ import email
 import hashlib
 import imaplib
 import logging
-import smtplib
-import socket
-import ssl
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from email import policy
-from email.message import EmailMessage
 from email.utils import parseaddr
 from html.parser import HTMLParser
 from typing import Any, TypeVar
 
-from sqlalchemy import update
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.agents.memory import ConversationAccessError
 from backend.agents.orchestrator import handle_message
+from backend.channels.email_delivery import EmailDeliveryError, build_reply_payload
 from backend.config import settings
-from backend.db.database import SessionLocal
-from backend.db.models import Message
+from backend.db.database import SessionLocal, initialize_database
+from backend.db.models import Message, Outbox
 from backend.llm.client import LLMClientError
+from backend.outbox import enqueue_outbox, process_outbox_item, send_alert
 
 
 LOGGER = logging.getLogger(__name__)
 IMAP_HOST = "imap.gmail.com"
-SMTP_HOST = "smtp.gmail.com"
 IMAP_PORT = 993
-SMTP_PORT = 465
 NETWORK_TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3
 MAX_EMAIL_BODY_CHARS = 10000
@@ -49,6 +46,7 @@ class EmailPollError(RuntimeError):
 class PollSummary:
     received: int = 0
     sent: int = 0
+    queued: int = 0
     pending_human: int = 0
     deferred: int = 0
     failed: int = 0
@@ -83,22 +81,11 @@ def _retry(operation: Callable[[], T], operation_name: str, sleep: Callable[[flo
     for attempt in range(MAX_RETRIES):
         try:
             return operation()
-        except smtplib.SMTPResponseException as error:
-            if not 400 <= error.smtp_code < 500 or attempt == MAX_RETRIES - 1:
-                raise EmailPollError(f"{operation_name} failed") from None
-            LOGGER.warning(
-                "%s received a transient SMTP response; retrying (%s/%s)",
-                operation_name,
-                attempt + 1,
-                MAX_RETRIES,
-            )
-            sleep(2**attempt)
         except (
             OSError,
             TimeoutError,
             ConnectionError,
             imaplib.IMAP4.abort,
-            smtplib.SMTPServerDisconnected,
         ):
             if attempt == MAX_RETRIES - 1:
                 raise EmailPollError(f"{operation_name} failed after retries") from None
@@ -222,103 +209,44 @@ def _set_delivery_status(
         db.close()
 
 
-def _claim_delivery(message_id: str, session_factory: SessionFactory) -> str:
+def _queue_delivery(
+    message_id: str,
+    payload: dict[str, str],
+    session_factory: SessionFactory,
+) -> tuple[str | None, str]:
     db = session_factory()
     try:
-        result = db.execute(
-            update(Message)
-            .where(
-                Message.id == message_id,
-                Message.role == "assistant",
-                Message.channel == "email",
-                Message.delivery_status == "pending",
-            )
-            .values(delivery_status="sending")
-        )
-        db.commit()
-        if result.rowcount == 1:
-            return "claimed"
         message = db.get(Message, message_id)
         if message is None or message.role != "assistant" or message.channel != "email":
             raise EmailPollError("Stored email reply was not found")
-        return message.delivery_status
+        if message.delivery_status in {"sent", "failed"}:
+            return None, message.delivery_status
+        if message.delivery_status in {"queued", "sending"}:
+            key = payload["idempotency_key"]
+            item_id = db.scalar(
+                select(Outbox.id).where(Outbox.idempotency_key == key)
+            )
+            if item_id is None:
+                raise EmailPollError("Queued email reply has no outbox record")
+            return item_id, message.delivery_status
+        if message.delivery_status != "pending":
+            raise EmailPollError("Stored email reply is not pending delivery")
+
+        item = enqueue_outbox(
+            db,
+            kind="email_reply",
+            destination=payload["to"],
+            payload=payload,
+            idempotency_key=payload["idempotency_key"],
+        )
+        message.delivery_status = "queued"
+        db.commit()
+        return item.id, "queued"
     except SQLAlchemyError:
         db.rollback()
-        raise EmailPollError("Could not claim email reply delivery") from None
+        raise EmailPollError("Could not queue email reply delivery") from None
     finally:
         db.close()
-
-
-def _outbound_message(
-    *,
-    sender: str,
-    subject: str,
-    original_message_id: str,
-    reply: dict[str, Any],
-) -> EmailMessage:
-    from_address = parseaddr(settings.email_address)[1].strip()
-    if not from_address or "@" not in from_address:
-        raise EmailPollError("EMAIL_ADDRESS must be a valid email address")
-
-    reply_text = str(reply.get("text", "")).strip()
-    if not reply_text:
-        raise EmailPollError("Chat pipeline returned an empty reply")
-    citations = reply.get("citations", [])
-    if isinstance(citations, list) and citations:
-        sources = []
-        for citation in citations:
-            if not isinstance(citation, dict) or not citation.get("source"):
-                continue
-            source = str(citation["source"])
-            page = citation.get("page")
-            location = f", page {page}" if page is not None else ""
-            sources.append(f"[{citation.get('id', '?')}] {source}{location}")
-        if sources:
-            reply_text += "\n\nSources:\n" + "\n".join(sources)
-
-    outbound = EmailMessage()
-    outbound["From"] = from_address
-    outbound["To"] = sender
-    outbound["Subject"] = (
-        subject if subject.lower().startswith("re:") else f"Re: {subject or 'your message'}"
-    )
-    outbound["In-Reply-To"] = original_message_id
-    outbound["References"] = original_message_id
-    sender_domain = from_address.rsplit("@", 1)[1]
-    stable_id = hashlib.sha256(original_message_id.encode("utf-8")).hexdigest()
-    outbound["Message-ID"] = f"<cadral-{stable_id}@{sender_domain}>"
-    outbound.set_content(reply_text)
-    return outbound
-
-
-def _send_reply(
-    message: EmailMessage,
-    *,
-    smtp_factory: Callable[..., smtplib.SMTP_SSL],
-    sleep: Callable[[float], None],
-) -> None:
-    client = _retry(
-        lambda: smtp_factory(
-            SMTP_HOST,
-            SMTP_PORT,
-            timeout=NETWORK_TIMEOUT_SECONDS,
-            context=ssl.create_default_context(),
-        ),
-        "SMTP connection",
-        sleep,
-    )
-    try:
-        _retry(
-            lambda: client.login(settings.email_address, settings.email_app_password),
-            "SMTP login",
-            sleep,
-        )
-        _retry(lambda: client.send_message(message), "SMTP send", sleep)
-    finally:
-        try:
-            client.close()
-        except (OSError, smtplib.SMTPException):
-            LOGGER.warning("SMTP connection close failed")
 
 
 def _mark_seen(
@@ -342,7 +270,6 @@ def _process_message(
     uid: str,
     chat_handler: ChatHandler,
     session_factory: SessionFactory,
-    smtp_factory: Callable[..., smtplib.SMTP_SSL],
     sleep: Callable[[float], None],
 ) -> str:
     message_id, sender, subject, body = _parse_email(
@@ -380,29 +307,43 @@ def _process_message(
     if status not in {"success", "fallback"}:
         raise EmailPollError("Chat pipeline returned an unsupported reply status")
 
-    outbound = _outbound_message(
-        sender=sender,
-        subject=subject,
-        original_message_id=message_id,
-        reply=reply,
-    )
-    delivery_status = _claim_delivery(assistant_id, session_factory)
-    if delivery_status == "sent":
-        _mark_seen(client, uid, sleep)
-        return "already_sent"
-    if delivery_status == "sending":
-        return "deferred"
-    if delivery_status != "claimed":
-        raise EmailPollError("Stored email reply is not pending delivery")
-
     try:
-        _send_reply(outbound, smtp_factory=smtp_factory, sleep=sleep)
-    except EmailPollError:
-        _set_delivery_status(assistant_id, "pending", session_factory)
-        raise
-    _set_delivery_status(assistant_id, "sent", session_factory)
+        payload = build_reply_payload(
+            sender=sender,
+            subject=subject,
+            original_message_id=message_id,
+            assistant_message_id=assistant_id,
+            reply=reply,
+        )
+    except EmailDeliveryError as error:
+        raise EmailPollError("Could not prepare outbound email reply") from error
+    payload["idempotency_key"] = (
+        "email-reply:"
+        + hashlib.sha256(message_id.encode("utf-8")).hexdigest()
+    )
+    item_id, delivery_status = _queue_delivery(
+        assistant_id,
+        payload,
+        session_factory,
+    )
     _mark_seen(client, uid, sleep)
-    return "sent"
+    if delivery_status == "sent":
+        return "already_sent"
+    if delivery_status == "failed":
+        return "failed"
+    if item_id is None:
+        raise EmailPollError("Queued email reply has no outbox identifier")
+    process_outbox_item(item_id, session_factory=session_factory)
+    db = session_factory()
+    try:
+        latest = db.get(Message, assistant_id)
+        if latest and latest.delivery_status == "sent":
+            return "sent"
+        if latest and latest.delivery_status == "failed":
+            return "failed"
+        return "queued"
+    finally:
+        db.close()
 
 
 def _cleanup_imap(client: imaplib.IMAP4_SSL) -> None:
@@ -417,26 +358,29 @@ def poll_once(
     chat_handler: ChatHandler | None = None,
     session_factory: SessionFactory | None = None,
     imap_factory: Callable[..., imaplib.IMAP4_SSL] | None = None,
-    smtp_factory: Callable[..., smtplib.SMTP_SSL] | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> PollSummary:
     if not settings.email_address or not settings.email_app_password:
+        _notify_imap_failure()
         raise EmailPollError("EMAIL_ADDRESS and EMAIL_APP_PASSWORD must be configured")
 
     handler = chat_handler or handle_message
     db_factory = session_factory or SessionLocal
     imap_constructor = imap_factory or imaplib.IMAP4_SSL
-    smtp_constructor = smtp_factory or smtplib.SMTP_SSL
-    client = _retry(
-        lambda: imap_constructor(
-            IMAP_HOST,
-            IMAP_PORT,
-            timeout=NETWORK_TIMEOUT_SECONDS,
-        ),
-        "IMAP connection",
-        sleep,
-    )
-    received = sent = pending_human = deferred = failed = 0
+    try:
+        client = _retry(
+            lambda: imap_constructor(
+                IMAP_HOST,
+                IMAP_PORT,
+                timeout=NETWORK_TIMEOUT_SECONDS,
+            ),
+            "IMAP connection",
+            sleep,
+        )
+    except EmailPollError:
+        _notify_imap_failure()
+        raise
+    received = sent = queued = pending_human = deferred = failed = 0
     try:
         _retry_imap(
             lambda: client.login(settings.email_address, settings.email_app_password),
@@ -472,24 +416,32 @@ def poll_once(
                     uid=uid,
                     chat_handler=handler,
                     session_factory=db_factory,
-                    smtp_factory=smtp_constructor,
                     sleep=sleep,
                 )
             except EmailPollError as error:
                 failed += 1
                 LOGGER.error("Inbound email processing failed: %s", error)
+                _notify_imap_failure()
                 continue
             if outcome == "sent":
                 sent += 1
+            elif outcome == "queued":
+                queued += 1
+            elif outcome == "failed":
+                failed += 1
             elif outcome == "pending_human":
                 pending_human += 1
             elif outcome == "deferred":
                 deferred += 1
+    except EmailPollError:
+        _notify_imap_failure()
+        raise
     finally:
         _cleanup_imap(client)
     return PollSummary(
         received=received,
         sent=sent,
+        queued=queued,
         pending_human=pending_human,
         deferred=deferred,
         failed=failed,
@@ -500,8 +452,17 @@ def _report(summary: PollSummary) -> None:
     print(
         "Email poll: "
         f"{summary.received} received, {summary.sent} sent, "
+        f"{summary.queued} queued for delivery, "
         f"{summary.pending_human} pending human approval, "
         f"{summary.deferred} deferred, {summary.failed} failed."
+    )
+
+
+def _notify_imap_failure() -> None:
+    send_alert(
+        "imap_failure",
+        {"component": "imap", "error_type": "EmailPollError"},
+        idempotency_key=f"imap-failure:{uuid.uuid4()}",
     )
 
 
@@ -517,12 +478,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.interval_seconds < 1:
         parser.error("--interval-seconds must be at least 1")
+    try:
+        initialize_database()
+    except SQLAlchemyError as error:
+        LOGGER.error(
+            "Email poll database initialization failed (%s).",
+            type(error).__name__,
+        )
+        return 1
 
     if not args.loop:
         try:
             summary = poll_once()
         except EmailPollError as error:
-            LOGGER.error("Email poll failed: %s", error)
+            LOGGER.error("Email poll failed (%s).", type(error).__name__)
             return 1
         _report(summary)
         return 1 if summary.failed else 0
@@ -531,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             _report(poll_once())
         except EmailPollError as error:
-            LOGGER.error("Email poll failed: %s", error)
+            LOGGER.error("Email poll failed (%s).", type(error).__name__)
         time.sleep(args.interval_seconds)
 
 

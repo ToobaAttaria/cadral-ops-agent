@@ -5,8 +5,9 @@
 Cadral is a small, modular operations platform. The API receives normalised messages from web chat or email adapters, persists conversations, routes to a specialist, retrieves evidence or calls tools, produces a governed response, and records every step for the dashboard and evaluation system.
 
 Phase 6A implements synchronous `POST /chat` handling for web chat and a Gmail
-IMAP poller with SMTP replies. Authentication, streaming, Slack delivery, and
-the dashboard remain planned work.
+IMAP poller. Phase 6B persists email replies, Slack alerts, and failed LLM calls
+in a database-backed outbox with bounded exponential retries. Authentication,
+streaming, scheduled reports, and the dashboard remain planned work.
 
 The system uses the following control principles:
 
@@ -138,7 +139,8 @@ flowchart LR
 
 - Detects anger, fraud/risk, account safety, or unsupported sensitive requests.
 - Creates a durable escalation with a concise customer summary.
-- Sends a Slack webhook alert and marks the handoff state.
+- Queues a Slack alert with customer, channel, summary, and conversation ID.
+- Missing or failing webhook delivery stays in the outbox and never blocks chat.
 
 ### Data and Memory
 
@@ -158,8 +160,11 @@ flowchart LR
 ### Automation
 
 - A scheduled worker or hosting cron invokes daily report generation.
-- Email delivery and Slack webhook delivery use persisted outbox records.
-- Retries use bounded exponential backoff and replay identifiers.
+- Email replies, Slack alerts, and failed LLM requests use persisted outbox records.
+- `python -m backend.workers.outbox` retries due work with bounded exponential
+  backoff, max attempts, idempotency keys, and lease-based claims.
+- Successful LLM retries are stored in the outbox result for review; they do not
+  silently replace a customer reply.
 - Job runs and delivery failures remain visible in the dashboard/logs.
 
 ## 5. Failure and Reliability Rules
@@ -206,8 +211,12 @@ cadral-ops-agent/
         dashboard.py
         feedback.py
         auth.py
+    outbox.py
+    workers/
+      outbox.py
     channels/
       email_poll.py
+      email_delivery.py
       agents/
         __init__.py
         base.py
@@ -259,9 +268,11 @@ cadral-ops-agent/
         permissions.py
       db/
         migrations/
+          phase6_outbox_delivery.py
         seed/
         schema.sql
     tests/
+      test_phase6b_outbox.py
       test_router.py
       test_rag.py
       test_tools.py
@@ -386,7 +397,8 @@ Minimum persistent entities:
 - `feedback`: id, message_id, action, original, edited, reason, reviewer_id, timestamp
 - `escalations`: id, conversation_id, reason, summary, status, assigned_to
 - `jobs`: id, job_type, payload, status, attempt_count, next_attempt_at
-- `outbox`: id, type, destination, payload, status, attempt_count
+- `outbox`: id, kind, destination, payload, status, attempt_count, max_attempts,
+  idempotency_key, next_attempt_at, lease_until, last_error, result_json
 - `provider_requests`: id, provider, model, tokens, estimated_cost, latency, status
 - `eval_runs`: id, suite_version, model_version, score, report_path, timestamp
 

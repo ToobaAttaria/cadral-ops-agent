@@ -499,14 +499,24 @@ The architecture also benefits from these supporting tables, but they are not re
 | Column | Type | Purpose |
 |---|---|---|
 | `id` | UUID/TEXT PK | Outbox ID |
-| `kind` | VARCHAR(50) | slack, email, web |
+| `kind` | VARCHAR(50) | `email_reply`, `slack_alert`, `llm_retry` |
 | `destination` | VARCHAR(255) | Redacted destination identifier |
-| `payload_json` | TEXT/JSON | Delivery-safe payload |
-| `status` | VARCHAR(20) | pending, sent, failed, retrying, dead_letter |
-| `attempt_count` | INTEGER | Retry count |
-| `next_attempt_at` | TIMESTAMP | Retry schedule |
+| `payload_json` | TEXT/JSON | Persisted request/delivery payload; no credentials |
+| `status` | VARCHAR(20) | `pending`, `sent`, or `failed` |
+| `attempt_count` | INTEGER | Delivery attempts already made |
+| `max_attempts` | INTEGER | Per-item retry ceiling |
+| `idempotency_key` | VARCHAR(255) | Unique replay/deduplication key |
+| `next_attempt_at` | TIMESTAMP | Exponential-backoff retry schedule |
+| `lease_until` | TIMESTAMP | Prevents concurrent delivery claims |
+| `last_error` | TEXT | Safe provider/error code only |
+| `result_json` | TEXT/JSON | Successful LLM retry result for review |
 | `created_at` | TIMESTAMP | UTC creation |
 | `updated_at` | TIMESTAMP | UTC update |
+
+Outbox schema upgrades run at API, email-poller, and worker startup. Pending
+email replies are written before inbound messages are marked read. Slack webhook
+URLs and provider credentials are read from environment settings and are never
+stored in outbox payloads or error logs.
 
 ## 6. Seed Data Plan
 

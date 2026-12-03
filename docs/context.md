@@ -34,10 +34,14 @@ cadral-ops-agent/
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── api/         (Phase 4 chat endpoint)
-│   ├── channels/    (Gmail IMAP polling and SMTP replies)
+│   ├── channels/    (Gmail IMAP polling and queued SMTP replies)
+│   │   └── email_delivery.py
+│   ├── workers/     (outbox delivery worker)
+│   ├── outbox.py    (durable email, Slack, and LLM retry queue)
 │   ├── agents/      (memory, router, support, orders, escalation, orchestration)
 │   ├── db/          (SQLAlchemy engine and models)
 │   │   └── migrations/ (backward-compatible schema updates)
+│   │       └── phase6_outbox_delivery.py
 │   ├── llm/         (provider client wrapper)
 │   ├── rag/         (document ingestion and indexes)
 │   ├── tests/       (phase-focused backend tests)
@@ -59,7 +63,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat and email are implemented; the remaining Phase 6 automation is not started.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email and Phase 6B Slack alerts/outbox retries are implemented; scheduled reports remain.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -67,17 +71,17 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 3: Hybrid search + Rerank + Citations
 - [x] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning (implementation complete; GPU run pending)
-- [ ] Phase 6: Channels + Automation
+- [ ] Phase 6: Channels + Automation (6A/6B implemented; daily reports remain)
 - [ ] Phase 7: Dashboard
 - [ ] Phase 8: Self-improving loop
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 6A (email and web chat)
-Currently working on: Phase 6A is implemented and verified. `POST /chat` accepts `channel="web"`. The Gmail poller processes unread messages using `Message-ID` idempotency, replies over SMTP, and keeps human-review replies pending. Full suites pass: 42 backend tests and 5 fine-tuning tests; validation used mocks and an empty working directory.
-Last file touched: `backend/channels/email_poll.py`
-Next step: Leave Slack alerts, scheduled reports, and the general-purpose outbox for subsequent Phase 6 work.
-Blockers / bugs: Gmail IMAP/SMTP has not been tested against a live account; verification uses mocks only. Phase 5 GPU training and the Hugging Face push remain user-run steps; no large model has been run locally.
+Current phase: Phase 6B (Slack alerts and durable retries)
+Currently working on: Phase 6B implementation and verification are complete. The outbox persists email replies, Slack alerts, and failed LLM calls; it uses idempotency keys, bounded exponential backoff, leases, and terminal failed status. The worker runs once or with `--loop`. Full suites pass from an empty temp directory with the project venv: 56 backend tests and 5 fine-tuning tests; external providers are mocked.
+Last file touched: `backend/outbox.py`
+Next step: Continue only when requested; daily report generation is still an unimplemented Phase 6 item.
+Blockers / bugs: Gmail, Slack, and LLM providers were not contacted; tests use mocks only. Failed LLM retry results are stored for review and do not automatically replace customer replies. Phase 5 GPU training and the Hugging Face push remain user-run steps; no large model has been run locally.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

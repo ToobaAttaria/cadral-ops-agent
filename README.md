@@ -347,7 +347,8 @@ A local ChromaDB process and cross-encoder may consume memory and become a singl
 
 SQLite can block under concurrent writes and is unsuitable for multiple hosted replicas.
 
-**Fix:** Supabase/PostgreSQL, connection pooling, read replicas, and migration to durable jobs/outbox workers.
+**Fix:** Supabase/PostgreSQL, connection pooling, and read replicas. A database-backed
+outbox worker is implemented for email replies, Slack alerts, and failed LLM calls.
 
 ### Polling and SSE Fan-Out
 
@@ -359,7 +360,8 @@ Concurrent live conversations can overwhelm one application instance.
 
 Retries can duplicate channel or tool operations.
 
-**Fix:** provider signatures, idempotency keys, deduplicated outboxes, dead-letter replay, and backoff.
+**Fix:** provider signatures, idempotency keys, deduplicated outboxes, terminal
+failure review, and bounded backoff.
 
 ### Feedback and Retraining
 
@@ -389,7 +391,11 @@ Enable IMAP in Gmail and configure an app password using the `EMAIL_ADDRESS` and
 `EMAIL_APP_PASSWORD` environment variables. Start one-shot
 email polling with `.\.venv\Scripts\python.exe -m backend.channels.email_poll`
 or add `--loop` for continuous polling. Web chat is available through `POST /chat`
-with `channel: "web"`.
+with `channel: "web"`. Email replies, Slack alerts, and failed LLM calls are
+persisted in the outbox; run
+`.\.venv\Scripts\python.exe -m backend.workers.outbox` once or pass `--loop` to
+retry due items continuously. A successful asynchronous LLM retry is stored for
+review and does not automatically replace a customer-facing fallback.
 
 ### Database
 

@@ -1,6 +1,7 @@
 import json
 import logging
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
@@ -67,6 +68,9 @@ class LLMClient:
         model: str | None = None,
         api_key: str | None = None,
         timeout_seconds: float | None = None,
+        *,
+        queue_failed_calls: bool = True,
+        max_retries: int = MAX_RETRIES,
     ) -> None:
         self.provider = (provider or settings.llm_provider).strip().lower()
         self.model = (
@@ -77,12 +81,17 @@ class LLMClient:
             if timeout_seconds is not None
             else settings.llm_timeout_seconds
         )
+        if max_retries < 0:
+            raise ValueError("LLM max_retries must not be negative.")
+        self.max_retries = max_retries
+        self.queue_failed_calls = queue_failed_calls
         if self.timeout_seconds <= 0:
             raise ValueError("LLM timeout must be greater than zero.")
 
         if self.provider == "groq":
             key = api_key or settings.groq_api_key or settings.llm_api_key
             if not key:
+                self._alert_failure("missing_credentials")
                 raise LLMClientError("Set GROQ_API_KEY or LLM_API_KEY to use Groq.")
             self._client = Groq(
                 api_key=key,
@@ -90,9 +99,6 @@ class LLMClient:
                 max_retries=0,
             )
         elif self.provider == "gemini":
-            key = api_key or settings.gemini_api_key
-            if not key:
-                raise LLMClientError("Set GEMINI_API_KEY to use Gemini.")
             try:
                 import google.generativeai as genai
                 from google.api_core.exceptions import (
@@ -104,10 +110,14 @@ class LLMClient:
                     TooManyRequests,
                 )
             except ImportError as error:
+                self._alert_failure("provider_package_missing")
                 raise LLMClientError(
                     "Install google-generativeai to use the Gemini provider."
                 ) from error
-            genai.configure(api_key=key)
+            if not (api_key or settings.gemini_api_key):
+                self._alert_failure("missing_credentials")
+                raise LLMClientError("Set GEMINI_API_KEY to use Gemini.")
+            genai.configure(api_key=api_key or settings.gemini_api_key)
             self._client = genai
             self._gemini_retryable_errors = (
                 DeadlineExceeded,
@@ -118,9 +128,11 @@ class LLMClient:
             )
             self._gemini_api_error = GoogleAPICallError
         else:
+            self._alert_failure("invalid_provider")
             raise ValueError("LLM_PROVIDER must be 'groq' or 'gemini'.")
 
         if not self.model:
+            self._alert_failure("missing_model")
             raise ValueError("Set LLM_MODEL to a supported model name.")
 
     def generate(
@@ -133,7 +145,7 @@ class LLMClient:
         max_tokens: int | None = None,
     ) -> LLMResponse:
         started_at = time.perf_counter()
-        for attempt in range(MAX_RETRIES + 1):
+        for attempt in range(self.max_retries + 1):
             try:
                 if self.provider == "groq":
                     text, usage, tool_calls = self._generate_groq(
@@ -152,7 +164,15 @@ class LLMClient:
                     provider=self.provider,
                 )
             except _RetryableProviderError as error:
-                if attempt == MAX_RETRIES:
+                if attempt == self.max_retries:
+                    self._record_failed_request(
+                        messages=messages,
+                        tools=tools,
+                        tool_choice=tool_choice,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        error_type="retry_exhausted",
+                    )
                     raise LLMClientError(
                         f"{self.provider} request failed after {attempt + 1} attempts."
                     ) from error
@@ -164,12 +184,70 @@ class LLMClient:
                     "%s request failed transiently; retry %d/%d in %.1f seconds",
                     self.provider,
                     attempt + 1,
-                    MAX_RETRIES,
+                    self.max_retries,
                     delay,
                 )
                 time.sleep(delay)
+            except LLMClientError:
+                self._record_failed_request(
+                    messages=messages,
+                    tools=tools,
+                    tool_choice=tool_choice,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    error_type="provider_rejected_request",
+                )
+                raise
 
         raise LLMClientError(f"{self.provider} request failed.")
+
+    def _record_failed_request(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
+        tool_choice: str | dict[str, Any] | None,
+        temperature: float | None,
+        max_tokens: int | None,
+        error_type: str,
+    ) -> None:
+        if not self.queue_failed_calls:
+            return
+        from backend.outbox import queue_failed_llm_call
+
+        item_id = queue_failed_llm_call(
+            provider=self.provider,
+            model=self.model,
+            messages=messages,
+            tools=tools,
+            tool_choice=tool_choice,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        self._alert_failure(
+            error_type if item_id else "retry_queue_unavailable",
+            idempotency_suffix=item_id,
+        )
+
+    def _alert_failure(
+        self,
+        error_type: str,
+        *,
+        idempotency_suffix: str | None = None,
+    ) -> None:
+        if not self.queue_failed_calls:
+            return
+        from backend.outbox import send_alert
+
+        send_alert(
+            "llm_failure",
+            {
+                "component": self.provider,
+                "error_type": error_type,
+                "model": self.model,
+            },
+            idempotency_key=f"llm-failure:{idempotency_suffix or uuid.uuid4()}",
+        )
 
     def _generate_groq(
         self,

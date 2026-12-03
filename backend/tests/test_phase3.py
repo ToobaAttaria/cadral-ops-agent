@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 from backend.config import settings
 from backend.llm.client import (
+    MAX_RETRIES,
     LLMClient,
     LLMClientError,
     LLMResponse,
@@ -314,6 +315,8 @@ class PhaseThreeTests(unittest.TestCase):
         client = object.__new__(LLMClient)
         client.provider = "groq"
         client.model = "test-model"
+        client.max_retries = MAX_RETRIES
+        client.queue_failed_calls = False
         transient = _RetryableProviderError("temporary")
         operation = Mock(
             side_effect=[
@@ -337,6 +340,8 @@ class PhaseThreeTests(unittest.TestCase):
         client = object.__new__(LLMClient)
         client.provider = "groq"
         client.model = "test-model"
+        client.max_retries = MAX_RETRIES
+        client.queue_failed_calls = False
         operation = Mock(side_effect=_RetryableProviderError("temporary"))
         with (
             patch.object(client, "_generate_groq", operation),
