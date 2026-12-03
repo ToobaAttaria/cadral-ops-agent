@@ -57,6 +57,7 @@ export type ConversationTraceStep = {
   input_tokens: number | null;
   output_tokens: number | null;
   estimated_cost_minor: number;
+  estimated_cost_available: boolean;
   created_at: string | null;
 };
 
@@ -92,6 +93,7 @@ export type ConversationReplyTrace = {
   latency_ms: number;
   tokens: { input: number; output: number; total: number };
   estimated_cost_minor: number;
+  estimated_cost_available: boolean;
 };
 
 export type ConversationTraceResponse = {

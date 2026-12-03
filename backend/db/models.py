@@ -223,6 +223,11 @@ class AgentTrace(Base):
     finished_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
     latency_ms: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     estimated_cost_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    estimated_cost_available: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
     input_tokens: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     output_tokens: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     reason_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

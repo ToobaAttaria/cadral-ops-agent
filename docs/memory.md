@@ -4,6 +4,11 @@ Last updated: 2026-12-04
 
 ## Completed
 
+- Implemented Phase 9 with 60 synthetic cases spanning support, orders/tools, escalation, citations, unknown questions, prompt injection, ownership, refund limits, and out-of-scope requests. `python -m evals.run_evals --offline` runs the deterministic fixture suite; `--live` uses the existing retrying LLM client, rate-limits between requests, supports `--resume`, enforces a configurable threshold, and writes JSON/Markdown reports with per-case outcomes, route/tool/citation/unknown/escalation scores, average/p95 latency, token totals, and average cost per request/conversation.
+- Added mock-only eval-runner tests for metric math, mocked live responses, resume/threshold behavior, and redaction of generated contact details. Initial test failure `AssertionError: False is not true` came from checking a report after its temporary directory had been deleted; moved the assertion into the directory scope. The first offline report exposed failing cases `o035`, `o036`, and `e057`; fixed refund-intent handling and escalation false positives, after which all 60 fixture cases passed.
+- Persisted request latency, input/output tokens, and configured estimated cost on router/specialist traces. Added `estimated_cost_available` plus a backward-compatible Phase 9 migration so missing provider prices are shown as unavailable, not falsely reported as free; the conversation trace UI now displays USD. No schema fields were added for token or latency data.
+- The first final offline report attempt showed `WinError 5` replacing `evals/results/latest.json.tmp` with `latest.json`; file metadata and permissions were normal, and rerunning succeeded without a code change. Latest JSON and Markdown reports are generated from the passing fixture run.
+- Final validation from separate empty temporary working directories with `.\.venv\Scripts\python.exe`: all 104 backend tests, all 5 fine-tuning tests, and all 6 eval-runner tests pass. Frontend lint and production build pass with no Next.js-loadable environment files present. Pylance reports no diagnostics in the changed implementation/test files; `backend/db/database.py` retains an unrelated existing unused `_connection_record` warning. `git diff --check` passes. Offline eval: 60/60 passed; route, tool, citation, "I don't know", escalation recall, and overall scores are all 100%. Fixture latency/cost figures are smoke-test measurements, not live model quality or spend. No live provider call was made, and no `.env` or secret was opened or logged.
 - Implemented Phase 8 using the existing `feedback`, `messages`, and `agent_traces` rows; no migration or new table was needed. Specialist retrieval now uses route-matched BM25 examples (approved/edited positive examples and reasoned rejection notes), capped at three examples and 850 estimated prompt tokens. PII redaction covers emails, UK/international phones, order IDs, postcodes, address patterns, and known customer values. Support still uses current approved source excerpts for facts; orders still rely on validated tools.
 - Added deterministic `python -m backend.feedback.learn` to group repeated de-identified review notes from the previous 90 days into `data/feedback/suggested_rules.md`. Suggestions are never loaded directly. Only explicit administrator-approved bullet rules in tracked `data/feedback/approved_rules.md` are read at runtime. Added `python -m backend.feedback.export_dataset` for deduplicated router `text`/`label` rows and edited-reply chat `messages`; exports require successful traces and `is_usable_for_training=true`. Generated customer-derived outputs are Git-ignored.
 - Added admin-only `GET /api/v1/feedback/stats` and an Analytics feedback-learning card with action counts, eligible retrieval-pool size, per-prompt cap, training eligibility, last learn run, and loading/error/retry states. Added the documented `PATCH /api/v1/feedback/{feedback_id}` eligibility control for admins or the agent who reviewed that record; stats count only eligible records with a successful trace and valid customer-message route.
@@ -117,14 +122,14 @@ Last updated: 2026-12-04
 
 ## In Progress
 
-- **Current phase:** Phase 8 complete (self-improving feedback loop)
-- **Current files:** `backend/feedback/`, `backend/api/feedback.py`, specialist memory/orchestration, `frontend/components/feedback-learning-card.tsx`, Analytics API client/page, Phase 8 tests, and feedback/API/architecture/design documentation.
-- Phase 8 validation passes: 101 backend tests, 5 fine-tuning tests, frontend lint/build, Pylance diagnostics for the changed feedback API, learning module, and tests, and `git diff --check`. Test providers/delivery services were mocked; no `.env` or secret was opened or logged.
+- **Current phase:** Phase 9 complete (evals and monitoring)
+- **Current files:** `evals/cases.jsonl`, `evals/run_evals.py`, eval tests/reports, trace cost telemetry and migration, conversation trace UI, and Phase 9 documentation.
+- Phase 9 validation passes: 104 backend tests, 5 fine-tuning tests, 6 eval-runner tests, frontend lint/build, and the 60-case offline eval. Live provider evaluation remains intentionally unrun.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Stop at Phase 8; start Phase 9 only when requested.
+1. Stop at Phase 9; start Phase 10 only when requested.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs

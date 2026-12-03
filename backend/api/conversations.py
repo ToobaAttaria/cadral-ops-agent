@@ -357,6 +357,9 @@ def _reply_trace(reply: Message, traces: list[AgentTrace]) -> dict[str, Any]:
         "estimated_cost_minor": sum(
             trace.estimated_cost_minor or 0 for trace in ordered
         ),
+        "estimated_cost_available": all(
+            trace.estimated_cost_available for trace in ordered
+        ),
     }
 
 
@@ -372,6 +375,7 @@ def _trace_step(trace: AgentTrace) -> dict[str, Any]:
         "input_tokens": trace.input_tokens,
         "output_tokens": trace.output_tokens,
         "estimated_cost_minor": trace.estimated_cost_minor,
+        "estimated_cost_available": trace.estimated_cost_available,
         "created_at": _timestamp(trace.created_at),
     }
 

@@ -798,9 +798,17 @@ The runner reports:
 - pass count;
 - pass percentage;
 - routing accuracy;
-- citation pass percentage;
-- refusal pass percentage;
-- tool-safety pass percentage;
+- tool accuracy;
+- citation rate for cases requiring citations;
+- "I don't know" correctness;
 - escalation recall;
-- median/p95 latency;
-- estimated cost.
+- average and p95 request latency;
+- average estimated cost per request and per conversation.
+- configured estimated costs are reported as unavailable when provider pricing
+  is unknown; they are not treated as zero-cost requests.
+
+Run the synthetic suite with `python -m evals.run_evals --offline` for a
+deterministic fixture-model smoke test. Use `--live` to evaluate the configured
+LLM; live calls use bounded provider retries, a request delay, and resumable
+reports. Offline scores validate the harness and are not live-model quality
+results.

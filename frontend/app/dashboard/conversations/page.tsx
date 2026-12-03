@@ -134,7 +134,11 @@ function TracePanel({
         </p>
         <p>
           <span className="font-semibold text-ink">Latency / cost / tokens:</span>{" "}
-          {trace.latency_ms} ms · £{(trace.estimated_cost_minor / 100).toFixed(2)} ·{" "}
+          {trace.latency_ms} ms ·{" "}
+          {trace.estimated_cost_available
+            ? `$${(trace.estimated_cost_minor / 100).toFixed(2)}`
+            : "Cost unavailable"}{" "}
+          ·{" "}
           {trace.tokens.total}
         </p>
       </div>

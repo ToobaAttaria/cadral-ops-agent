@@ -8,6 +8,7 @@ from backend.config import settings
 from backend.db.migrations.phase4_tool_call_audit import upgrade as upgrade_phase4_tool_call_audit
 from backend.db.migrations.phase6_outbox_delivery import upgrade as upgrade_phase6_outbox_delivery
 from backend.db.migrations.phase7c_email_review_context import upgrade as upgrade_phase7c_email_review_context
+from backend.db.migrations.phase9_trace_cost_availability import upgrade as upgrade_phase9_trace_cost_availability
 from backend.db.models import Base
 
 
@@ -39,6 +40,7 @@ def initialize_database() -> None:
     upgrade_phase4_tool_call_audit(engine)
     upgrade_phase6_outbox_delivery(engine)
     upgrade_phase7c_email_review_context(engine)
+    upgrade_phase9_trace_cost_availability(engine)
     Base.metadata.create_all(bind=engine)
 
 

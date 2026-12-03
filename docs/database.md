@@ -287,7 +287,8 @@ Route and specialist run details.
 | `started_at` | TIMESTAMP | NOT NULL | Run start |
 | `finished_at` | TIMESTAMP | NULLABLE | Run finish |
 | `latency_ms` | INTEGER | NULLABLE | End-to-end or generation latency |
-| `estimated_cost_minor` | INTEGER | NOT NULL, default 0 | Estimated cost in minor units |
+| `estimated_cost_minor` | INTEGER | NOT NULL, default 0 | Estimated cost rounded to USD cents using configured provider prices |
+| `estimated_cost_available` | BOOLEAN | NOT NULL, default false | Whether provider pricing was available to estimate this trace's cost |
 | `input_tokens` | INTEGER | NULLABLE | Input token count |
 | `output_tokens` | INTEGER | NULLABLE | Output token count |
 | `reason_summary` | TEXT | NULLABLE | Safe route/tool rationale |
@@ -441,7 +442,7 @@ Per-request or periodic analytics observations.
 | `agent_trace_id` | UUID / TEXT | NULLABLE, FK | Related agent run |
 | `metric_name` | VARCHAR(100) | NOT NULL | Stable metric identifier |
 | `metric_value` | REAL | NOT NULL | Numeric observation |
-| `unit` | VARCHAR(30) | NOT NULL | `milliseconds`, `tokens`, `GBP_minor`, `percent`, `count` |
+| `unit` | VARCHAR(30) | NOT NULL | `milliseconds`, `tokens`, `USD_minor`, `GBP_minor`, `percent`, `count` |
 | `provider` | VARCHAR(30) | NULLABLE | Provider name |
 | `model_name` | VARCHAR(100) | NULLABLE | Model name |
 | `period_start_at` | TIMESTAMP | NULLABLE | Daily/period start |

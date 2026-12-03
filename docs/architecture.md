@@ -15,7 +15,9 @@ workspace. Phase 7C adds protected agent traces and human reply review. Phase
 7D adds administrator-only date-range analytics APIs and dashboard charts.
 Phase 8 reuses feedback, message, and trace records for bounded specialist
 examples, reviewable prompt-rule suggestions, and de-identified training
-exports; no schema migration is required.
+exports; no schema migration is required. Phase 9 adds a synthetic evaluation
+suite, offline fixture and live-provider runners, resumable reports, and
+per-agent-request latency, token, and estimated-cost persistence.
 
 The system uses the following control principles:
 
@@ -25,6 +27,7 @@ The system uses the following control principles:
 - human approval for sensitive actions and dashboard corrections;
 - no silently inferred or invented order information;
 - cost and latency telemetry on every model call;
+- synthetic eval gates and privacy-safe score reports;
 - versioned prompts, retrieval data, feedback, and fine-tuning datasets.
 
 ## 2. Application Flow

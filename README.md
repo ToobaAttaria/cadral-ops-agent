@@ -254,24 +254,30 @@ Seeded identities and payment fields must use example data only.
 
 ## Run Evals
 
-Run all automated evaluations:
+Run the 60-case synthetic suite offline (no API key or provider call):
 
-```bash
-make eval
+```powershell
+.\.venv\Scripts\python.exe -m evals.run_evals --offline
 ```
 
-The command should create a report and print:
+The runner writes `evals/results/latest.json` and `evals/results/latest.md`,
+prints per-case outcomes, and exits non-zero when the overall score is below
+the default 80% threshold. Use `--threshold 90` to override it or
+`EVAL_MINIMUM_OVERALL` to set the default.
 
-- overall pass percentage;
-- routing accuracy;
-- factual citation pass rate;
-- unknown-answer refusal rate;
-- tool-safety pass rate;
-- escalation recall;
-- median and p95 latency;
-- estimated cost.
+Use `--live` to evaluate the configured LLM provider. Live mode has bounded
+retries, waits between requests, and persists progress after each case; resume
+an interrupted run with `--live --resume`. Live requests execute no order or
+refund tools. Offline fixture scores test the runner and are not live-model
+quality results.
 
-The suite must contain at least 50 messages covering routing, RAG, orders, escalation, unknown answers, tool safety, and provider failure behavior.
+The suite covers routing, support citations and unknowns, order tools and
+ownership, refund limits, prompt injection, escalation risks, and out-of-scope
+questions. It reports route/tool accuracy, citation rate, "I don't know"
+correctness, escalation recall, overall pass rate, average/p95 latency, and
+average cost per request and per conversation.
+Requests from providers without configured prices are marked unavailable rather
+than counted as free.
 
 ## Fine-Tuning Results
 

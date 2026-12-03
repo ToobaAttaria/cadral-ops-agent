@@ -1,6 +1,6 @@
 from collections.abc import Iterable, Mapping
 from datetime import date, datetime, time as datetime_time, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from math import ceil
 
 from sqlalchemy import func, select
@@ -63,6 +63,31 @@ def estimate_token_cost(
     return (
         None if unpriced_providers else total_cost.quantize(Decimal("0.000001")),
         tuple(sorted(unpriced_providers)),
+    )
+
+
+def estimate_token_cost_minor(
+    provider: str | None,
+    input_tokens: int | None,
+    output_tokens: int | None,
+) -> int | None:
+    provider_name = (provider or "unknown").lower()
+    if not (input_tokens or output_tokens) and provider_name not in {
+        "groq",
+        "rules",
+        "local",
+    }:
+        return None
+    cost_usd, _ = estimate_token_cost(
+        [(provider, input_tokens, output_tokens)]
+    )
+    if cost_usd is None:
+        return None
+    return int(
+        (cost_usd * Decimal(100)).quantize(
+            Decimal("1"),
+            rounding=ROUND_HALF_UP,
+        )
     )
 
 

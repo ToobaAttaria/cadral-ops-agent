@@ -329,12 +329,12 @@ work.
 
 ### Done when
 
-- [ ] Eval suite contains at least 50 test messages.
-- [ ] One command runs and prints/saves a score.
-- [ ] Routing, citation, tool-safety, and refusal outcomes are measured.
-- [ ] Model cost and latency are captured for requests.
-- [ ] Recent provider failures are visible.
-- [ ] Demo-critical end-to-end smoke test passes.
+- [x] Eval suite contains at least 50 synthetic test messages.
+- [x] One command runs and prints/saves a score.
+- [x] Routing, citation, tool-safety, and refusal outcomes are measured.
+- [x] Model cost and latency are captured for requests.
+- [x] Recent provider failures are visible through existing safe logs and outbox state.
+- [x] Offline eval smoke test passes and saves report output.
 
 ---
 

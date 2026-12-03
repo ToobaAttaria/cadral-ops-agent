@@ -326,8 +326,10 @@ Query parameters: `page=1`, `limit=20` (maximum `100`).
 
 Returns paginated assistant replies with the router decision/reason, specialist
 steps, safe tool argument/result summaries, retrieved citations, latency, token
-totals, and estimated cost. Raw tool arguments/results and retrieved snippets
-are not returned.
+totals, and estimated cost in USD cents. `estimated_cost_available` is false
+when provider pricing is unknown; consumers should not interpret the stored
+zero as a free request in that case. Raw tool arguments/results and retrieved
+snippets are not returned.
 
 Auth: bearer/session. Roles: agent, admin.
 
@@ -832,49 +834,25 @@ Auth: bearer/session. Roles: admin.
 
 ## 13. Eval and System APIs
 
-### `POST /api/v1/admin/evals/run`
+Evaluation is currently run by the local CLI; no admin eval API is implemented.
+The JSONL suite contains synthetic cases only:
 
-Request:
-
-```json
-{
-  "suite_version": "v1",
-  "model_name": "groq-demo",
-  "prompt_version": "support-v1"
-}
+```powershell
+.\.venv\Scripts\python.exe -m evals.run_evals --offline
 ```
 
-Response `202`:
+Use `--live` for the configured LLM provider. The live client retries transient
+rate-limit and server failures, pauses between requests, and writes progress
+after each case; rerun with `--resume` after interruption. `--threshold` (or
+`EVAL_MINIMUM_OVERALL`) controls the minimum overall score; a below-threshold
+run exits non-zero. Both modes write `evals/results/latest.json` and
+`evals/results/latest.md`. Offline scores measure the fixture harness, not live
+model quality.
 
-```json
-{
-  "eval_run_id": "eval_01...",
-  "status": "running"
-}
-```
-
-Auth: bearer/session. Roles: admin.
-
-### `GET /api/v1/admin/evals/{eval_run_id}`
-
-Response `200`:
-
-```json
-{
-  "id": "eval_01...",
-  "suite_name": "cadral-default",
-  "suite_version": "v1",
-  "status": "passed",
-  "test_count": 50,
-  "pass_count": 47,
-  "score_percent": 94.0,
-  "report_path": "evals/results/v1.json",
-  "started_at": "2026-12-03T12:30:00Z",
-  "finished_at": "2026-12-03T12:31:20Z"
-}
-```
-
-Auth: bearer/session. Roles: agent, admin; detailed reports may be admin-only.
+Each live model request records latency, input/output tokens, and estimated
+cost in the case report. Application agent traces persist latency, input/output
+tokens, and configured estimated cost in USD cents; tool actions are not
+executed by the evaluation runner.
 
 ## 14. Daily Report and Notifications
 

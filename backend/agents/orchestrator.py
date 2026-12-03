@@ -38,6 +38,7 @@ from backend.feedback.learning import (
 )
 from backend.llm.client import LLMResponse
 from backend.outbox import process_outbox_item, send_alert
+from backend.reports.metrics import estimate_token_cost_minor
 
 
 LOGGER = logging.getLogger(__name__)
@@ -474,6 +475,14 @@ def _finish_trace(
         trace.model_name = response.model
         trace.input_tokens = response.tokens.prompt_tokens
         trace.output_tokens = response.tokens.completion_tokens
+    estimated_cost = estimate_token_cost_minor(
+        trace.provider,
+        trace.input_tokens,
+        trace.output_tokens,
+    )
+    trace.estimated_cost_available = estimated_cost is not None
+    if estimated_cost is not None:
+        trace.estimated_cost_minor = estimated_cost
 
 
 def _finish_specialist_trace(
@@ -506,6 +515,14 @@ def _finish_specialist_trace(
     trace.output_tokens = tokens.get("completion")
     trace.provider = result.get("provider")
     trace.model_name = result.get("model")
+    estimated_cost = estimate_token_cost_minor(
+        trace.provider,
+        trace.input_tokens,
+        trace.output_tokens,
+    )
+    trace.estimated_cost_available = estimated_cost is not None
+    if estimated_cost is not None:
+        trace.estimated_cost_minor = estimated_cost
 
 
 def _trace_record(trace: AgentTrace) -> dict[str, Any]:

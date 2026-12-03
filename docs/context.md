@@ -53,7 +53,8 @@ cadral-ops-agent/
 │   ├── db/          (SQLAlchemy engine and models)
 │   │   └── migrations/ (backward-compatible schema updates)
 │   │       ├── phase6_outbox_delivery.py
-│   │       └── phase7c_email_review_context.py
+│   │       ├── phase7c_email_review_context.py
+│   │       └── phase9_trace_cost_availability.py
 │   ├── llm/         (provider client wrapper)
 │   ├── rag/         (document ingestion and indexes)
 │   ├── tests/       (phase-focused backend tests, including Phase 7D analytics tests)
@@ -69,7 +70,9 @@ cadral-ops-agent/
 │   ├── data/        (generated JSONL classifier dataset)
 │   ├── results/     (API and Colab benchmark JSON)
 │   └── tests/       (fine-tuning script tests)
-├── evals/           (50+ test cases, run_evals.py)
+├── evals/           (60 synthetic cases, offline/live runner, mocked tests, latest reports)
+│   ├── tests/
+│   └── results/
 ├── data/            (PDF sources/outputs, docs, web pages, CSVs)
 │   └── feedback/    (approved prompt rules; generated outputs are Git-ignored)
 ├── docker-compose.yml
@@ -79,7 +82,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, Phase 7A authentication, Phase 7B conversations/live chat, Phase 7C traces/reply review, Phase 7D analytics, and Phase 8 self-improving feedback are implemented and validated.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, Phase 7A authentication, Phase 7B conversations/live chat, Phase 7C traces/reply review, Phase 7D analytics, Phase 8 self-improving feedback, and Phase 9 evals/monitoring are implemented and validated.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -90,14 +93,14 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 6: Channels + Automation (6A/6B/6C implemented)
 - [x] Phase 7: Dashboard (7A/7B/7C/7D implemented)
 - [x] Phase 8: Self-improving loop
-- [ ] Phase 9: Evals + Monitoring
+- [x] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 8 (self-improving feedback loop) — complete
-Currently working on: Phase 8 reuses existing feedback, message, and trace rows to retrieve up to three similar de-identified examples per support/orders prompt, capped at 850 estimated tokens. Repeated reviewer guidance is written to a non-active suggestions file; only admin-approved bullets in a separate tracked file are used. Admins or the reviewing agent can explicitly mark examples eligible for training export; exports also require successful traces and de-identification. Admins can view feedback counts, eligible records, the retrieval pool, and last learn run from Analytics.
+Current phase: Phase 9 (evals and monitoring) — complete
+Currently working on: Phase 9 adds 60 synthetic cases and an offline/live eval runner with score tables, per-case results, configurable thresholds, atomic reports, live retry/rate limiting/resume, and average/p95 latency and cost reporting. Agent traces persist latency, input/output tokens, and configured estimated cost in USD cents. The offline fixture run is not a live-model quality result; live provider evaluation remains unrun.
 Last file touched: `docs/context.md`
-Next step: Stop at Phase 8; start Phase 9 only when requested.
-Blockers / bugs: No Phase 8 blockers. Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
+Next step: Stop at Phase 9; start Phase 10 only when requested.
+Blockers / bugs: No blockers for the Phase 9 offline eval and monitoring deliverables. Live provider evaluation was not run. Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:
