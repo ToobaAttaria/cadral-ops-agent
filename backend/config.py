@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     rag_min_score: float = 1.5
     chroma_path: str = "./chroma_db"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    email_address: str = ""
+    email_app_password: str = ""
+    email_poll_interval_seconds: int = 60
     jwt_secret: str = "change-me-in-development"
     admin_email: str = "admin@cadral.example"
     admin_password: str = "Admin123!"

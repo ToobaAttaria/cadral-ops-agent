@@ -34,6 +34,7 @@ cadral-ops-agent/
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── api/         (Phase 4 chat endpoint)
+│   ├── channels/    (Gmail IMAP polling and SMTP replies)
 │   ├── agents/      (memory, router, support, orders, escalation, orchestration)
 │   ├── db/          (SQLAlchemy engine and models)
 │   │   └── migrations/ (backward-compatible schema updates)
@@ -58,25 +59,25 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 4 complete; Phase 5 fine-tuning implementation in progress. 5 of 10 phases complete, about 50% done.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat and email are implemented; the remaining Phase 6 automation is not started.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
 - [x] Phase 2: Documents + Ingestion (parts 1 and 2 complete)
 - [x] Phase 3: Hybrid search + Rerank + Citations
 - [x] Phase 4: Multi-agent system
-- [ ] Phase 5: Fine-tuning
+- [ ] Phase 5: Fine-tuning (implementation complete; GPU run pending)
 - [ ] Phase 6: Channels + Automation
 - [ ] Phase 7: Dashboard
 - [ ] Phase 8: Self-improving loop
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 5 (Fine-tuning)
-Currently working on: Dataset generation, API benchmarking, and the comparison report are complete. Groq `openai/gpt-oss-20b` scored 87.86% on 140 test messages (1,511.7 ms average; free-tier cost estimate $0); two unparseable outputs count as incorrect. Colab and Kaggle training/evaluation notebooks are ready; GPU training and the Hugging Face push remain. Imported seven Apify pages with query/fragment-free citation URLs; the index remains at 28 documents and 138 chunks, with clean URLs verified in answer citations.
-Last file touched: scripts/apify_to_docs.py
-Next step: Run either training notebook, copy its `colab.json` into `finetune/results/`, rerun the comparison; do not start Phase 6.
-Blockers / bugs: No large model has been downloaded or run locally. Training results are pending a user-run Colab or Kaggle GPU session; the API benchmark counted two unparseable outputs as invalid. The Apify import and live retrieval/citation checks used no `.env` values or provider secrets.
+Current phase: Phase 6A (email and web chat)
+Currently working on: Phase 6A is implemented and verified. `POST /chat` accepts `channel="web"`. The Gmail poller processes unread messages using `Message-ID` idempotency, replies over SMTP, and keeps human-review replies pending. Full suites pass: 42 backend tests and 5 fine-tuning tests; validation used mocks and an empty working directory.
+Last file touched: `backend/channels/email_poll.py`
+Next step: Leave Slack alerts, scheduled reports, and the general-purpose outbox for subsequent Phase 6 work.
+Blockers / bugs: Gmail IMAP/SMTP has not been tested against a live account; verification uses mocks only. Phase 5 GPU training and the Hugging Face push remain user-run steps; no large model has been run locally.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

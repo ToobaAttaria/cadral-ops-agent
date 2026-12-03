@@ -19,7 +19,7 @@ from backend.db.models import (
 
 MAX_CONVERSATION_MESSAGES = 20
 MAX_CUSTOMER_HISTORY_ITEMS = 10
-SUPPORTED_CHANNELS = {"webchat", "telegram", "email"}
+SUPPORTED_CHANNELS = {"web", "webchat", "email"}
 
 
 @dataclass(frozen=True)
@@ -231,7 +231,7 @@ class SharedMemory:
             content=text,
             channel=conversation.channel,
             idempotency_key=idempotency_key,
-            delivery_status="sent",
+            delivery_status="pending" if conversation.channel == "email" else "sent",
             created_at=utc_now(),
         )
         conversation.status = "escalated" if status == "needs_human" else "open"

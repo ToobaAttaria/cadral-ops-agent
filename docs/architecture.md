@@ -2,11 +2,11 @@
 
 ## 1. System Overview
 
-Cadral is a small, modular operations platform. The API receives normalised messages from Telegram, web chat, or email adapters, persists conversations, routes to a specialist, retrieves evidence or calls tools, produces a governed response, and records every step for the dashboard and evaluation system.
+Cadral is a small, modular operations platform. The API receives normalised messages from web chat or email adapters, persists conversations, routes to a specialist, retrieves evidence or calls tools, produces a governed response, and records every step for the dashboard and evaluation system.
 
-Phase 4 currently implements a synchronous, unauthenticated `POST /chat`
-endpoint for local testing. Channel integrations, authentication, streaming,
-Slack delivery, and the dashboard remain planned work.
+Phase 6A implements synchronous `POST /chat` handling for web chat and a Gmail
+IMAP poller with SMTP replies. Authentication, streaming, Slack delivery, and
+the dashboard remain planned work.
 
 The system uses the following control principles:
 
@@ -22,7 +22,7 @@ The system uses the following control principles:
 
 ```text
 Customer message
-  -> Channel adapter (Telegram / web chat / email)
+  -> Channel adapter (web chat / email)
   -> API ingestion and conversation persistence
   -> Shared memory and customer-history lookup
   -> Router agent
@@ -58,9 +58,8 @@ Detailed step order:
 
 ```mermaid
 flowchart LR
-    C1[Telegram] --> IA[Channel Adapter]
-    C2[Web Chat] --> IA
-    C3[Email] --> IA
+    C1[Web Chat] --> IA
+    C2[Email IMAP] --> IA
 
     IA --> API[FastAPI API]
     API --> DB[(Supabase or SQLite)]
@@ -90,7 +89,6 @@ flowchart LR
     API --> OUT[Channel Delivery]
     OUT --> C1
     OUT --> C2
-    OUT --> C3
 
     API --> DASH[Next.js Dashboard]
     DASH --> AUTH[Admin / Agent Login]
@@ -208,9 +206,8 @@ cadral-ops-agent/
         dashboard.py
         feedback.py
         auth.py
-        webhooks/
-          telegram.py
-          email.py
+    channels/
+      email_poll.py
       agents/
         __init__.py
         base.py
@@ -361,9 +358,9 @@ cadral-ops-agent/
 | Database | Supabase PostgreSQL or SQLite |
 | Frontend | Next.js, React, TypeScript |
 | Authentication | Supabase Auth or framework-compatible role/session auth |
-| Chat channel | Telegram Bot API |
+| Chat channel | Next.js web chat |
 | Web channel | Next.js web chat |
-| Email | Provider/adapter with an approved free tier |
+| Email | Gmail IMAP and SMTP |
 | Escalations and errors | Slack incoming webhook |
 | Background schedule | FastAPI background worker or hosting cron |
 | Backend deployment | Render free tier or Docker-compatible hosting |

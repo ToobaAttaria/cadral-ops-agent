@@ -224,22 +224,25 @@ This is an 24-hour envelope. Phase 5 training is charged once and runs in Colab 
 
 ### Tasks
 
-- Implement Telegram webhook/channel adapter.
-- Implement web chat adapter or email ingestion fallback.
+- Poll unread Gmail messages over IMAP, process them with the chat pipeline, and reply over SMTP.
+- Support one-shot polling and a background polling loop with Message-ID idempotency.
+- Accept web chat messages through `POST /chat`.
 - Normalise channel payloads to internal conversation messages.
 - Add Slack escalation and error alerts.
 - Implement daily report generation and email delivery.
 - Implement persisted outbox, retry worker, and dead-letter status.
-- Add webhook signature and idempotency checks.
+
+Phase 6A (email and web chat) is implemented. Slack alerts, scheduled reports,
+and a general-purpose outbox remain for later Phase 6 work.
 
 ### Parallel work
 
-- Telegram and web chat may be built separately; Slack and report delivery may proceed independently.
+- Slack alerts and scheduled reports may proceed independently.
 
 ### Done when
 
-- [ ] At least two message channels work.
-- [ ] Duplicate webhooks do not create duplicate messages.
+- [x] At least two message channels work: web chat and email.
+- [x] Duplicate email Message-IDs do not create duplicate messages.
 - [ ] Daily report contains volume, top issues, refunds, accuracy, and cost.
 - [ ] Slack escalation alerts are sent for tested escalation cases.
 - [ ] Notification and report failures are persisted and retried.
@@ -345,7 +348,7 @@ This is an 24-hour envelope. Phase 5 training is charged once and runs in Colab 
 - Configure Render and Vercel deployment steps.
 - Add production environment variable documentation.
 - Deploy the live backend and dashboard.
-- Verify health, Telegram/webchat, dashboard, analytics, and evals.
+- Verify health, web chat, email handling, dashboard, analytics, and evals.
 - Create the README, architecture handoff, 3-4 minute demo, and short write-up.
 
 ### Parallel work

@@ -171,7 +171,7 @@ class PhaseFourTests(unittest.TestCase):
 
         with self.assertRaises(ConversationAccessError):
             SharedMemory(self.db).begin_message(
-                channel="telegram",
+                channel="email",
                 customer_email_or_id=customer.email,
                 conversation_id="conversation-1",
                 text="Hello",

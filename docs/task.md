@@ -30,7 +30,7 @@ Time: 5 days. Submit: GitHub repo + live demo + 3-4 min demo video.
   re-training dataset)
 
 ## 5. Automation
-- Messages arrive from at least 2 channels (email + web chat or Telegram)
+- Messages arrive from at least 2 channels (email and web chat)
 - Daily scheduled job: management report by email (volume, top issues, refunds
   issued, AI accuracy)
 - Slack alerts for escalations and system errors

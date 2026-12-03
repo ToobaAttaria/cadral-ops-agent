@@ -9,6 +9,9 @@ memory reads the latest 20 conversation messages and up to 10 past conversations
 orders, and escalations for a verified customer. Each prior conversation includes
 up to four recent messages.
 
+Phase 6A adds a Gmail IMAP poller and SMTP reply path. Email assistant messages
+remain pending until delivery, and replies requiring human review are not sent.
+
 The router returns `support`, `orders`, or `escalation`; confidence below 0.75
 and deterministic anger/fraud/legal/safety signals go to escalation. Support
 uses the current message as the retrieval query while preserving conversation
@@ -26,9 +29,9 @@ message, and response citation data are stored for replay.
 Refunds update the local database and audit records only; no payment-gateway
 integration is implemented.
 
-Authentication, streaming, channel adapters, human approval workflows, and
-Slack notifications remain future work; detailed target designs below should
-not be read as claims that those features are implemented.
+Authentication, streaming, a human-review dashboard, and Slack notifications
+remain future work. The email adapter stores replies requiring human review as
+pending and does not send them.
 
 ## 1. Shared Request Format
 

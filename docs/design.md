@@ -161,7 +161,7 @@ Show:
 
 - customer display name or redacted identifier;
 - latest message preview;
-- channel icon: Telegram, web, or email;
+- channel icon: web or email;
 - status: open, pending review, escalated, resolved;
 - route/agent badge;
 - timestamp;

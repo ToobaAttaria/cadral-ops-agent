@@ -129,7 +129,7 @@ Auth: bearer/session. Roles: agent, admin.
 
 ## 4. Chat
 
-### `POST /chat` (Phase 4 implementation)
+### `POST /chat` (Phase 6A web chat)
 
 Synchronously creates or resumes a conversation, persists the customer message,
 routes it to a specialist, and returns the reply and trace. No authentication is
@@ -139,7 +139,7 @@ Request:
 
 ```json
 {
-  "channel": "webchat",
+  "channel": "web",
   "customer_email_or_id": "customer@example.co.uk",
   "text": "Where is order CAD-UK-100001?",
   "conversation_id": "optional-existing-conversation-id",
@@ -147,7 +147,8 @@ Request:
 }
 ```
 
-`channel` is `webchat`, `telegram`, or `email` and defaults to `webchat`.
+`channel` is `web` or `email`; the default remains `webchat` for existing
+clients, and `webchat` is accepted as a legacy alias.
 Customer identity, conversation ID, and idempotency key are optional. The
 `Idempotency-Key` header may be used instead of the body field; conflicting
 values return `422`.
@@ -231,7 +232,7 @@ Query parameters:
 
 ```text
 status=open,pending_review,escalated,resolved,closed,failed
-channel=webchat,telegram,email
+channel=web,email
 assigned_to=usr_01...
 search=CAD-UK
 page=1
@@ -249,7 +250,7 @@ Response `200`:
         "id": "cus_01...",
         "display_name": "Alex Example"
       },
-      "channel": "telegram",
+      "channel": "email",
       "status": "pending_review",
       "assigned_user_id": "usr_01...",
       "last_message_preview": "Where is my order?",
@@ -278,7 +279,7 @@ Response `200`:
     "display_name": "Alex Example",
     "risk_tier": "normal"
   },
-  "channel": "telegram",
+  "channel": "email",
   "status": "pending_review",
   "summary": "Customer asked for the status of one shipped order.",
   "assigned_user_id": null,
@@ -288,7 +289,7 @@ Response `200`:
       "id": "msg_01...",
       "role": "customer",
       "content": "Where is order CAD-UK-100001?",
-      "channel": "telegram",
+      "channel": "email",
       "delivery_status": "sent",
       "created_at": "2026-12-03T12:25:10Z"
     },
@@ -296,7 +297,7 @@ Response `200`:
       "id": "msg_02...",
       "role": "assistant",
       "content": "Your order is in transit.",
-      "channel": "telegram",
+      "channel": "email",
       "delivery_status": "sent",
       "created_at": "2026-12-03T12:25:12Z"
     }
@@ -474,7 +475,7 @@ Query parameters:
 
 ```text
 period=24h|7d|30d
-channel=all|webchat|telegram|email
+channel=all|web|email
 ```
 
 Response `200`:
@@ -593,89 +594,21 @@ Response `200`:
 
 Auth: bearer/session. Roles: agent, admin.
 
-## 10. Telegram Webhook
+## 10. Email Intake
 
-### `POST /api/v1/webhooks/telegram`
+Unread Gmail messages are processed by the one-shot poller:
 
-Telegram verifies the configured secret from the webhook request and signature/header configuration.
-
-Request: Telegram Update JSON.
-
-```json
-{
-  "update_id": 10001,
-  "message": {
-    "message_id": 55,
-    "chat": {
-      "id": 123456789
-    },
-    "text": "What is the return policy?"
-  }
-}
+```powershell
+.\.venv\Scripts\python.exe -m backend.channels.email_poll
 ```
 
-Response `200`:
+Use `--loop` to poll continuously; `--interval-seconds` changes the loop delay.
+The poller uses each inbound `Message-ID` as its idempotency key, marks messages
+read after delivery or durable human-review storage, and leaves failed or
+in-progress messages unread. Replies that require human approval remain pending
+and are not sent.
 
-```json
-{
-  "accepted": true,
-  "conversation_id": "conv_01...",
-  "message_id": "msg_01..."
-}
-```
-
-Auth: webhook secret/header signature. Role: channel integration.
-
-### `POST /api/v1/admin/telegram/set-webhook`
-
-Request:
-
-```json
-{
-  "webhook_url": "https://example-backend.com/api/v1/webhooks/telegram"
-}
-```
-
-Response `200`:
-
-```json
-{
-  "configured": true
-}
-```
-
-Auth: bearer/session. Roles: admin.
-
-## 11. Email Webhook
-
-### `POST /api/v1/webhooks/email`
-
-Request shape depends on the provider adapter. It must be normalised after verification.
-
-```json
-{
-  "message_id": "provider_email_123",
-  "from": "customer@example.co.uk",
-  "to": "support@example.co.uk",
-  "subject": "Refund status",
-  "text": "Can you refund order CAD-UK-100001?",
-  "timestamp": "2026-12-03T12:30:00Z"
-}
-```
-
-Response `202`:
-
-```json
-{
-  "accepted": true,
-  "conversation_id": "conv_02...",
-  "message_id": "msg_03..."
-}
-```
-
-Auth: provider signature/secret. Role: channel integration.
-
-## 12. Admin Users
+## 11. Admin Users
 
 ### `GET /api/v1/admin/users`
 
@@ -753,7 +686,7 @@ Response `200`:
 
 Auth: bearer/session. Roles: admin.
 
-## 13. Admin Ingestion
+## 12. Admin Ingestion
 
 ### `POST /api/v1/admin/ingestion/run`
 
@@ -800,7 +733,7 @@ Response `200`:
 
 Auth: bearer/session. Roles: admin.
 
-## 14. Eval and System APIs
+## 13. Eval and System APIs
 
 ### `POST /api/v1/admin/evals/run`
 
@@ -846,7 +779,7 @@ Response `200`:
 
 Auth: bearer/session. Roles: agent, admin; detailed reports may be admin-only.
 
-## 15. Daily Report and Notifications
+## 14. Daily Report and Notifications
 
 ### `POST /api/v1/admin/reports/daily/run`
 

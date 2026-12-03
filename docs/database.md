@@ -206,13 +206,13 @@ Indexes:
 
 ### 4.6 `conversations`
 
-A conversation across web chat, Telegram, or email.
+A conversation across web chat or email.
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
 | `id` | UUID / TEXT | PK | Internal conversation ID |
 | `customer_id` | UUID / TEXT | NULLABLE, FK | Known customer; null for anonymous demo chat |
-| `channel` | VARCHAR(20) | NOT NULL | `webchat`, `telegram`, `email` |
+| `channel` | VARCHAR(20) | NOT NULL | `web`, `webchat` (legacy), `email` |
 | `external_thread_id` | VARCHAR(255) | NULLABLE | Channel-specific thread/user key |
 | `status` | VARCHAR(20) | NOT NULL | `open`, `pending_review`, `escalated`, `resolved`, `closed`, `failed` |
 | `assigned_user_id` | UUID / TEXT | NULLABLE, FK | Assigned agent/admin |
@@ -499,7 +499,7 @@ The architecture also benefits from these supporting tables, but they are not re
 | Column | Type | Purpose |
 |---|---|---|
 | `id` | UUID/TEXT PK | Outbox ID |
-| `kind` | VARCHAR(50) | slack, email, telegram, webchat |
+| `kind` | VARCHAR(50) | slack, email, web |
 | `destination` | VARCHAR(255) | Redacted destination identifier |
 | `payload_json` | TEXT/JSON | Delivery-safe payload |
 | `status` | VARCHAR(20) | pending, sent, failed, retrying, dead_letter |
@@ -604,8 +604,7 @@ Seed a small but useful demo conversation set:
 Use channel distribution:
 
 - 50% web chat;
-- 35% Telegram;
-- 15% email.
+- 50% email.
 
 ### Eval Runs and Metrics
 

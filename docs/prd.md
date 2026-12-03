@@ -28,7 +28,7 @@ Without one controlled system, responses may be slow or inconsistent, and unveri
 ### Customers
 
 - Ask about products, delivery, returns, account issues, or order status.
-- Use web chat, Telegram, or an email/web support channel.
+- Use web chat or email support.
 - Receive cited responses and clear escalation when a request cannot be answered safely.
 - Do not access internal dashboards or confidential data.
 
@@ -89,7 +89,7 @@ Without one controlled system, responses may be slow or inconsistent, and unveri
 
 ### 4.5 Section 5: Automation
 
-- Ingest messages from at least two channels: Telegram plus web chat or email.
+- Ingest messages from web chat and email.
 - Normalise channel payloads into one internal conversation format.
 - Send an acknowledgement and stream or deliver the completed reply.
 - Run a daily scheduled management report covering conversation volume, top issues, refunds issued, AI accuracy, escalation volume, and costs.

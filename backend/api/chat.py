@@ -18,7 +18,7 @@ router = APIRouter()
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    channel: Literal["webchat", "telegram", "email"] = "webchat"
+    channel: Literal["web", "webchat", "email"] = "webchat"
     customer_email_or_id: str | None = Field(default=None, max_length=255)
     text: str = Field(min_length=1, max_length=10000)
     conversation_id: str | None = Field(default=None, max_length=36)

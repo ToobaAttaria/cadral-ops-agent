@@ -4,7 +4,7 @@ Cadral is a multi-agent AI operations system for a UK e-commerce company. It rou
 
 ## Overview
 
-- Receives messages from web chat, Telegram, and email adapters.
+- Receives messages from web chat and email.
 - Routes support, order, and escalation requests.
 - Uses hybrid BM25 and ChromaDB retrieval with reranking.
 - Executes real database-backed order tools with refund limits and audit records.
@@ -19,7 +19,7 @@ Cadral is a multi-agent AI operations system for a UK e-commerce company. It rou
 
 ```mermaid
 flowchart LR
-    C[Web Chat / Telegram / Email] --> API[FastAPI API]
+    C[Web Chat / Gmail Email] --> API[FastAPI API]
     API --> ROUTER[Router Agent]
     ROUTER --> SUPPORT[Support Agent]
     ROUTER --> ORDERS[Orders Agent]
@@ -94,7 +94,7 @@ Refund and status operations use validation, ownership checks, idempotency, audi
 
 ### Automation and Monitoring
 
-- Telegram and web chat/email ingestion.
+- Web chat and Gmail email ingestion.
 - Slack alerts for escalations and failures.
 - Daily management email.
 - Durable retry/outbox records.
@@ -120,7 +120,7 @@ Refund and status operations use validation, ownership checks, idempotency, audi
 | Reranking | Free cross-encoder reranker |
 | Database | Supabase PostgreSQL or SQLite |
 | Frontend | Next.js, React, TypeScript |
-| Channels | Telegram, web chat, email adapter |
+| Channels | Web chat and Gmail email |
 | Alerts | Slack incoming webhook |
 | Deployment | Docker, Render free tier, Vercel free tier |
 | Evals | Python runner and pytest |
@@ -146,7 +146,7 @@ Refund and status operations use validation, ownership checks, idempotency, audi
 - Python 3.11+
 - Node.js 20+
 - Docker and Docker Compose
-- Optional accounts: Groq, Gemini, Telegram, Slack, email provider, Supabase
+- Optional accounts: Groq, Gemini, Slack, Gmail, Supabase
 - Optional Google Colab account for fine-tuning
 
 ## Local Setup
@@ -205,12 +205,10 @@ The dashboard will normally run at `http://localhost:3000`; the API will run at 
 | `SUPABASE_URL` | For Supabase | Hosted database/API URL |
 | `SUPABASE_ANON_KEY` | For Supabase | Browser-safe public access key |
 | `SUPABASE_SERVICE_ROLE_KEY` | For Supabase | Server-only key; never expose to frontend |
-| `TELEGRAM_BOT_TOKEN` | For Telegram | Telegram Bot API authentication |
-| `TELEGRAM_WEBHOOK_SECRET` | For Telegram | Webhook verification |
 | `SLACK_WEBHOOK_URL` | For alerts | Escalation and system error alerts |
-| `EMAIL_API_KEY` | For reports | Email provider API key |
-| `EMAIL_FROM` | For reports | Report sender address |
-| `EMAIL_TO` | For reports | Management recipient address |
+| `EMAIL_ADDRESS` | For Gmail intake/replies | Gmail account address |
+| `EMAIL_APP_PASSWORD` | For Gmail intake/replies | Gmail app password; keep secret |
+| `EMAIL_POLL_INTERVAL_SECONDS` | Optional | Background poll interval (default 60) |
 | `NEXT_PUBLIC_API_URL` | Yes | Browser-accessible backend URL |
 | `NEXT_PUBLIC_APP_URL` | For deployment | Dashboard public URL |
 | `AUTH_SECRET` | Yes | Dashboard/auth signing secret |
@@ -300,7 +298,7 @@ The demo should show:
 2. order status lookup;
 3. one guarded refund or human approval;
 4. escalation to a human;
-5. Telegram and web chat/email handling;
+5. web chat and email handling;
 6. agent trace;
 7. approve/edit/reject feedback;
 8. analytics and daily report;
@@ -387,7 +385,11 @@ Deploy Next.js to Vercel and set `NEXT_PUBLIC_API_URL` to the public backend URL
 
 ### Channels
 
-Configure Telegram and email webhooks after deployment and keep their verification secrets in environment variables.
+Enable IMAP in Gmail and configure an app password using the `EMAIL_ADDRESS` and
+`EMAIL_APP_PASSWORD` environment variables. Start one-shot
+email polling with `.\.venv\Scripts\python.exe -m backend.channels.email_poll`
+or add `--loop` for continuous polling. Web chat is available through `POST /chat`
+with `channel: "web"`.
 
 ### Database
 

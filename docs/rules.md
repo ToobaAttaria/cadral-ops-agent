@@ -65,7 +65,6 @@ Allowed for core implementation:
 - sentence-transformers or an approved local embedding library
 - Groq and Gemini Python/HTTP clients
 - APScheduler or hosting cron for scheduled jobs
-- Telegram Bot SDK or direct Telegram Bot API HTTP
 
 ### Frontend
 

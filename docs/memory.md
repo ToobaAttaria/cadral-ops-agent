@@ -4,6 +4,12 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 6A email and web chat: `/chat` accepts `channel="web"`; the Gmail IMAP poller supports one-shot and `--loop` modes, parses plain-text/HTML MIME bodies, passes the inbound `Message-ID` as the idempotency key, and sends replies through Gmail SMTP.
+- Email assistant messages remain `pending` until sent. The poller stores human-review replies as pending without sending, tracks delivery claims to avoid concurrent duplicate sends, marks messages read only after delivery or durable pending storage, and retries transient network/SMTP errors without logging credentials or message contents.
+- Fixed the email delivery-state regression: inbound customer messages remain `sent`, while unsent email assistant messages start `pending`. The original focused failures reported `AssertionError: 0 != 1 : PollSummary(received=1, sent=0, pending_human=0, deferred=0, failed=0)` because the poller saw the reply as already sent and skipped SMTP.
+- Fixed retry classification so permanent SMTP responses are not retried as transient socket errors. Mocked tests cover delivery, pending human review, idempotency, transient retry, permanent failure without provider-response logging, and the web chat route.
+- The complete test suites pass from an empty working directory using the project venv: 42 backend tests and 5 fine-tuning tests. Compilation and `git diff --check` pass; no live Gmail access was used.
+- Updated the plan and project documentation to use web chat and email as the supported channels.
 - Implemented Phase 5 fine-tuning assets: a resumable, deduplicating API dataset generator; Colab and Kaggle Unsloth/Qwen2.5-1.5B-Instruct 4-bit LoRA classifier notebooks; the Groq held-out benchmark; and the JSON-to-Markdown comparison report.
 - Generated and verified 700 synthetic examples balanced across support (234), orders (233), and escalation (233), split deterministically into 560 train and 140 test rows. Verified no duplicate text or detected email/phone contact details.
 - Benchmarked the configured `openai/gpt-oss-20b` Groq model on all 140 test rows: 87.86% accuracy, 1,511.7 ms average latency, and $0/1,000 requests at the free-tier default. Two responses produced no parseable label and count as invalid/incorrect; per-class metrics are in `finetune/results/api.json`.
@@ -70,14 +76,15 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 5 (Fine-tuning)
-- **Current file:** `scripts/apify_to_docs.py`
-- The Apify pages are imported and indexed. The dataset, API benchmark, comparison report, and Colab/Kaggle fine-tuning notebooks are complete. GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
+- **Current phase:** Phase 6A (email and web chat; implementation and validation complete)
+- **Current file:** `backend/channels/email_poll.py`
+- Gmail was not contacted; no credentials or message contents are written to logs.
+- Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Run `finetune/train_colab.ipynb` on Colab or `finetune/train_kaggle.ipynb` on Kaggle, then copy the generated `colab.json` into `finetune/results/` and rerun the comparison.
-2. Do not start Phase 6 until Phase 5 is complete.
+1. Leave Slack alerts, scheduled reports, and the general-purpose outbox for subsequent Phase 6 work.
+2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
 
@@ -89,7 +96,8 @@ Last updated: 2026-12-03
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
-- Authentication, streaming, channel adapters, Slack delivery, and the dashboard are not implemented in Phase 4.
+- Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
+- Authentication, streaming, Slack delivery, and the dashboard remain unimplemented.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
 - The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.
 
@@ -101,7 +109,7 @@ Last updated: 2026-12-03
 - Use Groq/Gemini as the free-tier large-model providers.
 - Use ChromaDB plus BM25 and a reranker for hybrid RAG.
 - Use SQLite locally and support Supabase for hosted persistence.
-- Use Telegram and web chat/email adapters; the demo must provide at least two channels.
+- Use web chat and Gmail email; the demo must provide at least two channels.
 - Use Slack webhooks for escalation and error alerts.
 - Use Vercel for the frontend and Render or Docker-compatible free hosting for the backend.
 - Fine-tuning will target a 1B-3B open-source model for route or tone classification.
@@ -134,12 +142,10 @@ No real values should be placed in source control.
 | `SUPABASE_ANON_KEY` | Supabase client access |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase administration; never expose to frontend |
 | `DATABASE_URL` | SQLite or PostgreSQL connection URL |
-| `TELEGRAM_BOT_TOKEN` | Telegram webhook/bot delivery |
-| `TELEGRAM_WEBHOOK_SECRET` | Telegram webhook verification |
 | `SLACK_WEBHOOK_URL` | Escalation and error notifications |
-| `EMAIL_API_KEY` | Email report/provider adapter |
-| `EMAIL_FROM` | Sender address for management reports |
-| `EMAIL_TO` | Management report recipient |
+| `EMAIL_ADDRESS` | Gmail inbox and SMTP account |
+| `EMAIL_APP_PASSWORD` | Gmail app password; keep secret |
+| `EMAIL_POLL_INTERVAL_SECONDS` | Background email polling interval |
 | `NEXT_PUBLIC_API_URL` | Browser-accessible FastAPI base URL |
 | `NEXT_PUBLIC_APP_URL` | Deployed dashboard URL |
 | `AUTH_SECRET` | Dashboard session/auth signing secret |
