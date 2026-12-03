@@ -29,11 +29,15 @@ class Settings(BaseSettings):
     outbox_base_delay_seconds: float = 1.0
     outbox_max_delay_seconds: float = 60.0
     outbox_worker_interval_seconds: int = 15
-    jwt_secret: str = "change-me-in-development"
-    admin_email: str = "admin@cadral.example"
-    admin_password: str = "Admin123!"
-    agent_email: str = "agent@cadral.example"
-    agent_password: str = "Agent123!"
+    jwt_secret: str = ""
+    jwt_access_token_minutes: int = 30
+    auth_cookie_secure: bool = False
+    auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    cors_allowed_origins: str = "http://localhost:3000"
+    admin_email: str = ""
+    admin_password: str = ""
+    agent_email: str = ""
+    agent_password: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

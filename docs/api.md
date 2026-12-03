@@ -4,7 +4,11 @@
 
 All endpoints are under `/api/v1` unless noted. JSON uses UTF-8 and ISO 8601 UTC timestamps such as `2026-12-03T12:30:00Z`.
 
-Authentication uses a short-lived bearer session or secure HTTP-only session cookie. Every protected endpoint validates the role on the server.
+Authentication uses a short-lived JWT in an HttpOnly cookie for the browser or a
+Bearer token for API clients. Every protected endpoint validates the user's
+active database record and role on the server. Configure `JWT_SECRET` with at
+least 32 random bytes; access tokens expire after `JWT_ACCESS_TOKEN_MINUTES`
+(30 minutes by default).
 
 Roles:
 
@@ -103,13 +107,21 @@ Response `200`:
 
 Auth: none. Roles: none.
 
+The login response also sets the `cadral_access_token` HttpOnly cookie. The
+frontend uses this cookie with credentialed requests and does not persist the
+returned access token in browser storage. Set `AUTH_COOKIE_SECURE=true` for
+HTTPS deployments; cross-site frontend/API deployments must use
+`AUTH_COOKIE_SAMESITE=none` together with the secure cookie setting.
+
+Invalid credentials return `401`; missing JWT configuration returns `503`.
+
 ### `POST /api/v1/auth/logout`
 
 Request: empty or `{}`.
 
 Response `204`: no body.
 
-Auth: authenticated.
+Auth: clears the current session cookie.
 
 ### `GET /api/v1/auth/me`
 
@@ -125,15 +137,20 @@ Response `200`:
 }
 ```
 
-Auth: bearer/session. Roles: agent, admin.
+Auth: Bearer token or `cadral_access_token` cookie. Roles: agent, admin.
+
+Invalid, expired, inactive-user, or role-stale tokens return `401`. A valid user
+without the required role receives `403`. Role dependencies are available for
+future admin-only and admin/agent endpoints. `POST /chat` remains public for
+customer messages.
 
 ## 4. Chat
 
-### `POST /chat` (Phase 6A web chat)
+### `POST /chat` (public customer web chat)
 
 Synchronously creates or resumes a conversation, persists the customer message,
-routes it to a specialist, and returns the reply and trace. No authentication is
-implemented in this phase.
+routes it to a specialist, and returns the reply and trace. Dashboard JWT
+authentication does not apply to this customer-facing route.
 
 Request:
 

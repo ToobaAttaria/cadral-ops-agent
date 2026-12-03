@@ -4,7 +4,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from backend.api.auth import router as auth_router
 from backend.api.chat import router as chat_router
+from backend.auth import seed_operator_users
+from backend.config import settings
 from backend.db.database import engine, initialize_database
 
 
@@ -21,18 +24,24 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        origin.strip()
+        for origin in settings.cors_allowed_origins.split(",")
+        if origin.strip()
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(chat_router)
+app.include_router(auth_router)
 
 
 @app.on_event("startup")
 def create_database_tables() -> None:
     initialize_database()
+    seed_operator_users()
     logger.info("Database tables initialized")
 
 

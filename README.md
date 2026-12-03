@@ -102,11 +102,9 @@ Refund and status operations use validation, ownership checks, idempotency, audi
 
 ### Dashboard
 
-- Agent/admin login.
-- Live conversations and streaming responses.
-- Agent trace and retrieval evidence.
-- Reply review controls.
-- Analytics for resolution, latency, cost, refunds, escalations, and accuracy.
+- Agent/admin login and a protected role-aware navigation shell.
+- Analytics navigation is shown only to admins.
+- Conversation and analytics workspaces are planned follow-up screens.
 
 ## Tech Stack
 
@@ -144,7 +142,7 @@ Refund and status operations use validation, ownership checks, idempotency, audi
 ## Prerequisites
 
 - Python 3.11+
-- Node.js 20+
+- Node.js 20.9+
 - Docker and Docker Compose
 - Optional accounts: Groq, Gemini, Slack, Gmail, Supabase
 - Optional Google Colab account for fine-tuning
@@ -164,31 +162,27 @@ cd cadral-ops-agent
 cp .env.example .env
 ```
 
-3. Install backend dependencies:
+3. Install backend dependencies and configure operator accounts. Set a random
+   `JWT_SECRET` with at least 32 bytes, plus both email/password pairs:
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -e ./
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 ```
 
-4. Run database migrations and seed demo data:
+The backend seeds configured admin and agent users at startup; passwords are
+stored as bcrypt hashes. `POST /chat` remains public for customers.
 
-```bash
-python -m app.db.migrate
-python -m app.db.seed
+4. Start the backend:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --port 8000
 ```
 
-5. Start the backend:
+5. Configure and start the frontend:
 
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-6. Install and start the frontend:
-
-```bash
-cd frontend
+```powershell
+Copy-Item frontend\.env.example frontend\.env.local
+Set-Location frontend
 npm install
 npm run dev
 ```
@@ -209,9 +203,14 @@ The dashboard will normally run at `http://localhost:3000`; the API will run at 
 | `EMAIL_ADDRESS` | For Gmail intake/replies | Gmail account address |
 | `EMAIL_APP_PASSWORD` | For Gmail intake/replies | Gmail app password; keep secret |
 | `EMAIL_POLL_INTERVAL_SECONDS` | Optional | Background poll interval (default 60) |
+| `JWT_SECRET` | Yes | Random signing key (at least 32 bytes) |
+| `JWT_ACCESS_TOKEN_MINUTES` | Optional | Short-lived operator token duration (default 30) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Yes | Provision the administrator account |
+| `AGENT_EMAIL` / `AGENT_PASSWORD` | Yes | Provision the agent account |
+| `AUTH_COOKIE_SECURE` | Production | Require HTTPS for the HttpOnly auth cookie |
+| `AUTH_COOKIE_SAMESITE` | Optional | Cookie SameSite policy; use `none` with secure cookies for cross-site deployment |
 | `NEXT_PUBLIC_API_URL` | Yes | Browser-accessible backend URL |
 | `NEXT_PUBLIC_APP_URL` | For deployment | Dashboard public URL |
-| `AUTH_SECRET` | Yes | Dashboard/auth signing secret |
 | `ENVIRONMENT` | Yes | `development`, `test`, or `production` |
 | `CORS_ALLOWED_ORIGINS` | Yes | Comma-separated frontend origins |
 | `ORDER_REFUND_LIMIT_GBP` | Yes | Maximum automatic refund in GBP |

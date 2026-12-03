@@ -4,6 +4,14 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 7A operator authentication: idempotently seeds configured admin/agent accounts from `ADMIN_EMAIL`/`ADMIN_PASSWORD` and `AGENT_EMAIL`/`AGENT_PASSWORD` using bcrypt; incomplete pairs and duplicate operator emails fail explicitly. Passwords over bcrypt's 72-byte input limit are rejected rather than truncated.
+- Added `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, and cookie-clearing logout. Login returns a short-lived HS256 JWT and sets it as an HttpOnly cookie. API clients may use Bearer tokens. JWTs require at least 32 bytes of `JWT_SECRET`; user active status and current role are checked against the database on every authenticated request. `require_roles("admin")` and `require_roles("admin", "agent")` provide server-side role dependencies; customer `POST /chat` remains public.
+- Replaced wildcard CORS with comma-separated `CORS_ALLOWED_ORIGINS`; added token duration, cookie secure/SameSite settings, and JWT/operator variables to `.env.example`.
+- Created the Next.js + React + TypeScript + Tailwind dashboard shell: `/login`, protected `/dashboard`, Conversations, admin-only Analytics navigation, role guard, and logout. The frontend keeps the JWT in an HttpOnly cookie (not localStorage/sessionStorage), sends credentialed requests using `NEXT_PUBLIC_API_URL`, and has `frontend/.env.example`.
+- The first `npm install` command ran from the repository root and failed with `ENOENT: ... E:\\Cadral\\cadral-ops-agent\\package.json`; it was rerun from `frontend/`. The initial Next 14 audit found critical Next.js and high-severity PostCSS advisories, so the app was upgraded to Next 16.5.0/React 19.2.0 and PostCSS 8.5.23.
+- The first Next 16 lint run failed with `ESLint couldn't find an eslint.config.(js|mjs|cjs) file` because ESLint 9 no longer loads `.eslintrc`; replacing it with the flat config fixed lint. A later full audit found two low-severity ESLint/plugin-kit advisories; upgrading ESLint to 9.39.5 resolved them. Final frontend lint, production build, and full `npm audit` pass; audit reports zero vulnerabilities.
+- During final validation, npm commands were initially run from the repository root and reported `ENOENT ... package.json` and `ENOLOCK`; rerunning them from `frontend/` passed. No source changes were needed for this working-directory error.
+- Added isolated API tests for login success/failure, cookie and bearer sessions, invalid/expired tokens, admin-vs-agent 403, role-change invalidation, idempotent hashed account seeding, missing JWT config, secure cross-site cookie configuration, and logout. All 10 focused authentication tests pass. The complete backend suite passes 74 tests and the fine-tuning suite passes 5 tests from an empty temporary working directory using the project venv. Pylance diagnostics for the auth implementation/tests are clean.
 - Implemented Phase 6C daily management reports in `backend/reports/daily.py`: UTC-day conversation volume by channel, top router intents, GBP refunds, escalations, approval-rate accuracy proxy, average completed response time, token totals, and estimated token cost. Missing feedback and unpriced providers are explicitly shown as unavailable.
 - Added an HTML report email with a plain-text alternative. The report is persisted as outbox `kind=email` to `REPORT_RECIPIENT`, with `daily-management-report:<date>` idempotency and a deterministic Message-ID. Generic email delivery now supports HTML alternatives; retry behavior reuses existing SMTP/outbox handling.
 - Added `python -m backend.reports.daily` with `--date`, `--dry-run`, and `--loop`; the loop schedules the prior complete UTC day at `REPORT_HOUR_UTC`. Documented deployment cron and continuous outbox worker operation.
@@ -90,14 +98,14 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 6C (daily management report; implementation and full-suite validation complete)
-- **Current files:** `backend/reports/daily.py`, outbox/email delivery support, related tests/docs/config.
-- Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
+- **Current phase:** Phase 7A (authentication and dashboard shell; implementation and validation complete)
+- **Current files:** `backend/auth.py`, `backend/api/auth.py`, `frontend/`, and auth tests/docs/config.
+- Frontend lint/build/audit and all backend/fine-tuning tests pass. Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Continue only when requested; Phase 7 remains unstarted.
+1. Continue the dashboard data workspaces only when requested; Phase 7A covers authentication and shell only.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
@@ -111,7 +119,7 @@ Last updated: 2026-12-03
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
-- Authentication, streaming, and the dashboard remain unimplemented.
+- Streaming and dashboard data workspaces remain unimplemented. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
 - The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.
 
@@ -160,6 +168,13 @@ No real values should be placed in source control.
 | `EMAIL_ADDRESS` | Gmail inbox and SMTP account |
 | `EMAIL_APP_PASSWORD` | Gmail app password; keep secret |
 | `EMAIL_POLL_INTERVAL_SECONDS` | Background email polling interval |
+| `JWT_SECRET` | HS256 signing secret; at least 32 bytes |
+| `JWT_ACCESS_TOKEN_MINUTES` | Operator access-token lifetime |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeded administrator login |
+| `AGENT_EMAIL` / `AGENT_PASSWORD` | Seeded agent login |
+| `AUTH_COOKIE_SECURE` | Require HTTPS for the auth cookie |
+| `AUTH_COOKIE_SAMESITE` | Cookie policy (`lax`, `strict`, or `none`) |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated browser frontend origins |
 | `REPORT_RECIPIENT` | Management email recipient for daily reports |
 | `REPORT_HOUR_UTC` | UTC hour (0-23) for the daily report scheduler |
 | `OUTBOX_MAX_ATTEMPTS` | Maximum delivery attempts per outbox item |

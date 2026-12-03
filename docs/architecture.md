@@ -8,7 +8,9 @@ Phase 6A implements synchronous `POST /chat` handling for web chat and a Gmail
 IMAP poller. Phase 6B persists email replies, Slack alerts, and failed LLM calls
 in a database-backed outbox with bounded exponential retries. Phase 6C builds
 daily management reports and queues HTML/plain-text email through the same
-outbox. Authentication, streaming, and the dashboard remain planned work.
+outbox. Phase 7A adds seeded admin/agent accounts, JWT authentication, and a
+role-aware Next.js login/dashboard shell. Conversation and analytics data
+workspaces remain planned work.
 
 The system uses the following control principles:
 
@@ -113,7 +115,10 @@ flowchart LR
 - FastAPI HTTP and webhook endpoints.
 - Idempotency keys prevent duplicate channel messages or tool actions.
 - Pydantic request/response validation and typed internal records.
-- Role-aware endpoints protect dashboard and administrative operations.
+- Short-lived JWTs authenticate operators; role dependencies distinguish admin
+  from admin/agent access. Customer `POST /chat` remains public.
+- Dashboard browser sessions use HttpOnly cookies; API credentials and frontend
+  origins are configured through environment variables.
 
 ### Router
 
@@ -216,6 +221,7 @@ cadral-ops-agent/
         dashboard.py
         feedback.py
         auth.py
+    auth.py
     outbox.py
     reports/
       daily.py
@@ -288,6 +294,15 @@ cadral-ops-agent/
     Dockerfile
 
   frontend/
+    app/
+      login/
+      dashboard/
+        conversations/
+        analytics/
+    components/
+      dashboard-shell.tsx
+    lib/
+      api.ts
     package.json
     next.config.js
     tsconfig.json

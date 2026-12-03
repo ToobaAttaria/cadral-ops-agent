@@ -34,6 +34,8 @@ cadral-ops-agent/
 ├── docs/            (all md files above)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── api/         (Phase 4 chat endpoint)
+│   │   └── auth.py  (Phase 7A login, logout, and current-user routes)
+│   ├── auth.py      (JWT, role dependencies, and operator seeding)
 │   ├── channels/    (Gmail IMAP polling and queued SMTP replies)
 │   │   └── email_delivery.py
 │   ├── workers/     (outbox delivery worker)
@@ -50,7 +52,10 @@ cadral-ops-agent/
 │   ├── config.py
 │   └── seed.py
 ├── scripts/         (ingestion utilities and test-order listing)
-├── frontend/        (Next.js dashboard)
+├── frontend/        (Next.js + Tailwind login and protected dashboard shell)
+│   ├── app/         (login, conversations, analytics routes)
+│   ├── components/  (role-aware dashboard navigation)
+│   └── lib/         (credentialed API client)
 ├── finetune/        (dataset, Colab notebook, benchmark, comparison)
 │   ├── data/        (generated JSONL classifier dataset)
 │   ├── results/     (API and Colab benchmark JSON)
@@ -64,7 +69,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, and Phase 6C daily management reports are implemented.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, and Phase 7A authentication/dashboard shell are implemented and validated.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -73,16 +78,16 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning (implementation complete; GPU run pending)
 - [x] Phase 6: Channels + Automation (6A/6B/6C implemented)
-- [ ] Phase 7: Dashboard
+- [ ] Phase 7: Dashboard (7A authentication and shell implemented; data workspaces remain)
 - [ ] Phase 8: Self-improving loop
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 6C (daily management reports; implementation complete)
-Currently working on: Reports aggregate UTC-day metrics and deliver HTML/plain-text email through the idempotent retry outbox. `REPORT_HOUR_UTC` controls the daily loop; deployment cron and outbox worker instructions are documented.
-Last file touched: `backend/reports/daily.py`
-Next step: Wait for the next requested phase; Phase 7 is not started.
-Blockers / bugs: Gmail, Slack, and LLM providers were not contacted; report email and retries are tested with mocks. Token costs are estimates from configured Groq rates; unpriced providers are reported as unavailable. Phase 5 GPU training and the Hugging Face push remain user-run steps; no large model has been run locally.
+Current phase: Phase 7A (login and role-based dashboard shell; implementation complete)
+Currently working on: Phase 7A authentication and dashboard shell are complete. Admin/agent accounts are seeded from environment values with bcrypt hashes. Login issues short-lived JWTs in HttpOnly cookies; API role dependencies distinguish admin from admin/agent, CORS uses configured origins, and `/chat` remains public. The Next.js/Tailwind dashboard has login, protected shell, role-aware links, and logout. Backend tests (74), fine-tuning tests (5), frontend lint/build, and npm audit all pass.
+Last file touched: `docs/context.md`
+Next step: Continue with the remaining dashboard workspace only when requested.
+Blockers / bugs: Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

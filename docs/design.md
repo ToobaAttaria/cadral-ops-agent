@@ -363,6 +363,11 @@ Analytics overview -> operational alerts -> evaluations -> system health
 
 Every route is protected on the backend. Frontend guards are usability controls, not security controls.
 
+Phase 7A implements the login page and protected dashboard navigation shell.
+The browser uses an HttpOnly session cookie; admin users see Conversations and
+Analytics, while agents see Conversations only. Conversation and analytics
+data workspaces remain to be implemented.
+
 ## 10. Responsive and Accessibility Rules
 
 - semantic HTML and visible keyboard focus;
