@@ -469,54 +469,97 @@ Auth: bearer/session. Roles: agent for own feedback, admin for eligibility decis
 Query parameters:
 
 ```text
-period=24h|7d|30d
-channel=all|web|email
+from=YYYY-MM-DD
+to=YYYY-MM-DD
 ```
 
 Response `200`:
 
 ```json
 {
-  "period": "24h",
+  "from_date": "2026-12-01",
+  "to_date": "2026-12-07",
   "conversation_count": 184,
   "auto_resolution_percent": 72.4,
-  "median_response_time_ms": 1450,
-  "p95_response_time_ms": 4200,
-  "cost_per_conversation_minor": 8,
-  "accuracy_percent": null,
+  "average_response_time_ms": 1450.0,
+  "p95_response_time_ms": 4200.0,
+  "cost_per_conversation_usd": 0.0008,
+  "total_token_cost_usd": 0.1472,
+  "token_cost_status": "available",
+  "unpriced_providers": [],
+  "conversation_volume_by_channel": [
+    {"channel": "web", "count": 120},
+    {"channel": "email", "count": 64}
+  ],
   "escalation_count": 12,
   "refund_count": 3,
-  "refund_amount_minor": 4500,
-  "human_review_count": 17,
-  "updated_at": "2026-12-03T12:40:00Z"
+  "refund_total_gbp": 45.0,
+  "ai_accuracy_percent": 88.2,
+  "ai_accuracy_status": "available",
+  "feedback_count": 17,
+  "updated_at": "2026-12-07T12:40:00Z"
 }
 ```
 
-Use `null` for metrics with no underlying evaluation or data rather than a fabricated zero.
+Both dates are inclusive and use UTC day boundaries. The maximum range is 366
+days. Auto-resolution is the share of conversations created in the range that
+are currently resolved and have no edited/rejected feedback or escalation.
+Accuracy is the share of approved replies out of approved, edited, and rejected
+feedback. It is returned as `null` with `"ai_accuracy_status":
+"not enough feedback yet"` until at least five feedback records are available.
+Token cost uses configured provider prices; unpriced providers produce a `null`
+cost and an explanatory `token_cost_status`. Response time is measured from the
+first trace start to the last trace finish per customer message; p95 uses the
+nearest-rank percentile. Cost per conversation divides the period token cost
+by conversations created in the period.
 
-Auth: bearer/session. Roles: agent, admin.
+Auth: bearer/session. Roles: admin.
 
-### `GET /api/v1/analytics/trends`
+### `GET /api/v1/analytics/timeseries`
 
-Query: `metric=accuracy|response_time|resolution|cost|refunds&period=7d|30d`.
+Query parameters:
+
+```text
+from=YYYY-MM-DD
+to=YYYY-MM-DD
+bucket=day
+```
 
 Response `200`:
 
 ```json
 {
-  "metric": "accuracy",
-  "period": "7d",
-  "points": [
+  "from_date": "2026-12-01",
+  "to_date": "2026-12-02",
+  "bucket": "day",
+  "items": [
     {
-      "period_start_at": "2026-11-27T00:00:00Z",
-      "value": null,
-      "unit": "percent"
+      "date": "2026-12-01",
+      "accuracy_percent": 88.2,
+      "accuracy_status": "available",
+      "feedback_count": 17,
+      "auto_resolution_percent": 72.4,
+      "conversation_count": 25,
+      "conversation_volume_by_channel": [
+        {"channel": "web", "count": 18},
+        {"channel": "email", "count": 7}
+      ],
+      "total_token_cost_usd": 0.021,
+      "cost_per_conversation_usd": 0.00084,
+      "token_cost_status": "available",
+      "average_response_time_ms": 1430.0,
+      "p95_response_time_ms": 4100.0
     }
   ]
 }
 ```
 
-Auth: bearer/session. Roles: agent, admin.
+Each UTC date in the requested range appears, including dates with no data.
+Accuracy is `null` with `"not enough feedback yet"` below five feedback records
+for that date; costs are `null` when token usage is missing or unpriced, and
+response times are `null` when no completed traces are available.
+
+Auth: bearer/session. Roles: admin.
 
 ### `GET /api/v1/analytics/issues`
 

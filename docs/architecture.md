@@ -11,7 +11,8 @@ daily management reports and queues HTML/plain-text email through the same
 outbox. Phase 7A adds seeded admin/agent accounts, JWT authentication, and a
 role-aware Next.js login/dashboard shell. Phase 7B adds protected conversation
 list/detail APIs, a public SSE web-chat route, and a polling conversation
-workspace. Analytics, trace, and reply-review workspaces remain planned.
+workspace. Phase 7C adds protected agent traces and human reply review. Phase
+7D adds administrator-only date-range analytics APIs and dashboard charts.
 
 The system uses the following control principles:
 
@@ -127,6 +128,10 @@ flowchart LR
   tool summaries, citations, router/specialist steps, latency, token usage, and
   estimated cost. Admin and agent-only review endpoints persist feedback and
   transition only pending assistant replies.
+- Administrator-only analytics summary and daily timeseries endpoints use
+  inclusive UTC date ranges and existing conversation, trace, feedback,
+  escalation, and refund data. Shared report helpers keep accuracy,
+  response-time, and token-cost calculations consistent with daily reports.
 - Email replies awaiting review persist their recipient and threading metadata
   before inbound mail is marked read. Approval enqueues delivery through the
   existing outbox; web approval marks the reply sent. Phase 7C adds this
@@ -182,7 +187,9 @@ flowchart LR
 - Live conversation updates with streaming display.
 - Agent trace, retrieved chunks, tool calls, model, cost, and latency.
 - Approve/edit/reject feedback controls.
-- Analytics views for resolution, response time, cost, accuracy, escalations, and refunds.
+- Administrator analytics date filters, KPI cards, and charts for accuracy,
+  channel volume, cost per conversation, response time, auto-resolution,
+  escalations, and refunds.
 
 ### Automation
 

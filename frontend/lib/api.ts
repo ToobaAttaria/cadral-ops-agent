@@ -115,6 +115,54 @@ export type ReviewActionResponse = {
   reason: string | null;
 };
 
+export type AnalyticsChannelVolume = {
+  channel: string;
+  count: number;
+};
+
+export type AnalyticsSummary = {
+  from_date: string;
+  to_date: string;
+  conversation_count: number;
+  auto_resolution_percent: number | null;
+  average_response_time_ms: number | null;
+  p95_response_time_ms: number | null;
+  cost_per_conversation_usd: number | null;
+  total_token_cost_usd: number | null;
+  token_cost_status: string;
+  unpriced_providers: string[];
+  conversation_volume_by_channel: AnalyticsChannelVolume[];
+  escalation_count: number;
+  refund_count: number;
+  refund_total_gbp: number;
+  ai_accuracy_percent: number | null;
+  ai_accuracy_status: string;
+  feedback_count: number;
+  updated_at: string;
+};
+
+export type AnalyticsTimeseriesPoint = {
+  date: string;
+  accuracy_percent: number | null;
+  accuracy_status: string;
+  feedback_count: number;
+  auto_resolution_percent: number | null;
+  conversation_count: number;
+  conversation_volume_by_channel: AnalyticsChannelVolume[];
+  total_token_cost_usd: number | null;
+  cost_per_conversation_usd: number | null;
+  token_cost_status: string;
+  average_response_time_ms: number | null;
+  p95_response_time_ms: number | null;
+};
+
+export type AnalyticsTimeseries = {
+  from_date: string;
+  to_date: string;
+  bucket: "day";
+  items: AnalyticsTimeseriesPoint[];
+};
+
 export type ConversationFilters = {
   page: number;
   limit: number;
@@ -211,6 +259,28 @@ export function getConversation(
 ): Promise<ConversationDetails> {
   return request<ConversationDetails>(
     `/api/v1/conversations/${encodeURIComponent(conversationId)}`
+  );
+}
+
+export function getAnalyticsSummary(
+  fromDate: string,
+  toDate: string
+): Promise<AnalyticsSummary> {
+  const params = new URLSearchParams({ from: fromDate, to: toDate });
+  return request<AnalyticsSummary>(`/api/v1/analytics/summary?${params}`);
+}
+
+export function getAnalyticsTimeseries(
+  fromDate: string,
+  toDate: string
+): Promise<AnalyticsTimeseries> {
+  const params = new URLSearchParams({
+    from: fromDate,
+    to: toDate,
+    bucket: "day"
+  });
+  return request<AnalyticsTimeseries>(
+    `/api/v1/analytics/timeseries?${params}`
   );
 }
 

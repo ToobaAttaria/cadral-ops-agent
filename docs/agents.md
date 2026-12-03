@@ -40,6 +40,10 @@ the live Conversations workspace, paginated trace visibility, and human
 approve/edit/reject actions. Replies needing review stay pending until an
 operator acts; approved email replies enter the outbox and rejected replies are
 never sent.
+Phase 7D exposes admin-only UTC date-range analytics backed by the existing
+trace, feedback, conversation, escalation, and refund records. Token pricing,
+feedback accuracy, and response-time calculations share helpers with the daily
+management report.
 
 The Phase 6C daily management report aggregates UTC-day conversation volume,
 router intents, GBP refunds, escalations, feedback-based accuracy, completed

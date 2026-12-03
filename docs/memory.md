@@ -4,6 +4,11 @@ Last updated: 2026-12-04
 
 ## Completed
 
+- Implemented Phase 7D admin-only `GET /api/v1/analytics/summary` and `/timeseries` with inclusive UTC date ranges (maximum 366 days), response average/p95, auto-resolution, channel volumes, token costs, AI accuracy, escalations, and GBP refunds. Accuracy is unavailable until at least five feedback records exist; auto-resolution excludes any conversation with an edited/rejected reply or escalation.
+- Extracted UTC bounds, feedback accuracy, response-time samples/statistics, and token-cost estimation into `backend/reports/metrics.py`; the daily management report and analytics endpoints now share these calculations. No database migration was needed.
+- Replaced the Analytics placeholder with date controls, KPI cards, Recharts charts for accuracy, channel volume, per-conversation cost, and response time, plus loading, empty, insufficient-feedback, and error/retry states. Added Recharts to the frontend dependencies; `npm install` reported zero vulnerabilities.
+- Added seeded in-memory API tests for admin authorization, `401`/`403`, date filtering, response-time/p95 and cost math, feedback threshold, auto-resolution, refund/escalation totals, timeseries, and empty ranges. Initial test errors were `AssertionError: 2 != 1` (exclusive UTC end bound included the next day), `401 != 422` (invalid-range check ran after removing the auth override), and then `403 != 422` (agent role still active during validation); corrected the day bound and ordered the checks with admin auth restored.
+- Final validation from separate empty temporary working directories with `.\.venv\Scripts\python.exe`: all 92 backend tests and all 5 fine-tuning tests pass. Frontend `npm run lint` and `npm run build` pass; Pylance reports no diagnostics in the changed Python/TypeScript files; `git diff --check` passes. No `.env` or secret files were read, and no provider or email service was called. Updated the API, architecture, agents, design, context, and memory documentation.
 - Implemented Phase 7C on `main`: added admin/agent-only paginated `GET /api/v1/conversations/{conversation_id}/traces`, returning router decision/reason, specialist steps, safe tool summaries, citations, latency, tokens, and estimated cost. Added idempotent `POST /api/v1/messages/{message_id}/approve`, `/edit`, and `/reject`; actions require a pending assistant reply and persist reviewer, timestamp, original/final text, reason, and trace in the existing `feedback` table. Web approval marks the reply sent, email approval queues through the existing outbox without inline SMTP, and rejection records the reason without queueing or sending.
 - Kept review-pending web messages in `pending`. Added `messages.delivery_context_json` with the backward-compatible `phase7c_email_review_context` migration so pending email replies retain recipient and threading headers until review; context is cleared after review. No feedback-table migration was needed.
 - Extended the Conversations dashboard with per-reply trace panels, safe citations and tool summaries, latency/cost/token details, and approve/edit/reject forms with visible request errors and persisted success states. Successful reviews identify the reviewer and expose the stored original/final text for edits. List, message, and trace data continue to refresh every five seconds.
@@ -108,14 +113,14 @@ Last updated: 2026-12-04
 
 ## In Progress
 
-- **Current phase:** Phase 7B complete (conversation data workspace and streaming web chat)
-- **Current files:** `backend/api/conversations.py`, `backend/api/chat.py`, `frontend/app/chat/page.tsx`, `frontend/app/dashboard/conversations/page.tsx`, `frontend/lib/api.ts`, and phase tests/docs.
-- Phase 7B validation passes: 79 backend tests, 5 fine-tuning tests, frontend lint, frontend production build, Pylance diagnostics, and `git diff --check`. Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
+- **Current phase:** Phase 7D complete (administrator analytics APIs and dashboard)
+- **Current files:** `backend/api/analytics.py`, `backend/reports/metrics.py`, `backend/reports/daily.py`, `frontend/app/dashboard/analytics/page.tsx`, `frontend/lib/api.ts`, and Phase 7D tests/docs.
+- Phase 7D validation passes: 92 backend tests, 5 fine-tuning tests, frontend lint/build, Pylance diagnostics, and `git diff --check`. No external provider/email service was contacted, and no credentials were read or logged.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Defer remaining Phase 7 analytics, trace, and reply-review work until requested.
+1. Stop at Phase 7D; start Phase 8 only when requested.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
@@ -129,7 +134,7 @@ Last updated: 2026-12-04
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
-- Phase 7B conversation APIs and workspace are implemented; analytics, agent trace, and reply-review workspaces remain. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
+- Phase 7A-7D dashboard features are implemented. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
 - Phase 7B's SSE progressively sends validated persisted reply text after generation; it does not expose raw provider tokens before citation validation.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
 - The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.

@@ -24,11 +24,18 @@ from backend.db.models import (
     Refund,
 )
 from backend.outbox import enqueue_outbox, process_outbox_item
+from backend.reports.metrics import (
+    FEEDBACK_ACTIONS,
+    estimate_token_cost,
+    feedback_accuracy_percent,
+    response_time_samples,
+    response_time_statistics,
+    utc_day_bounds as _utc_day_bounds,
+)
 
 
 LOGGER = logging.getLogger(__name__)
 REPORT_SUBJECT_PREFIX = "Cadral Daily Management Report"
-FEEDBACK_ACTIONS = ("approved", "edited", "rejected")
 SessionFactory = Callable[[], Session]
 
 
@@ -112,48 +119,14 @@ def build_daily_report(db: Session, report_date: date) -> DailyReport:
         .group_by(Feedback.action)
     ).all()
     feedback_counts = {action: int(count) for action, count in feedback_rows}
-    reviewed_count = sum(feedback_counts.values())
-    accuracy = (
-        (
-            Decimal(feedback_counts.get("approved", 0))
-            / Decimal(reviewed_count)
-            * Decimal(100)
-        ).quantize(Decimal("0.1"))
-        if reviewed_count
-        else None
-    )
+    accuracy = feedback_accuracy_percent(feedback_counts)
 
-    response_rows = db.execute(
-        select(
-            func.min(AgentTrace.started_at),
-            func.max(AgentTrace.finished_at),
-        )
-        .join(Message, Message.id == AgentTrace.message_id)
-        .where(
-            Message.role == "customer",
-            Message.created_at >= start_at,
-            Message.created_at < end_at,
-        )
-        .group_by(AgentTrace.message_id)
-    ).all()
-    response_durations = [
-        Decimal(
-            str(
-                (_as_utc_naive(finished) - _as_utc_naive(started)).total_seconds()
-            )
-        )
-        for started, finished in response_rows
-        if started is not None
-        and finished is not None
-        and finished >= started
-    ]
-    average_response_seconds = (
-        (sum(response_durations, Decimal(0)) / len(response_durations)).quantize(
-            Decimal("0.01")
-        )
-        if response_durations
-        else None
+    response_samples = response_time_samples(db, start_at, end_at)
+    average_response_seconds, _ = response_time_statistics(
+        duration for _, duration in response_samples
     )
+    if average_response_seconds is not None:
+        average_response_seconds = average_response_seconds.quantize(Decimal("0.01"))
 
     trace_rows = db.execute(
         select(
@@ -167,27 +140,8 @@ def build_daily_report(db: Session, report_date: date) -> DailyReport:
     ).all()
     input_tokens = sum(int(row.input_tokens or 0) for row in trace_rows)
     output_tokens = sum(int(row.output_tokens or 0) for row in trace_rows)
-    token_cost_usd = Decimal(0)
-    unpriced_providers: set[str] = set()
-    for row in trace_rows:
-        input_count = int(row.input_tokens or 0)
-        output_count = int(row.output_tokens or 0)
-        if not input_count and not output_count:
-            continue
-        provider = (row.provider or "unknown").lower()
-        if provider == "groq":
-            token_cost_usd += (
-                Decimal(input_count) * settings.groq_input_price_per_million_usd
-                + Decimal(output_count) * settings.groq_output_price_per_million_usd
-            ) / Decimal(1_000_000)
-        elif provider in {"rules", "local"}:
-            continue
-        else:
-            unpriced_providers.add(provider)
-    final_token_cost = (
-        None
-        if unpriced_providers
-        else token_cost_usd.quantize(Decimal("0.000001"))
+    final_token_cost, unpriced_providers = estimate_token_cost(
+        (row.provider, row.input_tokens, row.output_tokens) for row in trace_rows
     )
 
     return DailyReport(
@@ -208,7 +162,7 @@ def build_daily_report(db: Session, report_date: date) -> DailyReport:
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         token_cost_usd=final_token_cost,
-        unpriced_providers=tuple(sorted(unpriced_providers)),
+        unpriced_providers=unpriced_providers,
     )
 
 
@@ -364,18 +318,6 @@ def _token_cost_text(report: DailyReport) -> str:
         providers = ", ".join(report.unpriced_providers)
         return f"not available (pricing not configured for {providers})"
     return f"${report.token_cost_usd:.6f} USD"
-
-
-def _utc_day_bounds(report_date: date) -> tuple[datetime, datetime]:
-    start = datetime.combine(report_date, datetime_time.min, tzinfo=timezone.utc)
-    end = start + timedelta(days=1)
-    return start.replace(tzinfo=None), end.replace(tzinfo=None)
-
-
-def _as_utc_naive(value: datetime) -> datetime:
-    if value.tzinfo is None:
-        return value
-    return value.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 def _report_message_id(report_date: date, sender_domain: str) -> str:

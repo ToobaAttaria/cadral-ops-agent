@@ -244,19 +244,19 @@ Use a consistent card grid.
 Minimum cards:
 
 - auto-resolution rate;
-- median response time;
+- average response time;
 - p95 response time;
 - cost per conversation;
+- total token cost;
 - AI accuracy;
 - refund count and total;
 - escalation count;
-- active human-review count.
+- conversation volume by channel.
 
 Cards show:
 
 - current value;
-- period, such as 24 hours or 7 days;
-- small trend line or percentage change;
+- selected inclusive UTC date range;
 - data freshness timestamp;
 - neutral not-available state instead of fabricated zero values.
 
@@ -319,11 +319,11 @@ Allowed:
 - approve/edit/reject reply;
 - human escalation;
 - customer-safe order lookup;
-- role-appropriate analytics;
 
 Restricted:
 
 - no user/role management;
+- no admin-only analytics;
 - no provider secret configuration;
 - no broad exports;
 - no high-risk refund approval unless an explicit agent policy grants it.
@@ -353,6 +353,11 @@ Default admin landing page:
 Analytics overview -> operational alerts -> evaluations -> system health
 ```
 
+The Phase 7D Analytics workspace provides a UTC date range picker, operational
+KPI cards, daily accuracy and channel-volume charts, cost-per-conversation and
+response-time charts, plus explicit loading, empty, insufficient-feedback, and
+error states.
+
 ### Shared Screens
 
 - login;
@@ -365,8 +370,8 @@ Every route is protected on the backend. Frontend guards are usability controls,
 
 Phase 7A implements the login page and protected dashboard navigation shell.
 The browser uses an HttpOnly session cookie; admin users see Conversations and
-Analytics, while agents see Conversations only. Conversation and analytics
-data workspaces remain to be implemented.
+Analytics, while agents see Conversations only. Phase 7B/7C implement the
+conversation, trace, and review workspaces; Phase 7D implements Analytics.
 
 ## 10. Responsive and Accessibility Rules
 
