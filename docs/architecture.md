@@ -6,8 +6,9 @@ Cadral is a small, modular operations platform. The API receives normalised mess
 
 Phase 6A implements synchronous `POST /chat` handling for web chat and a Gmail
 IMAP poller. Phase 6B persists email replies, Slack alerts, and failed LLM calls
-in a database-backed outbox with bounded exponential retries. Authentication,
-streaming, scheduled reports, and the dashboard remain planned work.
+in a database-backed outbox with bounded exponential retries. Phase 6C builds
+daily management reports and queues HTML/plain-text email through the same
+outbox. Authentication, streaming, and the dashboard remain planned work.
 
 The system uses the following control principles:
 
@@ -159,8 +160,12 @@ flowchart LR
 
 ### Automation
 
-- A scheduled worker or hosting cron invokes daily report generation.
+- `python -m backend.reports.daily` builds the previous UTC day's management
+  report; `--date` selects a date, `--dry-run` prints without sending, and
+  `--loop` schedules daily sends at `REPORT_HOUR_UTC`.
 - Email replies, Slack alerts, and failed LLM requests use persisted outbox records.
+- Daily report email uses `kind=email`, the `REPORT_RECIPIENT` destination, and
+  a date-keyed idempotency value.
 - `python -m backend.workers.outbox` retries due work with bounded exponential
   backoff, max attempts, idempotency keys, and lease-based claims.
 - Successful LLM retries are stored in the outbox result for review; they do not
@@ -212,6 +217,8 @@ cadral-ops-agent/
         feedback.py
         auth.py
     outbox.py
+    reports/
+      daily.py
     workers/
       outbox.py
     channels/

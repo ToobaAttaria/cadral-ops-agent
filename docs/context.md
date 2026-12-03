@@ -38,6 +38,7 @@ cadral-ops-agent/
 │   │   └── email_delivery.py
 │   ├── workers/     (outbox delivery worker)
 │   ├── outbox.py    (durable email, Slack, and LLM retry queue)
+│   ├── reports/     (daily management report builder and scheduler)
 │   ├── agents/      (memory, router, support, orders, escalation, orchestration)
 │   ├── db/          (SQLAlchemy engine and models)
 │   │   └── migrations/ (backward-compatible schema updates)
@@ -63,7 +64,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email and Phase 6B Slack alerts/outbox retries are implemented; scheduled reports remain.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, and Phase 6C daily management reports are implemented.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -71,17 +72,17 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 3: Hybrid search + Rerank + Citations
 - [x] Phase 4: Multi-agent system
 - [ ] Phase 5: Fine-tuning (implementation complete; GPU run pending)
-- [ ] Phase 6: Channels + Automation (6A/6B implemented; daily reports remain)
+- [x] Phase 6: Channels + Automation (6A/6B/6C implemented)
 - [ ] Phase 7: Dashboard
 - [ ] Phase 8: Self-improving loop
 - [ ] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 6B (Slack alerts and durable retries)
-Currently working on: Phase 6B implementation and verification are complete. The outbox persists email replies, Slack alerts, and failed LLM calls; it uses idempotency keys, bounded exponential backoff, leases, and terminal failed status. The worker runs once or with `--loop`. Full suites pass from an empty temp directory with the project venv: 56 backend tests and 5 fine-tuning tests; external providers are mocked.
-Last file touched: `backend/outbox.py`
-Next step: Continue only when requested; daily report generation is still an unimplemented Phase 6 item.
-Blockers / bugs: Gmail, Slack, and LLM providers were not contacted; tests use mocks only. Failed LLM retry results are stored for review and do not automatically replace customer replies. Phase 5 GPU training and the Hugging Face push remain user-run steps; no large model has been run locally.
+Current phase: Phase 6C (daily management reports; implementation complete)
+Currently working on: Reports aggregate UTC-day metrics and deliver HTML/plain-text email through the idempotent retry outbox. `REPORT_HOUR_UTC` controls the daily loop; deployment cron and outbox worker instructions are documented.
+Last file touched: `backend/reports/daily.py`
+Next step: Wait for the next requested phase; Phase 7 is not started.
+Blockers / bugs: Gmail, Slack, and LLM providers were not contacted; report email and retries are tested with mocks. Token costs are estimates from configured Groq rates; unpriced providers are reported as unavailable. Phase 5 GPU training and the Hugging Face push remain user-run steps; no large model has been run locally.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

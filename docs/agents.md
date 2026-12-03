@@ -39,6 +39,13 @@ sent to a customer. Authentication, streaming, and a human-review dashboard
 remain future work. Email replies needing human approval stay pending and are
 not sent.
 
+The Phase 6C daily management report aggregates UTC-day conversation volume,
+router intents, GBP refunds, escalations, feedback-based accuracy, completed
+response latency, token usage, and estimated token cost. It is emailed as HTML
+with a plain-text alternative through the shared outbox, keyed once per report
+date. Missing feedback or provider pricing is reported as unavailable rather
+than represented as a fabricated metric.
+
 ## 1. Shared Request Format
 
 Every agent receives a typed envelope:

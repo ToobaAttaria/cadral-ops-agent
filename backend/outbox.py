@@ -397,7 +397,7 @@ def _deliver(kind: str, payload: dict[str, Any]) -> dict[str, Any] | None:
     if kind == "slack_alert":
         _send_slack_alert(payload)
         return None
-    if kind == "email_reply":
+    if kind in {"email_reply", "email"}:
         try:
             send_email(payload)
         except EmailDeliveryError as error:
@@ -517,8 +517,8 @@ def _record_failure(
         code,
         "pending" if should_retry else "failed",
     )
-    if kind in {"email_reply", "llm_retry"}:
-        event = "smtp_failure" if kind == "email_reply" else "llm_failure"
+    if kind in {"email", "email_reply", "llm_retry"}:
+        event = "smtp_failure" if kind in {"email", "email_reply"} else "llm_failure"
         send_alert(
             event,
             {"component": kind, "error_code": code},
@@ -548,6 +548,12 @@ def _configuration_error(kind: str, payload: dict[str, Any]) -> str | None:
         not settings.email_address or not settings.email_app_password
     ):
         return "email_credentials_missing"
+    if kind == "email" and (
+        not settings.email_address or not settings.email_app_password
+    ):
+        return "email_credentials_missing"
+    if kind == "email" and not payload.get("to"):
+        return "email_recipient_missing"
     if kind == "llm_retry":
         provider = str(payload.get("provider", settings.llm_provider)).lower()
         if provider == "groq" and not (settings.groq_api_key or settings.llm_api_key):

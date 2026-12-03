@@ -397,6 +397,25 @@ persisted in the outbox; run
 retry due items continuously. A successful asynchronous LLM retry is stored for
 review and does not automatically replace a customer-facing fallback.
 
+### Daily Management Report
+
+Set `REPORT_RECIPIENT` to the management email address and `REPORT_HOUR_UTC` to
+the desired UTC hour (0-23). The one-shot command reports the previous complete
+UTC day by default; `--date YYYY-MM-DD` selects a specific day, and `--dry-run`
+prints the plain-text report without queuing email:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.reports.daily --dry-run
+.\.venv\Scripts\python.exe -m backend.reports.daily --date 2026-12-02
+```
+
+For deployment, configure a hosting cron/scheduled job to run
+`python -m backend.reports.daily` once per day at `REPORT_HOUR_UTC` (UTC), and
+keep `python -m backend.workers.outbox --loop` running to retry undelivered
+reports. Alternatively, run the report scheduler continuously with
+`python -m backend.reports.daily --loop`. The date-keyed outbox prevents a
+second send for the same report date.
+
 ### Database
 
 For hosted demos, use Supabase or a managed PostgreSQL service. Use SQLite only for local, single-process, or reproducible demo builds.

@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     email_address: str = ""
     email_app_password: str = ""
     email_poll_interval_seconds: int = 60
+    report_recipient: str = ""
+    report_hour_utc: int = 8
+    groq_input_price_per_million_usd: Decimal = Decimal("0")
+    groq_output_price_per_million_usd: Decimal = Decimal("0")
     slack_webhook_url: str = ""
     outbox_max_attempts: int = 4
     outbox_base_delay_seconds: float = 1.0

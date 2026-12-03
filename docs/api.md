@@ -793,6 +793,18 @@ Auth: bearer/session. Roles: agent, admin; detailed reports may be admin-only.
 
 ## 14. Daily Report and Notifications
 
+The daily report is currently run by the CLI rather than this planned admin
+endpoint. It reports the previous complete UTC day by default:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.reports.daily --dry-run
+.\.venv\Scripts\python.exe -m backend.reports.daily --date 2026-12-02
+```
+
+Configure `REPORT_RECIPIENT` and `REPORT_HOUR_UTC`. For deployment, schedule
+`python -m backend.reports.daily` at that UTC hour and run the outbox worker
+continuously so transient email failures are retried.
+
 ### `POST /api/v1/admin/reports/daily/run`
 
 Request:

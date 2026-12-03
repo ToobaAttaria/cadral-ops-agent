@@ -74,10 +74,16 @@ def send_email(payload: dict[str, str]) -> None:
     message["From"] = payload["from"]
     message["To"] = payload["to"]
     message["Subject"] = payload["subject"]
-    message["In-Reply-To"] = payload["in_reply_to"]
-    message["References"] = payload["references"]
-    message["Message-ID"] = payload["message_id"]
+    if payload.get("in_reply_to"):
+        message["In-Reply-To"] = payload["in_reply_to"]
+    if payload.get("references"):
+        message["References"] = payload["references"]
+    if payload.get("message_id"):
+        message["Message-ID"] = payload["message_id"]
     message.set_content(payload["body"])
+    html_body = payload.get("html_body")
+    if html_body:
+        message.add_alternative(html_body, subtype="html")
 
     try:
         client = smtplib.SMTP_SSL(

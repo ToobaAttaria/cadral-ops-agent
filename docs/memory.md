@@ -4,6 +4,13 @@ Last updated: 2026-12-03
 
 ## Completed
 
+- Implemented Phase 6C daily management reports in `backend/reports/daily.py`: UTC-day conversation volume by channel, top router intents, GBP refunds, escalations, approval-rate accuracy proxy, average completed response time, token totals, and estimated token cost. Missing feedback and unpriced providers are explicitly shown as unavailable.
+- Added an HTML report email with a plain-text alternative. The report is persisted as outbox `kind=email` to `REPORT_RECIPIENT`, with `daily-management-report:<date>` idempotency and a deterministic Message-ID. Generic email delivery now supports HTML alternatives; retry behavior reuses existing SMTP/outbox handling.
+- Added `python -m backend.reports.daily` with `--date`, `--dry-run`, and `--loop`; the loop schedules the prior complete UTC day at `REPORT_HOUR_UTC`. Documented deployment cron and continuous outbox worker operation.
+- Added mocked tests for period aggregation, accuracy/no-feedback handling, provider pricing gaps, HTML escaping, MIME fallback, idempotent delivery, dry-run, and UTC scheduling. The first isolated run failed in the fixture with `sqlite3.IntegrityError: FOREIGN KEY constraint failed` while inserting a refund because its referenced tool-call fixture had not been flushed; adding an explicit fixture flush fixed it. The focused report tests then passed.
+- The first Windows CLI smoke test printed the GBP symbol and dash as replacement characters; configuring stdout as UTF-8 before report output fixed the display. CLI dry-run now prints the expected GBP figures and does not enqueue mail.
+- Final validation from empty temporary working directories with the project venv passed: 64 backend tests and 5 fine-tuning tests. Pylance syntax/type diagnostics are clean for the new report module and tests; `git diff --check` passes.
+- Added `REPORT_RECIPIENT` and `REPORT_HOUR_UTC` to `.env.example`; configured existing Groq price variables for token-cost estimates. No database migration was needed.
 - Implemented Phase 6B durable delivery: an idempotent database outbox now handles queued email replies, Slack alerts, and failed LLM calls, with atomic leases, bounded exponential backoff, per-item attempt limits, safe error codes, and `pending`/`sent`/`failed` states. Added a backward-compatible migration and shared startup initialization used by the API, email poller, and worker.
 - Added `send_alert` with a four-second HTTPX timeout. Escalations queue customer, channel, short summary, and conversation ID in the escalation transaction. Chat API, LLM, SMTP, and IMAP failures enqueue safe alerts; a missing/invalid/failing webhook warns and does not crash the request. HTTPX request logs redact the configured webhook URL.
 - Email replies are committed to the outbox before inbound mail is marked read; SMTP delivery runs immediately after queueing and retries through `python -m backend.workers.outbox`. Human-review replies remain pending and are never sent automatically.
@@ -83,14 +90,14 @@ Last updated: 2026-12-03
 
 ## In Progress
 
-- **Current phase:** Phase 6B (Slack alerts and durable outbox; implementation and full-suite validation complete, commit pending)
-- **Current files:** `backend/outbox.py`, `backend/workers/outbox.py`, `backend/channels/email_delivery.py`, and related wiring/tests/docs.
+- **Current phase:** Phase 6C (daily management report; implementation and full-suite validation complete)
+- **Current files:** `backend/reports/daily.py`, outbox/email delivery support, related tests/docs/config.
 - Gmail, Slack, and LLM providers were not contacted. Credentials and webhook URLs are not logged or committed.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Continue Phase 6 only when requested; daily report generation remains.
+1. Continue only when requested; Phase 7 remains unstarted.
 2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
@@ -104,7 +111,7 @@ Last updated: 2026-12-03
 - Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
-- Authentication, streaming, scheduled reports, and the dashboard remain unimplemented.
+- Authentication, streaming, and the dashboard remain unimplemented.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
 - The API benchmark counted two model responses without a parseable label as invalid; current aggregate metrics include both as incorrect.
 
@@ -153,6 +160,8 @@ No real values should be placed in source control.
 | `EMAIL_ADDRESS` | Gmail inbox and SMTP account |
 | `EMAIL_APP_PASSWORD` | Gmail app password; keep secret |
 | `EMAIL_POLL_INTERVAL_SECONDS` | Background email polling interval |
+| `REPORT_RECIPIENT` | Management email recipient for daily reports |
+| `REPORT_HOUR_UTC` | UTC hour (0-23) for the daily report scheduler |
 | `OUTBOX_MAX_ATTEMPTS` | Maximum delivery attempts per outbox item |
 | `OUTBOX_BASE_DELAY_SECONDS` | Initial retry backoff delay |
 | `OUTBOX_MAX_DELAY_SECONDS` | Maximum retry backoff delay |

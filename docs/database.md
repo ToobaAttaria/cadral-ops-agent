@@ -499,8 +499,8 @@ The architecture also benefits from these supporting tables, but they are not re
 | Column | Type | Purpose |
 |---|---|---|
 | `id` | UUID/TEXT PK | Outbox ID |
-| `kind` | VARCHAR(50) | `email_reply`, `slack_alert`, `llm_retry` |
-| `destination` | VARCHAR(255) | Redacted destination identifier |
+| `kind` | VARCHAR(50) | `email_reply`, `email`, `slack_alert`, `llm_retry` |
+| `destination` | VARCHAR(255) | Delivery address or provider label |
 | `payload_json` | TEXT/JSON | Persisted request/delivery payload; no credentials |
 | `status` | VARCHAR(20) | `pending`, `sent`, or `failed` |
 | `attempt_count` | INTEGER | Delivery attempts already made |
@@ -517,6 +517,8 @@ Outbox schema upgrades run at API, email-poller, and worker startup. Pending
 email replies are written before inbound messages are marked read. Slack webhook
 URLs and provider credentials are read from environment settings and are never
 stored in outbox payloads or error logs.
+Daily management reports reuse `kind=email` with a deterministic idempotency
+key for the report date; HTML and plain-text bodies are persisted for retry.
 
 ## 6. Seed Data Plan
 
