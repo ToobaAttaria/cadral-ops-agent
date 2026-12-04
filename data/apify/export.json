@@ -1,0 +1,1213 @@
+[{
+  "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+  "crawl": {
+    "loadedUrl": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+    "loadedTime": "2026-12-03T12:20:37.879Z",
+    "referrerUrl": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+    "httpStatusCode": 200,
+    "depth": 0,
+    "contentLengthBytes": 12362,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+    "title": "Accepting returns and giving refunds: the law - GOV.UK",
+    "description": "When you do and do not have to offer a refund, repair or replacement, unconditional refunds for online purchases, and penalties for deceiving customers",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en",
+    "openGraph": [
+      {
+        "property": "og:image",
+        "content": "https://www.gov.uk/assets/frontend/govuk-opengraph-image-4196a4d6333cf92aaf720047f56cfd91b3532d7635fc21ebcf0d5897df6b5f77.png"
+      },
+      {
+        "property": "og:site_name",
+        "content": "GOV.UK"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.gov.uk/accepting-returns-and-giving-refunds"
+      },
+      {
+        "property": "og:title",
+        "content": "Accepting returns and giving refunds: the law"
+      },
+      {
+        "property": "og:description",
+        "content": "When you do and do not have to offer a refund, repair or replacement, unconditional refunds for online purchases, and penalties for deceiving customers"
+      }
+    ],
+    "jsonLd": [
+      {
+        "@context": "http://schema.org",
+        "@type": "FAQPage",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://www.gov.uk/accepting-returns-and-giving-refunds"
+        },
+        "name": "Accepting returns and giving refunds: the law",
+        "datePublished": "2012-11-01T14:58:57+00:00",
+        "dateModified": "2015-08-18T13:53:03+01:00",
+        "text": "When you do and do not have to offer a refund, repair or replacement, unconditional refunds for online purchases, and penalties for deceiving customers",
+        "publisher": {
+          "@type": "Organization",
+          "name": "GOV.UK",
+          "url": "https://www.gov.uk",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-logo-b8553f688131fad665e52a8c2df7633f9cd1c0fffb9f69703cc68c728e7b3b74.png"
+          }
+        },
+        "image": [
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-1x1-2672c0fb7a5d5f947d880522c509ebe7f2be090885883cc94418f6860e812e15.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-4x3-194fde4197f00e669f6f52c182df2ed707bfb2024c9ef39f7a2ed20da62b90eb.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-16x9-30e6c0e035636ee6b9dc72ae254bcd4a925182805afe7c5b7170cf2394894b28.png"
+        ],
+        "author": {
+          "@type": "Organization",
+          "name": "Government Digital Service",
+          "url": "https://www.gov.uk/government/organisations/government-digital-service"
+        },
+        "about": [
+          {
+            "@context": "http://schema.org",
+            "@type": "Thing",
+            "sameAs": "https://www.gov.uk/business-and-industry/sale-goods-services-data"
+          }
+        ],
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Accepting returns and giving refunds: the law",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+              "text": "<p>You must offer a full refund if an item is faulty, not as described or does not do what it’s supposed to. In some cases you must offer a refund if the customer changes their mind.</p>\n\n<p>Check <a rel=\"external\" href=\"http://www.businesscompanion.info/en/quick-guides/goods/returns-policies\">when you have to offer refunds and accept returns.</a></p>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>Customers have exactly the same rights to refunds when they buy items in a sale as when they buy them at full price.</p>\n</div>\n\n<div role=\"note\" aria-label=\"Warning\" class=\"application-notice help-notice\">\n<p>It’s illegal to restrict or take away customers’ rights or to mislead them about their rights, for example by displaying a sign that says you do not accept returns or offer refunds.</p>\n</div>\n\n<p>Read more about <a href=\"/government/publications/unfair-commercial-practices-cma207\">consumer protection from unfair trading</a>.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Items bought in person",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#items-bought-in-person",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#items-bought-in-person",
+              "text": "\n\n<p>You do not have to refund a customer if they:</p>\n\n<ul>\n  <li>knew an item was faulty when they bought it</li>\n  <li>damaged an item by trying to repair it themselves or getting someone else to do it (though they may still have the right to a repair, replacement or partial refund)</li>\n  <li>no longer want an item (for example because it’s the wrong size or colour) unless they bought it without seeing it</li>\n</ul>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Items bought online, by mail or phone",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#items-bought-online-by-mail-or-phone",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#items-bought-online-by-mail-or-phone",
+              "text": "\n\n<p>Online, mail and telephone order customers have the right to cancel their order for a limited time even if the item is not faulty. Sales of this kind are known as ‘<a href=\"/online-and-distance-selling-for-businesses\">distance selling</a>’.</p>\n\n<p>You must offer a refund to customers if they’ve told you within 14 days of receiving their item that they want to cancel. They have another 14 days to return the item once they’ve told you.</p>\n\n<p>You must refund the customer within 14 days of receiving the item back. They do not have to provide a reason. You cannot deduct any fees from their refund, unless the item has been used or damaged.</p>\n\n<p>You must also refund the cost of standard delivery if the customer paid for it. If they paid for a more expensive delivery option, you only need to refund the cost of standard delivery.</p>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>Customers are allowed to handle the item in the same way they would in a shop. For example, they can try it on or take it out of the box to see what it looks like.</p>\n</div>\n\n<h3 id=\"when-you-do-not-have-to-offer-a-refund\">When you do not have to offer a refund</h3>\n\n<p>There are certain items where you only have to offer a refund if they are faulty, such as:</p>\n\n<ul>\n  <li>personalised or custom-made items, for example curtains</li>\n  <li>perishable items, for example frozen food or flowers</li>\n  <li>newspapers and magazines</li>\n  <li>unwrapped CDs, DVDs and computer software</li>\n  <li>sealed items that for health or hygiene reasons cannot be returned once they have been opened, for example underwear</li>\n</ul>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Repairs and replacements",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#repairs-and-replacements",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#repairs-and-replacements",
+              "text": "\n<p>If a customer has ‘accepted’ an item, but later discovers a fault, you may have to repair or replace it. The customer can still reject the item after it’s been repaired or replaced.</p>\n\n<p>A customer has accepted an item if they’ve:</p>\n\n<ul>\n  <li>told you they’ve accepted it (having had enough opportunity to inspect the item before confirming they’ve received it)</li>\n  <li>altered the item</li>\n</ul>\n\n<p>You must repair or replace an item if a customer returns it within 6 months - unless you can prove it was not faulty when they bought it.</p>\n\n<p>You can ask a customer to prove an item was faulty when they bought it if they ask for a repair or replacement after 6 months.</p>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>Customers have up to 6 years to make a claim for an item they’ve bought from you (5 years in Scotland).</p>\n</div>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Warranties and guarantees",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#warranties-and-guarantees",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#warranties-and-guarantees",
+              "text": "\n<p>A customer has the same right to free repairs or a replacement regardless of whether they have a warranty or guarantee or not. So you may still have to repair or replace an item if a customer’s warranty or guarantee has run out.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Proof of purchase",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#proof-of-purchase",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#proof-of-purchase",
+              "text": "\n<p>You can ask the customer for proof that they bought an item from you. This could be a sales receipt or other evidence such as a bank statement or packaging.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Items returned by someone other than the buyer",
+            "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#items-returned-by-someone-other-than-the-buyer",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/accepting-returns-and-giving-refunds#items-returned-by-someone-other-than-the-buyer",
+              "text": "\n<p>You only have to accept returns from the person who bought the item.</p>\n"
+            }
+          }
+        ]
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "name": "Home",
+              "@id": "https://www.gov.uk/"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "name": "Business and self-employed",
+              "@id": "https://www.gov.uk/browse/business"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "name": "Food, hospitality and retail",
+              "@id": "https://www.gov.uk/browse/business/food-hospitality-retail"
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "cache-control": "max-age=300, public",
+      "content-security-policy": "default-src 'self'; base-uri 'none'; script-src 'self' www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com www.gstatic.com *.ytimg.com www.youtube.com www.youtube-nocookie.com 'nonce-rOojUpnz3O4sGyWxjKV98Q=='; style-src 'self' www.gstatic.com; font-src 'self'; object-src 'none'; frame-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.youtube.com www.youtube-nocookie.com; frame-ancestors 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk; report-uri https://csp-reporter.publishing.service.gov.uk/report; img-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com assets.digital.cabinet-office.gov.uk https://img.youtube.com https://i.ytimg.com https://tiles.openfreemap.org data:; connect-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com beacon.speedcurve.com https://tiles.openfreemap.org data:",
+      "etag": "W/\"7b563578f42b0b80f8c6fa663bcc287f\"",
+      "link": "</assets/frontend/govuk_publishing_components/vendor/lux/lux-measurer-d66192b1b665d415e1874e49a48138b7ae339548aa6cdb8687c7f9933e72b969.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-custom-data-b9e1806d1da2fa8ef1855d01aa71ba5eb0afc010dd2c4de3672cc7c7a39b0c8c.js>; rel=modulepreload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-loader-a65b10e18ceeba3bd8a2eac507c7f2c513cdc82f35097df903fdea87f1dc2e33.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/load-analytics-d5c92d4ce9f98141170a466427da86ca1ff62f234637bf0776121e6df57b3b67.js>; rel=modulepreload; as=script; nopush, </assets/frontend/application-ad55f533090cfd6b0febe2ee40e92e4de4a9efb50d007174cf763239a116750f.css>; rel=preload; as=style; nopush, </assets/frontend/application-a0377b85c522dafd432201268be3cf6b81d0d37b339b3fc3dc6e1d4fe96400d9.js>; rel=modulepreload; as=script; nopush",
+      "permissions-policy": "interest-cohort=()",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "via": "1.1 router, 1.1 varnish",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-permitted-cross-domain-policies": "none",
+      "x-request-id": "a667eecd-064b-4275-a91e-bdecd0bce9de",
+      "x-runtime": "0.023610",
+      "x-xss-protection": "0",
+      "fastly-backend-name": "origin",
+      "content-encoding": "br",
+      "accept-ranges": "bytes",
+      "age": "0",
+      "date": "Thu, 03 Dec 2026 12:20:37 GMT",
+      "strict-transport-security": "max-age=31536000; preload",
+      "server-timing": "cacheMiss",
+      "x-served-by": "cache-dfw-kdal2120104-DFW",
+      "x-cache": "MISS",
+      "x-cache-hits": "0",
+      "x-timer": "S1796300437.425418, VS0, VE151",
+      "vary": "X-Requested-With, Accept-Encoding",
+      "alt-svc": "h3=\":443\";ma=86400, h3-29=\":443\";ma=86400, h3-27=\":443\";ma=86400",
+      "content-length": "12362",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Accepting returns and giving refunds: the law\nYou must offer a full refund if an item is faulty, not as described or does not do what it’s supposed to. In some cases you must offer a refund if the customer changes their mind.\nCheck when you have to offer refunds and accept returns.\nCustomers have exactly the same rights to refunds when they buy items in a sale as when they buy them at full price.\nIt’s illegal to restrict or take away customers’ rights or to mislead them about their rights, for example by displaying a sign that says you do not accept returns or offer refunds.\nRead more about consumer protection from unfair trading.\nItems bought in person\nYou do not have to refund a customer if they:\nknew an item was faulty when they bought it\ndamaged an item by trying to repair it themselves or getting someone else to do it (though they may still have the right to a repair, replacement or partial refund)\nno longer want an item (for example because it’s the wrong size or colour) unless they bought it without seeing it\nItems bought online, by mail or phone\nOnline, mail and telephone order customers have the right to cancel their order for a limited time even if the item is not faulty. Sales of this kind are known as ‘distance selling’.\nYou must offer a refund to customers if they’ve told you within 14 days of receiving their item that they want to cancel. They have another 14 days to return the item once they’ve told you.\nYou must refund the customer within 14 days of receiving the item back. They do not have to provide a reason. You cannot deduct any fees from their refund, unless the item has been used or damaged.\nYou must also refund the cost of standard delivery if the customer paid for it. If they paid for a more expensive delivery option, you only need to refund the cost of standard delivery.\nCustomers are allowed to handle the item in the same way they would in a shop. For example, they can try it on or take it out of the box to see what it looks like.\nWhen you do not have to offer a refund\nThere are certain items where you only have to offer a refund if they are faulty, such as:\npersonalised or custom-made items, for example curtains\nperishable items, for example frozen food or flowers\nnewspapers and magazines\nunwrapped CDs, DVDs and computer software\nsealed items that for health or hygiene reasons cannot be returned once they have been opened, for example underwear\nRepairs and replacements\nIf a customer has ‘accepted’ an item, but later discovers a fault, you may have to repair or replace it. The customer can still reject the item after it’s been repaired or replaced.\nA customer has accepted an item if they’ve:\ntold you they’ve accepted it (having had enough opportunity to inspect the item before confirming they’ve received it)\naltered the item\nYou must repair or replace an item if a customer returns it within 6 months - unless you can prove it was not faulty when they bought it.\nYou can ask a customer to prove an item was faulty when they bought it if they ask for a repair or replacement after 6 months.\nCustomers have up to 6 years to make a claim for an item they’ve bought from you (5 years in Scotland).\nWarranties and guarantees\nA customer has the same right to free repairs or a replacement regardless of whether they have a warranty or guarantee or not. So you may still have to repair or replace an item if a customer’s warranty or guarantee has run out.\nProof of purchase\nYou can ask the customer for proof that they bought an item from you. This could be a sales receipt or other evidence such as a bank statement or packaging.\nItems returned by someone other than the buyer\nYou only have to accept returns from the person who bought the item.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Accepting returns and giving refunds: the law\n\nYou must offer a full refund if an item is faulty, not as described or does not do what it’s supposed to. In some cases you must offer a refund if the customer changes their mind.\n\nCheck [when you have to offer refunds and accept returns.](http://www.businesscompanion.info/en/quick-guides/goods/returns-policies)\n\nCustomers have exactly the same rights to refunds when they buy items in a sale as when they buy them at full price.\n\nIt’s illegal to restrict or take away customers’ rights or to mislead them about their rights, for example by displaying a sign that says you do not accept returns or offer refunds.\n\nRead more about [consumer protection from unfair trading](https://www.gov.uk/government/publications/unfair-commercial-practices-cma207).\n\n## Items bought in person\n\nYou do not have to refund a customer if they:\n\n*   knew an item was faulty when they bought it\n*   damaged an item by trying to repair it themselves or getting someone else to do it (though they may still have the right to a repair, replacement or partial refund)\n*   no longer want an item (for example because it’s the wrong size or colour) unless they bought it without seeing it\n\n## Items bought online, by mail or phone\n\nOnline, mail and telephone order customers have the right to cancel their order for a limited time even if the item is not faulty. Sales of this kind are known as ‘[distance selling](https://www.gov.uk/online-and-distance-selling-for-businesses)’.\n\nYou must offer a refund to customers if they’ve told you within 14 days of receiving their item that they want to cancel. They have another 14 days to return the item once they’ve told you.\n\nYou must refund the customer within 14 days of receiving the item back. They do not have to provide a reason. You cannot deduct any fees from their refund, unless the item has been used or damaged.\n\nYou must also refund the cost of standard delivery if the customer paid for it. If they paid for a more expensive delivery option, you only need to refund the cost of standard delivery.\n\nCustomers are allowed to handle the item in the same way they would in a shop. For example, they can try it on or take it out of the box to see what it looks like.\n\n### When you do not have to offer a refund\n\nThere are certain items where you only have to offer a refund if they are faulty, such as:\n\n*   personalised or custom-made items, for example curtains\n*   perishable items, for example frozen food or flowers\n*   newspapers and magazines\n*   unwrapped CDs, DVDs and computer software\n*   sealed items that for health or hygiene reasons cannot be returned once they have been opened, for example underwear\n\n## Repairs and replacements\n\nIf a customer has ‘accepted’ an item, but later discovers a fault, you may have to repair or replace it. The customer can still reject the item after it’s been repaired or replaced.\n\nA customer has accepted an item if they’ve:\n\n*   told you they’ve accepted it (having had enough opportunity to inspect the item before confirming they’ve received it)\n*   altered the item\n\nYou must repair or replace an item if a customer returns it within 6 months - unless you can prove it was not faulty when they bought it.\n\nYou can ask a customer to prove an item was faulty when they bought it if they ask for a repair or replacement after 6 months.\n\nCustomers have up to 6 years to make a claim for an item they’ve bought from you (5 years in Scotland).\n\n## Warranties and guarantees\n\nA customer has the same right to free repairs or a replacement regardless of whether they have a warranty or guarantee or not. So you may still have to repair or replace an item if a customer’s warranty or guarantee has run out.\n\n## Proof of purchase\n\nYou can ask the customer for proof that they bought an item from you. This could be a sales receipt or other evidence such as a bank statement or packaging.\n\n## Items returned by someone other than the buyer\n\nYou only have to accept returns from the person who bought the item.",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+},
+{
+  "url": "https://www.gov.uk/consumer-protection-rights",
+  "crawl": {
+    "loadedUrl": "https://www.gov.uk/consumer-protection-rights",
+    "loadedTime": "2026-12-03T12:20:38.355Z",
+    "referrerUrl": "https://www.gov.uk/consumer-protection-rights",
+    "httpStatusCode": 200,
+    "depth": 0,
+    "contentLengthBytes": 11599,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://www.gov.uk/consumer-protection-rights",
+    "title": "Consumer rights - GOV.UK",
+    "description": "Consumer protection and rights for goods and services - returning faulty goods, consumer credit, credit and store cards, refunds.",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en",
+    "openGraph": [
+      {
+        "property": "og:image",
+        "content": "https://www.gov.uk/assets/frontend/govuk-opengraph-image-4196a4d6333cf92aaf720047f56cfd91b3532d7635fc21ebcf0d5897df6b5f77.png"
+      },
+      {
+        "property": "og:site_name",
+        "content": "GOV.UK"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.gov.uk/consumer-protection-rights"
+      },
+      {
+        "property": "og:title",
+        "content": "Consumer rights"
+      },
+      {
+        "property": "og:description",
+        "content": "Consumer protection and rights for goods and services - returning faulty goods, consumer credit, credit and store cards, refunds."
+      }
+    ],
+    "jsonLd": [
+      {
+        "@context": "http://schema.org",
+        "@type": "FAQPage",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://www.gov.uk/consumer-protection-rights"
+        },
+        "name": "Consumer rights",
+        "datePublished": "2012-10-03T19:14:52+01:00",
+        "dateModified": "2015-11-02T17:04:04+00:00",
+        "text": "Consumer protection and rights for goods and services - returning faulty goods, consumer credit, credit and store cards, refunds.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "GOV.UK",
+          "url": "https://www.gov.uk",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-logo-b8553f688131fad665e52a8c2df7633f9cd1c0fffb9f69703cc68c728e7b3b74.png"
+          }
+        },
+        "image": [
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-1x1-2672c0fb7a5d5f947d880522c509ebe7f2be090885883cc94418f6860e812e15.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-4x3-194fde4197f00e669f6f52c182df2ed707bfb2024c9ef39f7a2ed20da62b90eb.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-16x9-30e6c0e035636ee6b9dc72ae254bcd4a925182805afe7c5b7170cf2394894b28.png"
+        ],
+        "author": {
+          "@type": "Organization",
+          "name": "Government Digital Service",
+          "url": "https://www.gov.uk/government/organisations/government-digital-service"
+        },
+        "about": [
+          {
+            "@context": "http://schema.org",
+            "@type": "Thing",
+            "sameAs": "https://www.gov.uk/crime-justice-and-law/rights"
+          }
+        ],
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Consumer rights",
+            "url": "https://www.gov.uk/consumer-protection-rights",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights",
+              "text": "<p>The law protects your consumer rights when you buy goods, services or digital content remotely or in person. Find out who to contact for consumer protection advice.</p>\n\n<p>You can get help if you’re treated unfairly or when things go wrong. This includes problems with:</p>\n\n<ul>\n  <li>faulty goods</li>\n  <li>poor service</li>\n  <li>contracts</li>\n  <li>building work</li>\n  <li>rogue traders</li>\n  <li>credit and store cards</li>\n  <li>counterfeit goods</li>\n  <li>fraud</li>\n</ul>\n\n<p>You can call a helpline to get advice.</p>\n\n<p>They can also:</p>\n\n<ul>\n  <li>refer your complaint to local Trading Standards Officers who may then investigate on your behalf</li>\n  <li>share complaint information nationally with enforcement authorities - including Trading Standards, the Competitions and Markets Authority (CMA) and regulators - so that action can be taken</li>\n</ul>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "England and Wales",
+            "url": "https://www.gov.uk/consumer-protection-rights#england-and-wales",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#england-and-wales",
+              "text": "\n\n<p>Contact <a rel=\"external\" href=\"https://www.citizensadvice.org.uk\">Citizens Advice</a>.</p>\n\n<div class=\"contact\">\n<p>Citizens Advice    <br>\nTelephone: 0808 223 1133<br>\nWelsh language: 0808 223 1144   <br>\nMonday to Friday, 9am to 5pm</p>\n</div>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Scotland",
+            "url": "https://www.gov.uk/consumer-protection-rights#scotland",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#scotland",
+              "text": "\n\n<p>Contact <a rel=\"external\" href=\"https://www.advice.scot\">Advice Direct Scotland</a>.</p>\n\n<div class=\"contact\">\n<p>Advice Direct Scotland<br>\nTelephone: 0808 164 6000<br>\nMonday to Friday, 9am to 5pm</p>\n</div>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Northern Ireland",
+            "url": "https://www.gov.uk/consumer-protection-rights#northern-ireland",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#northern-ireland",
+              "text": "\n\n<p>Contact <a rel=\"external\" href=\"https://www.nidirect.gov.uk/contacts/contacts-az/consumerline\">Consumerline</a>.</p>\n\n<div class=\"contact\">\n<p>Consumerline<br>\nTelephone: 0300 123 6262<br>\nMonday to Thursday, 9am to 5pm <br>\nFriday, 9am to 4pm</p>\n</div>\n\n<p><a href=\"/call-charges\">Find out about call charges</a>.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Further help",
+            "url": "https://www.gov.uk/consumer-protection-rights#further-help",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#further-help",
+              "text": "\n\n<p>You can also get information about refunds, repairs and making a complaint from <a rel=\"external\" href=\"http://www.which.co.uk/consumer-rights/action\">Which?</a>.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Complain to an ombudsman",
+            "url": "https://www.gov.uk/consumer-protection-rights#complain-to-an-ombudsman",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#complain-to-an-ombudsman",
+              "text": "\n\n<p>An ombudsman is a person who investigates complaints about organisations for free. They may be able to help you resolve a complaint without going to court.</p>\n\n<p>There are different ombudsmen for different industries.</p>\n\n<p>You can use <a rel=\"external\" href=\"https://www.ombudsmanassociation.org/find-ombudsman\">the Ombudsman Association</a> to find the right ombudsman for your complaint.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Money advice",
+            "url": "https://www.gov.uk/consumer-protection-rights#money-advice",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#money-advice",
+              "text": "\n\n<p>You can get free, independent help from <a rel=\"external\" href=\"https://www.moneyhelper.org.uk\">MoneyHelper</a> about anything to do with money, for example managing debt.</p>\n\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Buying from an EU country",
+            "url": "https://www.gov.uk/consumer-protection-rights#buying-from-an-eu-country",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/consumer-protection-rights#buying-from-an-eu-country",
+              "text": "\n\n<p>Contact the <a rel=\"external\" href=\"https://www.ukicc.info\">UK International Consumer Centre</a> for help with problems buying from an EU country.</p>\n"
+            }
+          }
+        ]
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "name": "Home",
+              "@id": "https://www.gov.uk/"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "name": "Crime, justice and the law",
+              "@id": "https://www.gov.uk/browse/justice"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "name": "Your rights and legal support",
+              "@id": "https://www.gov.uk/browse/justice/your-rights-legal-support"
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "cache-control": "max-age=300, public",
+      "content-security-policy": "default-src 'self'; base-uri 'none'; script-src 'self' www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com www.gstatic.com *.ytimg.com www.youtube.com www.youtube-nocookie.com 'nonce-MonkaBSbD6QRy6qcdswFsA=='; style-src 'self' www.gstatic.com; font-src 'self'; object-src 'none'; frame-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.youtube.com www.youtube-nocookie.com; frame-ancestors 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk; report-uri https://csp-reporter.publishing.service.gov.uk/report; img-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com assets.digital.cabinet-office.gov.uk https://img.youtube.com https://i.ytimg.com https://tiles.openfreemap.org data:; connect-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com beacon.speedcurve.com https://tiles.openfreemap.org data:",
+      "etag": "W/\"3ea004b48743287eebc8b799e320b11d\"",
+      "link": "</assets/frontend/govuk_publishing_components/vendor/lux/lux-measurer-d66192b1b665d415e1874e49a48138b7ae339548aa6cdb8687c7f9933e72b969.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-custom-data-b9e1806d1da2fa8ef1855d01aa71ba5eb0afc010dd2c4de3672cc7c7a39b0c8c.js>; rel=modulepreload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-loader-a65b10e18ceeba3bd8a2eac507c7f2c513cdc82f35097df903fdea87f1dc2e33.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/load-analytics-d5c92d4ce9f98141170a466427da86ca1ff62f234637bf0776121e6df57b3b67.js>; rel=modulepreload; as=script; nopush, </assets/frontend/application-ad55f533090cfd6b0febe2ee40e92e4de4a9efb50d007174cf763239a116750f.css>; rel=preload; as=style; nopush, </assets/frontend/application-a0377b85c522dafd432201268be3cf6b81d0d37b339b3fc3dc6e1d4fe96400d9.js>; rel=modulepreload; as=script; nopush",
+      "permissions-policy": "interest-cohort=()",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "via": "1.1 router, 1.1 varnish",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-permitted-cross-domain-policies": "none",
+      "x-request-id": "efab8062-07db-4a4b-a983-bd4aabfe9ab2",
+      "x-runtime": "0.018150",
+      "x-xss-protection": "0",
+      "fastly-backend-name": "origin",
+      "content-encoding": "br",
+      "accept-ranges": "bytes",
+      "age": "0",
+      "date": "Thu, 03 Dec 2026 12:20:38 GMT",
+      "strict-transport-security": "max-age=31536000; preload",
+      "server-timing": "cacheMiss",
+      "x-served-by": "cache-dfw-kdal2120073-DFW",
+      "x-cache": "MISS",
+      "x-cache-hits": "0",
+      "x-timer": "S1796300437.351224, VS0, VE747",
+      "vary": "X-Requested-With, Accept-Encoding",
+      "alt-svc": "h3=\":443\";ma=86400, h3-29=\":443\";ma=86400, h3-27=\":443\";ma=86400",
+      "content-length": "11599",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Consumer rights - GOV.UK\nThe law protects your consumer rights when you buy goods, services or digital content remotely or in person. Find out who to contact for consumer protection advice.\nYou can get help if you’re treated unfairly or when things go wrong. This includes problems with:\nfaulty goods\npoor service\ncontracts\nbuilding work\nrogue traders\ncredit and store cards\ncounterfeit goods\nfraud\nYou can call a helpline to get advice.\nThey can also:\nrefer your complaint to local Trading Standards Officers who may then investigate on your behalf\nshare complaint information nationally with enforcement authorities - including Trading Standards, the Competitions and Markets Authority (CMA) and regulators - so that action can be taken\nEngland and Wales\nContact Citizens Advice.\nCitizens Advice \nTelephone: 0808 223 1133\nWelsh language: 0808 223 1144 \nMonday to Friday, 9am to 5pm\nScotland\nContact Advice Direct Scotland.\nAdvice Direct Scotland\nTelephone: 0808 164 6000\nMonday to Friday, 9am to 5pm\nNorthern Ireland\nContact Consumerline.\nConsumerline\nTelephone: 0300 123 6262\nMonday to Thursday, 9am to 5pm \nFriday, 9am to 4pm\nFind out about call charges.\nFurther help\nYou can also get information about refunds, repairs and making a complaint from Which?.\nComplain to an ombudsman\nAn ombudsman is a person who investigates complaints about organisations for free. They may be able to help you resolve a complaint without going to court.\nThere are different ombudsmen for different industries.\nYou can use the Ombudsman Association to find the right ombudsman for your complaint.\nMoney advice\nYou can get free, independent help from MoneyHelper about anything to do with money, for example managing debt.\nBuying from an EU country\nContact the UK International Consumer Centre for help with problems buying from an EU country.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Consumer rights - GOV.UK\n\nThe law protects your consumer rights when you buy goods, services or digital content remotely or in person. Find out who to contact for consumer protection advice.\n\nYou can get help if you’re treated unfairly or when things go wrong. This includes problems with:\n\n*   faulty goods\n*   poor service\n*   contracts\n*   building work\n*   rogue traders\n*   credit and store cards\n*   counterfeit goods\n*   fraud\n\nYou can call a helpline to get advice.\n\nThey can also:\n\n*   refer your complaint to local Trading Standards Officers who may then investigate on your behalf\n*   share complaint information nationally with enforcement authorities - including Trading Standards, the Competitions and Markets Authority (CMA) and regulators - so that action can be taken\n\n## England and Wales\n\nContact [Citizens Advice](https://www.citizensadvice.org.uk/).\n\nCitizens Advice  \nTelephone: 0808 223 1133  \nWelsh language: 0808 223 1144  \nMonday to Friday, 9am to 5pm\n\n## Scotland\n\nContact [Advice Direct Scotland](https://www.advice.scot/).\n\nAdvice Direct Scotland  \nTelephone: 0808 164 6000  \nMonday to Friday, 9am to 5pm\n\n## Northern Ireland\n\nContact [Consumerline](https://www.nidirect.gov.uk/contacts/contacts-az/consumerline).\n\nConsumerline  \nTelephone: 0300 123 6262  \nMonday to Thursday, 9am to 5pm  \nFriday, 9am to 4pm\n\n[Find out about call charges](https://www.gov.uk/call-charges).\n\n## Further help\n\nYou can also get information about refunds, repairs and making a complaint from [Which?](http://www.which.co.uk/consumer-rights/action).\n\n## Complain to an ombudsman\n\nAn ombudsman is a person who investigates complaints about organisations for free. They may be able to help you resolve a complaint without going to court.\n\nThere are different ombudsmen for different industries.\n\nYou can use [the Ombudsman Association](https://www.ombudsmanassociation.org/find-ombudsman) to find the right ombudsman for your complaint.\n\n## Money advice\n\nYou can get free, independent help from [MoneyHelper](https://www.moneyhelper.org.uk/) about anything to do with money, for example managing debt.\n\n## Buying from an EU country\n\nContact the [UK International Consumer Centre](https://www.ukicc.info/) for help with problems buying from an EU country.",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+},
+{
+  "url": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+  "crawl": {
+    "loadedUrl": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+    "loadedTime": "2026-12-03T12:20:41.538Z",
+    "referrerUrl": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+    "httpStatusCode": 200,
+    "depth": 0,
+    "contentLengthBytes": 14156,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+    "title": "Online and distance selling : Distance selling - GOV.UK",
+    "description": "Rules for online and distance selling for businesses",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en",
+    "openGraph": [
+      {
+        "property": "og:image",
+        "content": "https://www.gov.uk/assets/frontend/govuk-opengraph-image-4196a4d6333cf92aaf720047f56cfd91b3532d7635fc21ebcf0d5897df6b5f77.png"
+      },
+      {
+        "property": "og:site_name",
+        "content": "GOV.UK"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.gov.uk/online-and-distance-selling-for-businesses"
+      },
+      {
+        "property": "og:title",
+        "content": "Online and distance selling "
+      },
+      {
+        "property": "og:description",
+        "content": "Rules for online and distance selling for businesses"
+      }
+    ],
+    "jsonLd": [
+      {
+        "@context": "http://schema.org",
+        "@type": "Article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://www.gov.uk/online-and-distance-selling-for-businesses"
+        },
+        "name": "Online and distance selling ",
+        "datePublished": "2012-10-15T17:53:01+01:00",
+        "dateModified": "2015-09-14T14:38:13+01:00",
+        "text": "Rules for online and distance selling for businesses",
+        "publisher": {
+          "@type": "Organization",
+          "name": "GOV.UK",
+          "url": "https://www.gov.uk",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-logo-b8553f688131fad665e52a8c2df7633f9cd1c0fffb9f69703cc68c728e7b3b74.png"
+          }
+        },
+        "image": [
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-1x1-2672c0fb7a5d5f947d880522c509ebe7f2be090885883cc94418f6860e812e15.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-4x3-194fde4197f00e669f6f52c182df2ed707bfb2024c9ef39f7a2ed20da62b90eb.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-16x9-30e6c0e035636ee6b9dc72ae254bcd4a925182805afe7c5b7170cf2394894b28.png"
+        ],
+        "author": {
+          "@type": "Organization",
+          "name": "Government Digital Service",
+          "url": "https://www.gov.uk/government/organisations/government-digital-service"
+        },
+        "about": [
+          {
+            "@context": "http://schema.org",
+            "@type": "Thing",
+            "sameAs": "https://www.gov.uk/business-and-industry/sale-goods-services-data"
+          }
+        ],
+        "headLine": "Online and distance selling ",
+        "description": "Rules for online and distance selling for businesses",
+        "articleBody": "<p>You must provide certain information if you’re selling goods or services through digital TV, by mail order or by phone or text message. This is called distance selling.</p>\n\n<div role=\"note\" aria-label=\"Warning\" class=\"application-notice help-notice\">\n<p>If you do not follow the rules you could be made to provide the goods or services as agreed, pay compensation or be given an unlimited fine or a prison sentence.</p>\n</div>\n\n<p>There are extra rules you need to follow if you’re:</p>\n\n<ul>\n  <li><a href=\"/online-and-distance-selling-for-businesses/online-selling\">selling goods or services online</a></li>\n  <li><a href=\"/vat-businesses/vat-rates\">registered for VAT</a></li>\n  <li><a href=\"/export-goods\">selling outside the UK</a></li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>There’s different guidance on distance selling for <a href=\"/guidance/overseas-businesses-selling-goods-to-northern-ireland\">overseas businesses selling goods to customers in Northern Ireland</a>.</p>\n</div>\n\n<h2 id=\"before-an-order-is-placed\">Before an order is placed</h2>\n\n<p>You must provide:</p>\n\n<ul>\n  <li>your business name, contact details and address</li>\n  <li>a description of your goods or services</li>\n  <li>the price, including all taxes</li>\n  <li>how a customer can pay</li>\n  <li>delivery arrangements, costs and how long goods will take to arrive</li>\n  <li>the minimum length of their contract and billing period</li>\n  <li>conditions for ending contracts</li>\n  <li>how they can cancel and when they lose the right to cancel</li>\n  <li>if they will still need to pay reasonable costs for using a service after they cancel</li>\n  <li>a standard cancellation form, if they can cancel</li>\n  <li>conditions for money given as a deposit or financial guarantees</li>\n  <li>what digital content does (for example, the language it’s in or how to update software)</li>\n  <li>the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate</li>\n</ul>\n\n<p>This information must be easy to understand and on paper, in an email or another format the customer can save for future reference.</p>\n\n<h3 id=\"right-to-cancel\">Right to cancel</h3>\n\n<p>There are different rules for downloads and streaming services when <a href=\"/online-and-distance-selling-for-businesses/online-selling\">selling online</a>.</p>\n\n<p>You must tell the customer they can cancel their order up to 14 days after their order is delivered. They do not need to give a reason for cancelling.</p>\n\n<p>If you do not tell the customer about their right to cancel, they can cancel at any time in the next 12 months. If you tell them about the right to cancel during these 12 months, they have 14 days to cancel from when you told them.</p>\n\n<h2 id=\"after-an-order-is-placed\">After an order is placed</h2>\n\n<p>You must:</p>\n\n<ul>\n  <li>provide a copy of the contract on paper, by email or another format the customer can save for future reference</li>\n  <li>provide the copy of the contract no later than when the goods are delivered</li>\n  <li>deliver the goods within 30 days, unless you’ve agreed otherwise with the customer</li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>There are extra rules if you’re <a href=\"/online-and-distance-selling-for-businesses/online-selling\">selling online</a> or <a href=\"/export-goods\">selling outside the UK</a>.</p>\n</div>\n\n<h2 id=\"exceptions\">Exceptions</h2>\n\n<p>These rules do not apply to:</p>\n\n<ul>\n  <li>goods and services worth £42 or less</li>\n  <li>NHS prescriptions and treatment (free and paid for)</li>\n  <li>financial services, for example pensions, mortgages, credit</li>\n  <li>the construction of new buildings (but not extensions)</li>\n  <li>food and drink supplied regularly (like milkmen)</li>\n  <li>gambling</li>\n  <li>package holidays, timeshares and holiday clubs</li>\n  <li>contracts to let a property the customer will live in, for example renting a house or flat (although they do apply to estate agents’ marketing services)</li>\n  <li>goods bought from a vending machine</li>\n  <li>using a payphone or paying to use an internet connection (for example, at an internet café)</li>\n  <li>bus, train, flight and other tickets for passenger travel</li>\n</ul>\n\n<p>You must also follow the general rules for <a href=\"/accepting-returns-and-giving-refunds\">accepting returns or giving refunds</a>.</p>\n"
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "name": "Home",
+              "@id": "https://www.gov.uk/"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "name": "Business and industry",
+              "@id": "https://www.gov.uk/business-and-industry"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "name": "Business regulation",
+              "@id": "https://www.gov.uk/business-and-industry/business-regulation"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "name": "Sale of goods and services and data protection",
+              "@id": "https://www.gov.uk/business-and-industry/sale-goods-services-data"
+            }
+          }
+        ]
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "FAQPage",
+        "headline": "Online and distance selling ",
+        "description": "Rules for online and distance selling for businesses",
+        "publisher": {
+          "@type": "Organization",
+          "name": "GOV.UK",
+          "url": "https://www.gov.uk",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-logo-b8553f688131fad665e52a8c2df7633f9cd1c0fffb9f69703cc68c728e7b3b74.png"
+          }
+        },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Distance selling",
+            "url": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+              "text": "<p>You must provide certain information if you’re selling goods or services through digital TV, by mail order or by phone or text message. This is called distance selling.</p>\n\n<div role=\"note\" aria-label=\"Warning\" class=\"application-notice help-notice\">\n<p>If you do not follow the rules you could be made to provide the goods or services as agreed, pay compensation or be given an unlimited fine or a prison sentence.</p>\n</div>\n\n<p>There are extra rules you need to follow if you’re:</p>\n\n<ul>\n  <li><a href=\"/online-and-distance-selling-for-businesses/online-selling\">selling goods or services online</a></li>\n  <li><a href=\"/vat-businesses/vat-rates\">registered for VAT</a></li>\n  <li><a href=\"/export-goods\">selling outside the UK</a></li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>There’s different guidance on distance selling for <a href=\"/guidance/overseas-businesses-selling-goods-to-northern-ireland\">overseas businesses selling goods to customers in Northern Ireland</a>.</p>\n</div>\n\n<h2 id=\"before-an-order-is-placed\">Before an order is placed</h2>\n\n<p>You must provide:</p>\n\n<ul>\n  <li>your business name, contact details and address</li>\n  <li>a description of your goods or services</li>\n  <li>the price, including all taxes</li>\n  <li>how a customer can pay</li>\n  <li>delivery arrangements, costs and how long goods will take to arrive</li>\n  <li>the minimum length of their contract and billing period</li>\n  <li>conditions for ending contracts</li>\n  <li>how they can cancel and when they lose the right to cancel</li>\n  <li>if they will still need to pay reasonable costs for using a service after they cancel</li>\n  <li>a standard cancellation form, if they can cancel</li>\n  <li>conditions for money given as a deposit or financial guarantees</li>\n  <li>what digital content does (for example, the language it’s in or how to update software)</li>\n  <li>the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate</li>\n</ul>\n\n<p>This information must be easy to understand and on paper, in an email or another format the customer can save for future reference.</p>\n\n<h3 id=\"right-to-cancel\">Right to cancel</h3>\n\n<p>There are different rules for downloads and streaming services when <a href=\"/online-and-distance-selling-for-businesses/online-selling\">selling online</a>.</p>\n\n<p>You must tell the customer they can cancel their order up to 14 days after their order is delivered. They do not need to give a reason for cancelling.</p>\n\n<p>If you do not tell the customer about their right to cancel, they can cancel at any time in the next 12 months. If you tell them about the right to cancel during these 12 months, they have 14 days to cancel from when you told them.</p>\n\n<h2 id=\"after-an-order-is-placed\">After an order is placed</h2>\n\n<p>You must:</p>\n\n<ul>\n  <li>provide a copy of the contract on paper, by email or another format the customer can save for future reference</li>\n  <li>provide the copy of the contract no later than when the goods are delivered</li>\n  <li>deliver the goods within 30 days, unless you’ve agreed otherwise with the customer</li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>There are extra rules if you’re <a href=\"/online-and-distance-selling-for-businesses/online-selling\">selling online</a> or <a href=\"/export-goods\">selling outside the UK</a>.</p>\n</div>\n\n<h2 id=\"exceptions\">Exceptions</h2>\n\n<p>These rules do not apply to:</p>\n\n<ul>\n  <li>goods and services worth £42 or less</li>\n  <li>NHS prescriptions and treatment (free and paid for)</li>\n  <li>financial services, for example pensions, mortgages, credit</li>\n  <li>the construction of new buildings (but not extensions)</li>\n  <li>food and drink supplied regularly (like milkmen)</li>\n  <li>gambling</li>\n  <li>package holidays, timeshares and holiday clubs</li>\n  <li>contracts to let a property the customer will live in, for example renting a house or flat (although they do apply to estate agents’ marketing services)</li>\n  <li>goods bought from a vending machine</li>\n  <li>using a payphone or paying to use an internet connection (for example, at an internet café)</li>\n  <li>bus, train, flight and other tickets for passenger travel</li>\n</ul>\n\n<p>You must also follow the general rules for <a href=\"/accepting-returns-and-giving-refunds\">accepting returns or giving refunds</a>.</p>\n"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Online selling",
+            "url": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "url": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling",
+              "text": "<p>As well as the <a href=\"/online-and-distance-selling-for-businesses/distance-selling\">rules for distance selling</a>, there are extra rules for selling online.</p>\n\n<p>If you’re selling outside the UK, you should:</p>\n\n<ul>\n  <li><a href=\"/vat-businesses/vat-rates\">check the VAT rules</a></li>\n  <li><a href=\"/export-goods\">check the exporting rules</a></li>\n</ul>\n\n<p>If you’re selling goods from overseas to customers in the UK, you should:</p>\n\n<ul>\n  <li><a href=\"/guidance/vat-and-overseas-goods-sold-directly-to-customers-in-the-uk\">check the VAT rules for selling directly to customers</a></li>\n  <li><a href=\"/guidance/vat-and-overseas-goods-sold-to-customers-in-the-uk-using-online-marketplaces\">check the VAT rules for selling through an online marketplace</a></li>\n  <li><a href=\"/guidance/overseas-businesses-selling-goods-to-northern-ireland\">check the VAT rules for distance selling from the EU to Northern Ireland</a></li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p><a rel=\"external\" href=\"https://www.business.gov.uk/export-from-uk\">Find free advice on how to sell overseas and grow your business on business.gov.uk</a>.</p>\n</div>\n\n<h2 id=\"before-an-order-is-placed\">Before an order is placed</h2>\n\n<p>You must:</p>\n\n<ul>\n  <li>make it clear to customers they have to pay when they place an order (for example, a ‘pay now’ button)</li>\n  <li>display clearly how customers can pay and include delivery options and costs</li>\n  <li>be <a href=\"/government/publications/using-urgency-and-price-reduction-claims-online\">honest and transparent about sales promotions</a>\n</li>\n  <li>list the steps involved in a customer placing an order</li>\n  <li>take reasonable steps to let customers correct errors in their order</li>\n  <li>let customers know what languages are available</li>\n  <li>make sure customers can store and reproduce your terms and conditions, for example these can be downloaded and printed off</li>\n  <li>give your email address</li>\n  <li>give your VAT number (if your business is registered for VAT)</li>\n  <li>give the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate</li>\n  <li>give a description of your goods, services or digital content - include as much information as you can</li>\n  <li>\n<a href=\"/government/publications/getting-consent-for-additional-charges-when-selling-online\">get customers’ consent</a> (for example, by ticking a box) to be charged for optional extras</li>\n  <li>give the total price or how this will be calculated</li>\n  <li>give the total delivery cost or how this will be calculated</li>\n  <li>tell them the minimum length of their contract</li>\n  <li>give any conditions for ending rolling contracts or contracts with no clear end date</li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>You must confirm the contract as soon as possible, for example with an email.</p>\n</div>\n\n<h2 id=\"selling-digital-services\">Selling digital services</h2>\n\n<p>There are extra rules for selling digital services which customers download or stream online, including:</p>\n\n<ul>\n  <li>computer games</li>\n  <li>in-game purchases</li>\n  <li>TV and film</li>\n  <li>books</li>\n  <li>computer programs</li>\n  <li>mobile phone apps</li>\n</ul>\n\n<h3 id=\"downloads-and-streaming-services\">Downloads and streaming services</h3>\n\n<p>If you supply downloads or streaming services, you must:</p>\n\n<ul>\n  <li>get the customer to confirm before they download or stream content that they are aware they’ll lose their 14 day right to cancel</li>\n  <li>get the customer to agree to an instant download before they start the download</li>\n  <li>include this information in your confirmation of the contract, along with the other pre-contract information</li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>If you do not follow these rules, the customer will keep their 14 day right to cancel without paying.</p>\n</div>\n\n<h2 id=\"after-an-order-is-placed\">After an order is placed</h2>\n\n<p>You must:</p>\n\n<ul>\n  <li>confirm the contract as soon as possible and no later than when goods are delivered, a service starts or digital content is downloaded (for example, an email must be sent when content is downloaded even if it does not arrive at the same time)</li>\n  <li>provide a copy of the contract on paper, by email or another format the customer can save for future reference</li>\n  <li>deliver the goods within 30 days, unless you’ve agreed otherwise with the customer</li>\n</ul>\n\n<h2 id=\"vat-rules-in-the-eu\">VAT rules in the EU</h2>\n\n<p>There are <a href=\"/vat-registration/registering-vat-eu-countries\">special rules on registering for VAT if you sell digital services to customers in EU countries</a>.</p>\n\n"
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "cache-control": "max-age=300, public",
+      "content-security-policy": "default-src 'self'; base-uri 'none'; script-src 'self' www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com www.gstatic.com *.ytimg.com www.youtube.com www.youtube-nocookie.com 'nonce-skvdVmcXtMs+eqJQnAxoMQ=='; style-src 'self' www.gstatic.com; font-src 'self'; object-src 'none'; frame-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.youtube.com www.youtube-nocookie.com; frame-ancestors 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk; report-uri https://csp-reporter.publishing.service.gov.uk/report; img-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com assets.digital.cabinet-office.gov.uk https://img.youtube.com https://i.ytimg.com https://tiles.openfreemap.org data:; connect-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com beacon.speedcurve.com https://tiles.openfreemap.org data:",
+      "etag": "W/\"42e76745dac7dc0c637e233f2a8e8e07\"",
+      "link": "</assets/frontend/govuk_publishing_components/vendor/lux/lux-measurer-d66192b1b665d415e1874e49a48138b7ae339548aa6cdb8687c7f9933e72b969.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-custom-data-b9e1806d1da2fa8ef1855d01aa71ba5eb0afc010dd2c4de3672cc7c7a39b0c8c.js>; rel=modulepreload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-loader-a65b10e18ceeba3bd8a2eac507c7f2c513cdc82f35097df903fdea87f1dc2e33.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/load-analytics-d5c92d4ce9f98141170a466427da86ca1ff62f234637bf0776121e6df57b3b67.js>; rel=modulepreload; as=script; nopush, </assets/frontend/application-ad55f533090cfd6b0febe2ee40e92e4de4a9efb50d007174cf763239a116750f.css>; rel=preload; as=style; nopush, </assets/frontend/application-a0377b85c522dafd432201268be3cf6b81d0d37b339b3fc3dc6e1d4fe96400d9.js>; rel=modulepreload; as=script; nopush",
+      "permissions-policy": "interest-cohort=()",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "via": "1.1 router, 1.1 varnish",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-permitted-cross-domain-policies": "none",
+      "x-request-id": "9cbf3f45-1db0-4a75-ace8-2471f6f21c85",
+      "x-runtime": "0.024082",
+      "x-xss-protection": "0",
+      "fastly-backend-name": "origin",
+      "content-encoding": "br",
+      "accept-ranges": "bytes",
+      "age": "0",
+      "date": "Thu, 03 Dec 2026 12:20:41 GMT",
+      "strict-transport-security": "max-age=31536000; preload",
+      "server-timing": "cacheMiss",
+      "x-served-by": "cache-dfw-kdal2120073-DFW",
+      "x-cache": "MISS",
+      "x-cache-hits": "0",
+      "x-timer": "S1796300441.605607, VS0, VE740",
+      "vary": "X-Requested-With, Accept-Encoding",
+      "alt-svc": "h3=\":443\";ma=86400, h3-29=\":443\";ma=86400, h3-27=\":443\";ma=86400",
+      "content-length": "14156",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Online and distance selling : Distance selling\nSkip contents\nDistance selling \nYou must provide certain information if you’re selling goods or services through digital TV, by mail order or by phone or text message. This is called distance selling.\nIf you do not follow the rules you could be made to provide the goods or services as agreed, pay compensation or be given an unlimited fine or a prison sentence.\nThere are extra rules you need to follow if you’re:\nselling goods or services online\nregistered for VAT\nselling outside the UK\nBefore an order is placed\nYou must provide:\nyour business name, contact details and address\na description of your goods or services\nthe price, including all taxes\nhow a customer can pay\ndelivery arrangements, costs and how long goods will take to arrive\nthe minimum length of their contract and billing period\nconditions for ending contracts\nhow they can cancel and when they lose the right to cancel\nif they will still need to pay reasonable costs for using a service after they cancel\na standard cancellation form, if they can cancel\nconditions for money given as a deposit or financial guarantees\nwhat digital content does (for example, the language it’s in or how to update software)\nthe cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate\nThis information must be easy to understand and on paper, in an email or another format the customer can save for future reference.\nRight to cancel\nThere are different rules for downloads and streaming services when selling online.\nYou must tell the customer they can cancel their order up to 14 days after their order is delivered. They do not need to give a reason for cancelling.\nIf you do not tell the customer about their right to cancel, they can cancel at any time in the next 12 months. If you tell them about the right to cancel during these 12 months, they have 14 days to cancel from when you told them.\nAfter an order is placed\nYou must:\nprovide a copy of the contract on paper, by email or another format the customer can save for future reference\nprovide the copy of the contract no later than when the goods are delivered\ndeliver the goods within 30 days, unless you’ve agreed otherwise with the customer\nExceptions\nThese rules do not apply to:\ngoods and services worth £42 or less\nNHS prescriptions and treatment (free and paid for)\nfinancial services, for example pensions, mortgages, credit\nthe construction of new buildings (but not extensions)\nfood and drink supplied regularly (like milkmen)\ngambling\npackage holidays, timeshares and holiday clubs\ncontracts to let a property the customer will live in, for example renting a house or flat (although they do apply to estate agents’ marketing services)\ngoods bought from a vending machine\nusing a payphone or paying to use an internet connection (for example, at an internet café)\nbus, train, flight and other tickets for passenger travel\nYou must also follow the general rules for accepting returns or giving refunds.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Online and distance selling : Distance selling\n\n[Skip contents](https://www.gov.uk/online-and-distance-selling-for-businesses#guide-contents)\n\n## Distance selling\n\nYou must provide certain information if you’re selling goods or services through digital TV, by mail order or by phone or text message. This is called distance selling.\n\nIf you do not follow the rules you could be made to provide the goods or services as agreed, pay compensation or be given an unlimited fine or a prison sentence.\n\nThere are extra rules you need to follow if you’re:\n\n*   [selling goods or services online](https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling)\n*   [registered for VAT](https://www.gov.uk/vat-businesses/vat-rates)\n*   [selling outside the UK](https://www.gov.uk/export-goods)\n\n## Before an order is placed\n\nYou must provide:\n\n*   your business name, contact details and address\n*   a description of your goods or services\n*   the price, including all taxes\n*   how a customer can pay\n*   delivery arrangements, costs and how long goods will take to arrive\n*   the minimum length of their contract and billing period\n*   conditions for ending contracts\n*   how they can cancel and when they lose the right to cancel\n*   if they will still need to pay reasonable costs for using a service after they cancel\n*   a standard cancellation form, if they can cancel\n*   conditions for money given as a deposit or financial guarantees\n*   what digital content does (for example, the language it’s in or how to update software)\n*   the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate\n\nThis information must be easy to understand and on paper, in an email or another format the customer can save for future reference.\n\n### Right to cancel\n\nThere are different rules for downloads and streaming services when [selling online](https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling).\n\nYou must tell the customer they can cancel their order up to 14 days after their order is delivered. They do not need to give a reason for cancelling.\n\nIf you do not tell the customer about their right to cancel, they can cancel at any time in the next 12 months. If you tell them about the right to cancel during these 12 months, they have 14 days to cancel from when you told them.\n\n## After an order is placed\n\nYou must:\n\n*   provide a copy of the contract on paper, by email or another format the customer can save for future reference\n*   provide the copy of the contract no later than when the goods are delivered\n*   deliver the goods within 30 days, unless you’ve agreed otherwise with the customer\n\n## Exceptions\n\nThese rules do not apply to:\n\n*   goods and services worth £42 or less\n*   NHS prescriptions and treatment (free and paid for)\n*   financial services, for example pensions, mortgages, credit\n*   the construction of new buildings (but not extensions)\n*   food and drink supplied regularly (like milkmen)\n*   gambling\n*   package holidays, timeshares and holiday clubs\n*   contracts to let a property the customer will live in, for example renting a house or flat (although they do apply to estate agents’ marketing services)\n*   goods bought from a vending machine\n*   using a payphone or paying to use an internet connection (for example, at an internet café)\n*   bus, train, flight and other tickets for passenger travel\n\nYou must also follow the general rules for [accepting returns or giving refunds](https://www.gov.uk/accepting-returns-and-giving-refunds).",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+},
+{
+  "url": "https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/?trk=public_post_comment-text",
+  "crawl": {
+    "loadedUrl": "https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/?trk=public_post_comment-text",
+    "loadedTime": "2026-12-03T12:20:48.069Z",
+    "referrerUrl": "https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/?trk=public_post_comment-text",
+    "httpStatusCode": 200,
+    "depth": 0,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/",
+    "title": "Solve an ongoing consumer problem with a business seller - Citizens Advice",
+    "description": "The steps you can take if you’ve approached a seller about a problem with a product or service and you’re not getting anywhere, including alternative dispute resolution (ADR).",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en",
+    "openGraph": [
+      {
+        "property": "og:title",
+        "content": "Solve an ongoing consumer problem with a business seller"
+      },
+      {
+        "property": "og:description",
+        "content": "The steps you can take if you’ve approached a seller about a problem with a product or service and you’re not getting anywhere, including alternative dispute resolution (ADR)."
+      },
+      {
+        "property": "og:site_name",
+        "content": "Citizens Advice"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:image",
+        "content": "https://images.ctfassets.net/vms0u05139aw/consumer.png/acc2c53218e3089c1c43dae2cc45d33e/consumer.png"
+      }
+    ],
+    "jsonLd": null,
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "date": "Thu, 03 Dec 2026 12:20:47 GMT",
+      "content-encoding": "br",
+      "etag": "W/\"6da9c005165a4c9d4755cde7ded7344d\"",
+      "server": "nginx",
+      "x-frame-options": "SAMEORIGIN",
+      "x-xss-protection": "1; mode=block",
+      "x-content-type-options": "nosniff",
+      "x-permitted-cross-domain-policies": "none",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "strict-transport-security": "max-age=31556952; includeSubDomains",
+      "link": "</assets/public-advice-21bcab2c7243ac89b33f05b2024be60205725bc21265037bd54d037ab2a614af.css>; rel=preload; as=style; nopush, </assets/citizens_advice_cookie_preferences/application-2737e442c83d4a75e6e740039b82b197c7be803ad337021defc34bf5edf7914e.js>; rel=preload; as=script; nonce=dGkxu0Umwjh2VGhmaatvWQ==; nopush",
+      "cache-control": "max-age=0, public, stale-while-revalidate=60, stale-if-error=86400, s-maxage=300",
+      "x-request-id": "c85e08a6-6c45-4d5a-9240-ed1ad60c53d1",
+      "feature-policy": "camera 'none'; gyroscope 'none'; microphone 'none'; usb 'none'",
+      "content-security-policy": "default-src 'none'; base-uri 'none'; frame-ancestors 'self'; child-src 'self'; worker-src 'self'; block-all-mixed-content; font-src 'self' https://fonts.gstatic.com data:; media-src 'self' *.lpsnmedia.net; style-src 'self' https://tagmanager.google.com https://fonts.googleapis.com *.lpsnmedia.net *.liveperson.net 'unsafe-inline'; connect-src 'self' https://www.google-analytics.com https://stats.g.doubleclick.net *.google-analytics.com *.analytics.google.com *.googletagmanager.com wss://*.liveperson.net *.lpsnmedia.net *.liveperson.net https://participant.connect.eu-west-2.amazonaws.com/ https://d2zasqxhmd6ne4.cloudfront.net/ ws: https://za5oe0kd3e.execute-api.eu-west-2.amazonaws.com/prod https://lg87lazx6c.execute-api.eu-west-2.amazonaws.com/prod https://rap-prod-connect-instance-ccaas-001.my.connect.aws/connectwidget/ https://rap-training-connect-instance-ccaas-001.my.connect.aws/connectwidget/ https://rap-prod-s3-bucket-chat-attachments.s3.eu-west-2.amazonaws.com/ https://rap-training-s3-bucket-chat-attachments.s3.eu-west-2.amazonaws.com/ wss://tufsuyburufn.transport.connect.eu-west-2.amazonaws.com/ https://f45bbwyj2c.execute-api.us-west-2.amazonaws.com/ https://o2.mouseflow.com https://eu01.rec.mouseflow.com; script-src 'self' 'unsafe-eval' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://ssl.google-analytics.com *.googletagmanager.com *.lpsnmedia.net *.liveperson.net https://rap-prod-connect-instance-ccaas-001.my.connect.aws/ https://rap-training-connect-instance-ccaas-001.my.connect.aws/ https://o2.mouseflow.com https://cdn.mouseflow.com 'sha256-AD1BsDAmQZ31I0R1+P9ltWvWm5UKSdhvwKd9bOBMeN0=' https://ethn.io 'sha256-MtkotRM6KOAOo1saTZwgZ8kKWigT1Za4LlZ205dKQFo=' https://public.flourish.studio 'nonce-dGkxu0Umwjh2VGhmaatvWQ=='; form-action 'self' https://citizensadvice.okta-emea.com https://login.microsoftonline.com/ https://citizensadvice.enthuse.com https://casebook.citizensadvice.org.uk https://energy-apps.qa.citizensadvice.org.uk https://energy-apps.prod.content.citizensadvice.org.uk https://citizensadvice.us9.list-manage.com; frame-src 'self' https://www.googletagmanager.com *.lpsnmedia.net *.liveperson.net https://www.youtube.com https://flo.uri.sh *.citizensadvice.org.uk; img-src 'self' data: https://images.ctfassets.net https: https://ssl.gstatic.com https://www.gstatic.com https://www.google-analytics.com https://www.google.com https://www.google.co.uk *.google-analytics.com *.googletagmanager.com *.lpsnmedia.net *.liveperson.net https://www.fundraisingregulator.org.uk",
+      "set-cookie": "cookie_preference=%7B%22essential%22%3Atrue%2C%22analytics%22%3Atrue%2C%22survey%22%3Afalse%2C%22video_players%22%3Afalse%7D; domain=citizensadvice.org.uk; path=/; expires=Fri, 03 Dec 2027 12:20:47 GMT; samesite=lax; secure",
+      "vary": "Accept-Encoding",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 bdb6541945e1629d39abbda663de9286.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "DFW56-P13",
+      "x-amz-cf-id": "ilDHdOXEgGKKYuGVY79QwFH_CUampNtS8692XH6e95J0WJqtQFISQw==",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Solve an ongoing consumer problem with a business seller\nThere are steps you can take if you’ve approached a business seller about a problem with a product or service and you’re not getting anywhere.\nYou must follow step 1 before you do anything else.\nIf you bought something from a company based outside the UK\nYour rights might be different if you bought something from abroad. \nYou should check the seller’s terms and conditions to find out how to complain. Many websites, including Amazon, Etsy and eBay, have their own complaints procedure or dispute resolution service. You should use this to tell the seller about the problem.\nIf you bought something using PayPal, a card or buy now, pay later check our advice on getting your money back.\nIf you’ve done this and aren’t getting anywhere, you can get advice from the UK International Consumer Centre on the UKICC website. \nIf you’re not sure whether you’ve bought something from abroad\nYou can check if a company is based in the UK on GOV.UK.\nIf you bought something from a website, like Amazon, Etsy or eBay, you should check the seller’s details to find out where they’re based.\nStep 1 - make a formal complaint\nBefore contacting the seller, check if they have an official complaints procedure. You can usually find a seller’s complaints procedure on their website - make sure you follow it when you complain.\nIt’s best to email or write to the seller - you can use a template letter.\nYou should send a copy of your complaint letter to the provider that issued your card. This will help if you decide to make a ‘section 75’ or ‘chargeback’ claim later on.\nYou can check how to make a section 75 or chargeback claim.\nYou should first contact your buy now, pay later provider to explain the situation. Use their complaints process to explain your situation. This will help if you decide to make a ‘section 75’ or ‘chargeback’ claim later on. \nYou can check how to make a section 75 or chargeback claim.\nBuy now, pay later purchases before 15 July 2026 \nIf you bought the item or service before 15 July 2026, you can’t start a section 75 claim if you paid using buy now, pay later. \nYou can start a chargeback claim with the credit card provider that you’re using to make payments to your buy now, pay later account.\nYou need to write to the finance company - not the seller. Check your paperwork if you're not sure what type of finance you have.\nMake sure you keep a copy of anything you send, in case you need to check it later.\nIf you’re not happy with the response\nYou should ask the seller for a final response (sometimes called a ‘letter of deadlock’), which will confirm that they haven’t been able to resolve your complaint.\nA final response is proof that you’ve already tried making a formal complaint - you’ll need it if you try other ways to sort out the problem.\nStep 2 - check if the seller belongs to a trade association or quality scheme\nIf the seller is a member of a trade association or quality scheme, they might have to follow certain rules. If they've broken the rules, you could get help to take your complaint further.\nLook on the seller’s website to find out if they’re a member of a trade association or quality scheme - or contact them if you can’t find anything. For example, if you’ve used a trader to make energy efficiency home improvements, they might be registered with MCS or Trustmark.\nGet in touch with the trade association or quality scheme, explain your situation and ask if they can advise you what to do next. You’ll probably find some helpful information on the trade association or quality scheme’s website.\nIf the seller doesn’t belong to a trade association or quality scheme, check if they are on a recommended trader website. You might be able to complain using the recommended trader service.\nStep 3 - ask your card provider or PayPal to help\nYou might be able to get your money back if you paid by card, buy now, pay later or PayPal.\nIf you haven’t already sent your card provider, buy now, pay later provider or PayPal a copy of your complaint letter to the company, send one now - and let them know what response you’ve had.\nStep 4 - check if you can use 'alternative dispute resolution' (ADR)\nSome sellers belong to an alternative dispute resolution (ADR) scheme, which means they offer a way to solve your problem without going to court.\nIf you use ADR a person or an organisation will either:\ntry to help you and the seller come to an agreement - this is sometimes called ‘mediation’ or ‘conciliation’\nlook at the evidence and make a decision about your complaint - this is usually done by an arbitrator, adjudicator or ombudsman\nIf you use an arbitrator, adjudicator or ombudsman they will look at the evidence and make a decision about your complaint - see our guidance about complaining to an ombudsman.\nIf you're thinking of taking a seller to court, you should try using ADR first - a judge will usually expect you to have done this.\nIf you’ve already been through a complaints process with a trade association you should find out if it was ADR. You can’t usually use ADR more than once, but it’s worth checking the scheme’s terms and conditions to make sure.\nYou should be able to find out if the seller has an ADR scheme by checking their:\nwebsite - try searching for ‘dispute resolution’ or ‘complaints procedure’\n‘terms and conditions’, either on their website or in any emails or paperwork they’ve sent you\nIf you can’t see anything about ADR, look for phrases like ‘what to do if you’re still unhappy’ or ‘escalating your complaint’. If it says your complaint will be passed on to another organisation, it’s likely to be an ADR scheme.\nContact the seller if you’re still not sure - you should find contact details on their website.\nKeep a record of any contact you have with the seller about using ADR - you’ll need it if you end up taking your case to court. \nSend your complaint to the seller’s ADR scheme\nThe first thing you should do is check the scheme’s rules on its website. Make sure you’ve followed all the rules before you send your complaint.\nSend your complaint to the ADR scheme by post or through its website, along with any supporting documents like letters or photos.\nOnce you’ve sent your complaint, the ADR scheme has to deal with your case within 90 days. If they can’t take on your complaint they have to let you know within 3 weeks.\nIf the seller doesn’t have an ADR scheme, ask them if they’d be willing to use one. If they’re willing to use an ADR scheme, they need to find one and let you know how to contact it. \nComplain to the Financial Ombudsman Service (FOS)\nYou can complain to FOS if all of the following apply:\nyou’ve already complained to your card provider, PayPal or buy now, pay later provider\nyour card provider, buy now, pay later provider or PayPal didn’t respond to your complaint within 8 weeks or you’re not happy with what they said\nYou can complain to FOS if the seller has an ADR scheme or not.\nComplain to Financial Ombudsman Service on their website.\nIf you're vulnerable or need urgent help\nTell the Financial Ombudsman Service and the company you paid through straight away - they may be able to help you sooner. You might need urgent help if you’re very ill or have financial problems, for example.\nIf you’ve already complained and your circumstances have got worse, contact them again to let them know.\nStep 5 - make a court claim\nYou can make a claim to the court if your problem hasn’t been resolved - this is sometimes called making a ‘small claim’.\nGoing to court can be stressful and time consuming - it’s probably only worth doing this if the item was particularly expensive.\nIf you used alternative dispute resolution (ADR) the court will take the ADR scheme’s decision into account.\nRead more about making a small claim.\nDonate today\nAs a charity, your donation helps us provide free advice to the millions of people who need us. Donate to support our work.\nGet more help\nContact the Citizens Advice consumer service if you need more help - a trained adviser can give you advice over the phone or by online chat.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Solve an ongoing consumer problem with a business seller\n\nThere are steps you can take if you’ve approached a business seller about a problem with a product or service and you’re not getting anywhere.\n\nYou must follow step 1 before you do anything else.\n\n## If you bought something from a company based outside the UK\n\nYour rights might be different if you bought something from abroad. \n\nYou should check the seller’s terms and conditions to find out how to complain. Many websites, including Amazon, Etsy and eBay, have their own complaints procedure or dispute resolution service. You should use this to tell the seller about the problem.\n\nIf you bought something using PayPal, a card or buy now, pay later [check our advice on getting your money back](https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/).\n\nIf you’ve done this and aren’t getting anywhere, you can [get advice from the UK International Consumer Centre on the UKICC website](https://www.ukecc.net/). \n\n### If you’re not sure whether you’ve bought something from abroad\n\nYou can [check if a company is based in the UK on GOV.UK](https://www.gov.uk/get-information-about-a-company).\n\nIf you bought something from a website, like Amazon, Etsy or eBay, you should check the seller’s details to find out where they’re based.\n\n## Step 1 - make a formal complaint\n\nBefore contacting the seller, check if they have an official complaints procedure. You can usually find a seller’s complaints procedure on their website - make sure you follow it when you complain.\n\nIt’s best to email or write to the seller - you can [use a template letter](https://www.citizensadvice.org.uk/consumer/template-letters/letters/).\n\nYou should send a copy of your complaint letter to the provider that issued your card. This will help if you decide to make a ‘section 75’ or ‘chargeback’ claim later on.\n\nYou can [check how to make a section 75 or chargeback claim](https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/).\n\n* * *\n\nYou should first contact your buy now, pay later provider to explain the situation. Use their complaints process to explain your situation. This will help if you decide to make a ‘section 75’ or ‘chargeback’ claim later on.\n\nYou can [check how to make a section 75 or chargeback claim](https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/).\n\n## **Buy now, pay later purchases before 15 July 2026** \n\nIf you bought the item or service before 15 July 2026, you can’t start a section 75 claim if you paid using buy now, pay later.\n\nYou can start a chargeback claim with the credit card provider that you’re using to make payments to your buy now, pay later account.\n\n* * *\n\nYou need to write to the finance company - not the seller. Check your paperwork if you're not sure what type of finance you have.\n\n* * *\n\nMake sure you keep a copy of anything you send, in case you need to check it later.\n\n### If you’re not happy with the response\n\nYou should ask the seller for a final response (sometimes called a ‘letter of deadlock’), which will confirm that they haven’t been able to resolve your complaint.\n\nA final response is proof that you’ve already tried making a formal complaint - you’ll need it if you try other ways to sort out the problem.\n\n## Step 2 - check if the seller belongs to a trade association or quality scheme\n\nIf the seller is a member of a trade association or quality scheme, they might have to follow certain rules. If they've broken the rules, you could get help to take your complaint further.\n\nLook on the seller’s website to find out if they’re a member of a trade association or quality scheme - or contact them if you can’t find anything. For example, if you’ve used a trader to make energy efficiency home improvements, they might be registered with MCS or Trustmark.\n\nGet in touch with the trade association or quality scheme, explain your situation and ask if they can advise you what to do next. You’ll probably find some helpful information on the trade association or quality scheme’s website.\n\nIf the seller doesn’t belong to a trade association or quality scheme, check if they are on a recommended trader website. You might be able to complain using the recommended trader service.\n\n## Step 3 - ask your card provider or PayPal to help\n\nYou might be able to [get your money back if you paid by card, buy now, pay later or PayPal](https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/).\n\nIf you haven’t already sent your card provider, buy now, pay later provider or PayPal a copy of your complaint letter to the company, send one now - and let them know what response you’ve had.\n\n## Step 4 - check if you can use 'alternative dispute resolution' (ADR)\n\nSome sellers belong to an alternative dispute resolution (ADR) scheme, which means they offer a way to solve your problem without going to court.\n\nIf you use ADR a person or an organisation will either:\n\n*   try to help you and the seller come to an agreement - this is sometimes called ‘mediation’ or ‘conciliation’\n    \n*   look at the evidence and make a decision about your complaint - this is usually done by an arbitrator, adjudicator or ombudsman\n    \n\nIf you use an arbitrator, adjudicator or ombudsman they will look at the evidence and make a decision about your complaint - [see our guidance about complaining to an ombudsman](https://www.citizensadvice.org.uk/consumer/get-more-help/how-to-use-an-ombudsman-in-england/).\n\nIf you're thinking of taking a seller to court, you should try using ADR first - a judge will usually expect you to have done this.\n\nIf you’ve already been through a complaints process with a trade association you should find out if it was ADR. You can’t usually use ADR more than once, but it’s worth checking the scheme’s terms and conditions to make sure.\n\nYou should be able to find out if the seller has an ADR scheme by checking their:\n\n*   website - try searching for ‘dispute resolution’ or ‘complaints procedure’\n    \n*   ‘terms and conditions’, either on their website or in any emails or paperwork they’ve sent you\n    \n\nIf you can’t see anything about ADR, look for phrases like ‘what to do if you’re still unhappy’ or ‘escalating your complaint’. If it says your complaint will be passed on to another organisation, it’s likely to be an ADR scheme.\n\nContact the seller if you’re still not sure - you should find contact details on their website.\n\nKeep a record of any contact you have with the seller about using ADR - you’ll need it if you end up taking your case to court.  \n\n### Send your complaint to the seller’s ADR scheme\n\nThe first thing you should do is check the scheme’s rules on its website. Make sure you’ve followed all the rules before you send your complaint.\n\nSend your complaint to the ADR scheme by post or through its website, along with any supporting documents like letters or photos.\n\nOnce you’ve sent your complaint, the ADR scheme has to deal with your case within 90 days. If they can’t take on your complaint they have to let you know within 3 weeks.\n\nIf the seller doesn’t have an ADR scheme, ask them if they’d be willing to use one. If they’re willing to use an ADR scheme, they need to find one and let you know how to contact it. \n\n### Complain to the Financial Ombudsman Service (FOS)\n\nYou can complain to FOS if all of the following apply:\n\n*   you’ve already complained to your card provider, PayPal or buy now, pay later provider\n    \n*   your card provider, buy now, pay later provider or PayPal didn’t respond to your complaint within 8 weeks or you’re not happy with what they said\n    \n\nYou can complain to FOS if the seller has an ADR scheme or not.\n\n[Complain to Financial Ombudsman Service on their website](https://www.financial-ombudsman.org.uk/consumers/how-to-complain).\n\n#### If you're vulnerable or need urgent help\n\n[Tell the Financial Ombudsman Service](https://www.financial-ombudsman.org.uk/contact-us) and the company you paid through straight away - they may be able to help you sooner. You might need urgent help if you’re very ill or have financial problems, for example.\n\nIf you’ve already complained and your circumstances have got worse, contact them again to let them know.\n\n## Step 5 - make a court claim\n\nYou can make a claim to the court if your problem hasn’t been resolved - this is sometimes called making a ‘small claim’.\n\nGoing to court can be stressful and time consuming - it’s probably only worth doing this if the item was particularly expensive.\n\nIf you used alternative dispute resolution (ADR) the court will take the ADR scheme’s decision into account.\n\nRead more about [making a small claim](https://www.citizensadvice.org.uk/law-and-courts/legal-system/small-claims/making-a-small-claim/).\n\n#### **Donate today**\n\nAs a charity, your donation helps us provide free advice to the millions of people who need us. [Donate to support our work](https://citizensadvice.enthuse.com/donate5).\n\n## Get more help\n\n[Contact the Citizens Advice consumer service](https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/) if you need more help - a trained adviser can give you advice over the phone or by online chat.",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+},
+{
+  "url": "https://commonslibrary.parliament.uk/research-briefings/CBP-10614/",
+  "crawl": {
+    "loadedUrl": "https://commonslibrary.parliament.uk/research-briefings/CBP-10614/",
+    "loadedTime": "2026-12-03T12:20:52.361Z",
+    "referrerUrl": "https://commonslibrary.parliament.uk/research-briefings/CBP-10614/",
+    "httpStatusCode": 200,
+    "depth": 0,
+    "contentType": "text/html; charset=UTF-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/",
+    "title": "Problems with parcel deliveries - House of Commons Library",
+    "description": "It is often a retailer’s responsibility to ensure that parcels are delivered safely. Find out more about consumers’ rights in relation to parcel deliveries.",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en-GB",
+    "openGraph": [
+      {
+        "property": "og:locale",
+        "content": "en_GB"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:title",
+        "content": "Problems with parcel deliveries"
+      },
+      {
+        "property": "og:description",
+        "content": "It is often a retailer’s responsibility to ensure that parcels are delivered safely. Find out more about consumers’ rights in relation to parcel deliveries."
+      },
+      {
+        "property": "og:url",
+        "content": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/"
+      },
+      {
+        "property": "og:site_name",
+        "content": "House of Commons Library"
+      },
+      {
+        "property": "article:modified_time",
+        "content": "2026-12-03T12:03:23+00:00"
+      },
+      {
+        "property": "og:image",
+        "content": "//commonslibrary.parliament.uk/content/uploads/2025/12/Motion-blurred-high-street-shoppers-scaled.jpeg"
+      },
+      {
+        "property": "og:image:width",
+        "content": "2560"
+      },
+      {
+        "property": "og:image:height",
+        "content": "1829"
+      },
+      {
+        "property": "og:image:type",
+        "content": "image/jpeg"
+      }
+    ],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/",
+            "url": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/",
+            "name": "Problems with parcel deliveries - House of Commons Library",
+            "isPartOf": {
+              "@id": "https://commonslibrary.parliament.uk/#website"
+            },
+            "primaryImageOfPage": {
+              "@id": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/#primaryimage"
+            },
+            "image": {
+              "@id": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/#primaryimage"
+            },
+            "thumbnailUrl": "https://commonslibrary.parliament.uk/content/uploads/2025/12/Motion-blurred-high-street-shoppers-scaled.jpeg",
+            "datePublished": "2026-10-29T12:29:12+00:00",
+            "dateModified": "2026-12-03T12:03:23+00:00",
+            "description": "It is often a retailer’s responsibility to ensure that parcels are delivered safely. Find out more about consumers’ rights in relation to parcel deliveries.",
+            "breadcrumb": {
+              "@id": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/#breadcrumb"
+            },
+            "inLanguage": "en-GB",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": [
+                  "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/"
+                ]
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "inLanguage": "en-GB",
+            "@id": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/#primaryimage",
+            "url": "https://commonslibrary.parliament.uk/content/uploads/2025/12/Motion-blurred-high-street-shoppers-scaled.jpeg",
+            "contentUrl": "https://commonslibrary.parliament.uk/content/uploads/2025/12/Motion-blurred-high-street-shoppers-scaled.jpeg",
+            "width": 2560,
+            "height": 1829
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://commonslibrary.parliament.uk/research-briefings/cbp-10614/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "House of Commons Library",
+                "item": "https://commonslibrary.parliament.uk/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Research Briefings",
+                "item": "https://commonslibrary.parliament.uk/research-briefings/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Constituency casework",
+                "item": "https://commonslibrary.parliament.uk/type/constituency-casework/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "name": "Problems with parcel deliveries"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://commonslibrary.parliament.uk/#website",
+            "url": "https://commonslibrary.parliament.uk/",
+            "name": "House of Commons Library",
+            "description": "A research and information service based in the UK Parliament",
+            "publisher": {
+              "@id": "https://commonslibrary.parliament.uk/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://commonslibrary.parliament.uk/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "en-GB"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://commonslibrary.parliament.uk/#organization",
+            "name": "House of Commons Library",
+            "url": "https://commonslibrary.parliament.uk/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "en-GB",
+              "@id": "https://commonslibrary.parliament.uk/#/schema/logo/image/",
+              "url": "https://commonslibrary.parliament.uk/content/uploads/2019/09/House-of-Commons-Library-logo-green.png",
+              "contentUrl": "https://commonslibrary.parliament.uk/content/uploads/2019/09/House-of-Commons-Library-logo-green.png",
+              "width": 425,
+              "height": 90,
+              "caption": "House of Commons Library"
+            },
+            "image": {
+              "@id": "https://commonslibrary.parliament.uk/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://x.com/commonslibrary",
+              "https://whatsapp.com/channel/0029Vb40XyxCxoAq296Aqg1v"
+            ]
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "date": "Thu, 03 Dec 2026 12:20:50 GMT",
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cache-control": "public, max-age=14400",
+      "link": "<https://commonslibrary.parliament.uk/wp-json/>; rel=\"https://api.w.org/\", <https://commonslibrary.parliament.uk/?p=68464>; rel=shortlink",
+      "x-host-platform": "s24-aws",
+      "x-frame-options": "SAMEORIGIN",
+      "xss-protection": "1; mode=block",
+      "x-content-type-options": "nosniff",
+      "feature-policy": "accelerometer 'none'; camera 'none'; geolocation 'none'; gyroscope 'none'; magnetometer 'none'; microphone 'none'; payment 'none'; usb 'none'",
+      "set-cookie": "__cf_bm=NNAB8Ii.L4rOl7z2OKc8RNMxyQ3RWQjbxwoOwIkp_gw-1796300450.7161016-1.0.1.1-HhhJFdOwA_k0PocyALmMKCPs0w3eL4ucUIjoYiHP.h8iC9G7WusknB7uTAKUd2SCXz2ep9koLoFz2x16e6Ou54N12OsRvvydIZ6A82QooLFYqNvswL7S67Sf1cvukFVt; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=parliament.uk; Expires=Thu, 03 Dec 2026 12:50:50 GMT",
+      "last-modified": "Thu, 03 Dec 2026 12:20:50 GMT",
+      "expires": "Thu, 03 Dec 2026 16:20:50 GMT",
+      "cf-cache-status": "HIT",
+      "vary": "accept-encoding",
+      "content-encoding": "br",
+      "cf-ray": "a6428718fc77c669-DFW",
+      "alt-svc": "h3=\":443\"; ma=86400",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Problems with parcel deliveries - House of Commons Library\nThis information should not be relied upon as legal or professional advice. Read the disclaimer.\nThis briefing discusses problems with parcel deliveries by companies other than Royal Mail. The Commons Library has a separate briefing on Royal Mail performance.\nWhat can people do when they have problems with parcel deliveries?\nWhere a consumer has bought something online and the retailer has arranged delivery, they should contact the retailer if there are problems with the delivery: it is the retailer’s responsibility to make sure all items are safely delivered. There is more information in the ‘What rights do people have as consumers?’ section below.\nConsumers may also contact the parcel delivery company and make a complaint in some circumstances. There is information on how complaints should be treated in the ‘What other standards are parcel companies required to meet?’ section below.\nCitizens Advice has a useful article explaining what you can do if your post or parcel has been lost, damaged or delayed. It also has a free consumer service that can provide help via a helpline or online chat. In Scotland advice is available from consumeradvice.scot and in Northern Ireland from the Consumer Council for Northern Ireland.\nOfcom, the postal regulator, does not investigate individual complaints about parcel companies but it does publish some advice in its article on Parcel companies.\nThe Commons Library briefing, Legal help: where to go and how to pay, may be useful if someone is considering a legal route.\nHow common are problems with parcel deliveries?\nProblems with parcels are reasonably common. When asked in 2026, 71% of people said they had experienced an issue with deliveries in the previous six months.\nAs shown in the chart below, the most common delivery issues were parcels being delayed, parcels being left in inappropriate locations, and a delivery person not knocking on the door loudly enough or not ringing the doorbell.\nSource: Ofcom, Measuring user experience of parcel delivery to residential addresses, 27 October 2026. Figures include Royal Mail. \nIn a 2026 Ofcom survey that examined the performance of individual companies, Amazon and FedEx did best in terms of reported customer service satisfaction. Evri did worst, followed by Yodel.\nOverall, 4.5 billion parcels were delivered in the UK in 2025/26. This figure includes parcels sent domestically and parcels sent to the UK from abroad.\nWhat rights do people have as consumers?\nA consumer has rights under the Consumer Rights Act 2015 where goods ordered online are delivered damaged or not delivered at all. Whether redress should be sought from the retailer or the courier would depend on who arranged delivery of the goods: the retailer or the consumer. \nWhat if the retailer arranged delivery?\nWhere the retailer has arranged delivery, it is the retailer’s responsibility to make sure that items purchased online are safely delivered. Under the Consumer Rights Act 2015, the retailer remains legally responsible for the goods until they reach the buyer or are delivered to a nominated safe place. This means the retailer must resolve any delivery issues, including sending the consumer a replacement good if necessary. \nThe sale contract should state how and when the goods will be delivered. Otherwise, the act provides for a default period of 30 days, during which time the retailer must deliver the goods (unless a longer period has been agreed with the consumer).\nIf the retailer fails to comply with either the contractual or statutory delivery requirement, the consumer may have grounds to cancel the contract and/or claim damages for any losses incurred by late or failed delivery (much would depend on the facts of the individual case). \nWhat if the consumer arranged delivery themselves?\nThe situation would be different if the consumer (and not the retailer) had arranged delivery directly with the courier. A problem with delivery would still be covered by the Consumer Rights Act 2015 but the consumer would need to seek redress directly from the courier (with whom they have a contract).\nUnder the act, the following terms are implied into consumer contracts for services:\nthe trader must perform the service with reasonable care and skill\nwhere the price is not contractually agreed in advance, the price paid for the service must be reasonable\nthe service must be performed within a reasonable time (unless a timescale for performing the service is agreed in advance)\nany spoken or written voluntary statement made by the trader (about the trader or the trader’s service) may be a binding contractual term where the consumer relies on it when deciding to enter into the contract, or when making any decision about the service after entering into the contract\nIt follows from this that a service will be ‘non-conforming’ if it is not performed with reasonable care and skill, not performed within a reasonable time, or not performed in line with the information given.\nWhere services do not conform to the contract, the following statutory remedies are available to consumers:\nthe right to ask for a ‘repeat performance’ of the service, or\nif a repeat performance of the service is not possible, a right to a price reduction\nRegarding a repeat performance, the trader must either repeat the element of the service that is inadequate or perform the whole service again at no extra cost to the consumer, within a reasonable time and without causing the consumer significant inconvenience.\nThe consumer can claim a price reduction when:\nthe service is not performed in line with information given about the trader\nthe service has not been performed within a reasonable time\nit is impossible to re-perform the service, or\nthey have requested a repeat performance, but the service has not been re-performed within a reasonable time or without significant inconvenience to the consumer\nIn cases where a parcel is lost, stolen or damaged, a full refund of the courier fee would not provide adequate compensation. However, the existence of statutory remedies in the Consumer Rights Act 2015 does not prevent the consumer from seeking other remedies, such as damages, provided they do not recover compensation twice for the same loss. As a first step, the consumer would need to make a claim in writing to the courier company. If agreement could not be reached, the next step would be to seek mediation or begin a court action.\nDo consumers have to buy parcel protection?\nNo.\nWhen arranging delivery of a purchased good directly with a parcel delivery firm or broker, consumers are typically asked if they want to purchase ‘parcel protection’ insurance. Under this type of insurance policy, a consumer is compensated in full if their parcel is lost, stolen or damaged. If the consumer declines to buy parcel protection insurance, the courier may try to limit any compensation to the cost paid for its delivery services.\nIn consumer contracts, firms are free to use whatever terms they consider reasonable, but these terms cannot be unfair. Under part 2 of the Consumer Rights Act 2015, consumers are not bound by a term in a contract if that term is deemed unfair. A term may be deemed unfair if:\nIt is contrary to the requirements of good faith. Terms must be designed, negotiated and agreed with the consumer in a fair and open way.\nIt causes a significant imbalance between the rights of the trader and the consumer, to the detriment of the consumer.\nIn other words, for the purposes of the act, “unfair” contract terms are those which put the consumer at a disadvantage by limiting their rights or disproportionately increasing their obligations compared with the trader’s rights and obligations. However, core contractual terms – namely, terms describing the main subject matter and setting the price – are exempt from any assessment of fairness, provided they are both prominent and transparent.\nIf a consumer believes a term in their consumer contract is unfair, they can challenge the term by writing to the company. They will need to explain why they consider the term to be unfair and cannot be enforced against them. If the dispute cannot be resolved, it will ultimately be for the court to decide if a contractual term is unfair.\nIf the claim is below £10,000 in England and Wales or £5,000 in Scotland and Northern Ireland, the case may be dealt with in the small claims court.\nAlternatively, the consumer could report the case to the Competition and Markets Authority (CMA) and/or their local Trading Standards department. Under Part 3 of the Digital Markets, Competition and Consumers Act 2024, the CMA has direct enforcement powers to tackle breaches of consumer law including stopping a business from using unfair contract terms.\nFurther information on unfair contract terms is provided in the Commons Library briefing on the Consumer Rights Act 2015 (see section 4). \nWhat other standards are parcel companies required to meet?\nOfcom, the regulator for postal services, sets out requirements for parcel companies in regulatory consumer protection conditions. These relate to complaints and the fair treatment of disabled customers.\nWhat are the requirements for complaints?\nOne of Ofcom’s conditions says that parcel companies must have clear complaints procedures:\nA postal operator shall establish, make available and comply with transparent, simple and inexpensive procedures for dealing with complaints of consumers of postal services, which facilitate the fair and prompt settlement of disputes.\nThere is associated Ofcom guidance on customer complaints handling, introduced following an Ofcom review of postal services that took place in 2022.\nWhat are the requirements for disabled customers?\nAnother of Ofcom’s conditions is that parcel companies must have policies for the fair treatment of disabled customers:\nA relevant postal operator shall establish, publish and comply with clear and effective policies and procedures for the fair and appropriate treatment of disabled consumers in relation to the collection, delivery and receipt of relevant parcels in the UK.\nWhat is being done about standards of parcel delivery?\nAs mentioned above, Ofcom reviewed postal services in 2022. Following the review, it introduced new guidance on handling complaints and the requirement for companies to have policies on treating disabled customers fairly.\nIn October 2026, Ofcom said that, while improvements have been made by parcel operators following the 2022 review, they are “concerned that there are still a significant number of customers experiencing issues, and that parcels operators can, and should, do more”.\nOfcom said it is “considering further action to ensure customers are adequately protected, including whether strengthened regulation is needed”.\nWhat more could Ofcom do?\nOfcom has said it “will act in line with our enforcement duties if we consider it appropriate to do so”. It has enforcement powers under schedule 7 of the Postal Services Act 2011, including to impos financial penalties.\nOfcom can also impose regulatory conditions (further requirements) on parcel companies. These include:\n‘Essential conditions’, for example, to guard against the theft or loss of or damage to postal packets, or to secure the delivery of postal packets to the intended addressees\n‘Consumer protection conditions’, including in relation to how complaints are handled and disputes resolved\nMore detail is set out in paragraphs A2.48 to A2.61 in Annex 2 of Ofcom’s 2022 Review of Postal Regulation: Annexes (published 18 July 2022).\nWhat does the government say?\nIn February 2026, the government said that “some delivery companies need to do more to meet the rightful expectations of customers”.\nIt pointed to Ofcom as the (operationally independent) regulator for the postal sector, saying that Ofcom would consider enforcement action and additional regulations to help protect customers from underperforming parcel operators:\nOfcom has recognised the growing concern about the performance of delivery operators and has taken action to discuss with them what steps they have taken to comply and, where its assessment indicates that specific parcel operators are not operating in line with the existing requirements, Ofcom will consider whether enforcement action is necessary or additional regulation is needed to ensure consumers are adequately protected. To that end, Ofcom has sent a regulatory compliance letter to parcel operators.\nParliamentary debate\nIn May 2026, the Business and Trade committee published a report on The regulation of postal services. It said Ofcom should produce a roadmap for improved regulation and set out any powers it needs beyond those it currently has, covering both regualtion of Royal Mail and of the wider sector. \nThe committee published the government and Ofcom’s response in October 2026. The government pointed to its July 2026 Regulator Sponsorship Charter “which reaffirms our mandate to set strategic steers for regulators”. It said that it “will actively hold Ofcom and other regulators to account, as appropriate, while preserving their statutory operational independence”.\nSee the links for debates, statements and urgent questions on postal services and parcels since the 2024 election and for questions on postal services and parcels that have been asked in Parliament.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Problems with parcel deliveries - House of Commons Library\n\nThis information should not be relied upon as legal or professional advice. [Read the disclaimer](https://commonslibrary.parliament.uk/constituency-casework-articles-disclaimer/).\n\nThis briefing discusses problems with parcel deliveries by companies other than Royal Mail. The Commons Library has a separate briefing on [Royal Mail performance](https://commonslibrary.parliament.uk/research-briefings/cbp-10383/).\n\n## What can people do when they have problems with parcel deliveries?\n\nWhere a consumer has bought something online and the retailer has arranged delivery, they should contact the retailer if there are problems with the delivery: it is the retailer’s responsibility to make sure all items are safely delivered. There is more information in the ‘What rights do people have as consumers?’ section below.\n\nConsumers may also contact the parcel delivery company and make a complaint in some circumstances. There is information on how complaints should be treated in the ‘What other standards are parcel companies required to meet?’ section below.\n\nCitizens Advice has a useful article explaining what you can do [if your post or parcel has been lost, damaged or delayed](https://www.citizensadvice.org.uk/consumer/post-and-parcels/damaged-lost-delayed-post-or-parcel/). It also has a free [consumer service](https://www.citizensadvice.org.uk/about-us/information/contact-the-consumer-service/) that can provide help via a helpline or online chat. In Scotland advice is available from [consumeradvice.scot](https://consumeradvice.scot/contact/) and in Northern Ireland from the [Consumer Council for Northern Ireland](https://www.consumercouncil.org.uk/consumers/help-consumers/postal-services/complaints-about-postal-services).\n\nOfcom, the postal regulator, does not investigate individual complaints about parcel companies but it does publish some advice in its article on [Parcel companies](https://www.ofcom.org.uk/make-a-complaint/complain-about-postal-services/parcelforce).\n\nThe Commons Library briefing, [Legal help: where to go and how to pay](https://commonslibrary.parliament.uk/research-briefings/sn03207/), may be useful if someone is considering a legal route.\n\n## How common are problems with parcel deliveries?\n\nProblems with parcels are reasonably common. When asked in 2026, [71% of people said they had experienced an issue with deliveries in the previous six months](https://www.ofcom.org.uk/post/market-performance/ofcom-demands-improvements-from-parcel-firms-as-satisfaction-declines).\n\nAs shown in the chart below, the most common delivery issues were parcels being delayed, parcels being left in inappropriate locations, and a delivery person not knocking on the door loudly enough or not ringing the doorbell.\n\n![Chart showing most common delivery issues experienced in the last six months by people in the UK in 2026. Most common were parcels being delayed (32%), parcels being left in inappropriate locations (28%) and a delivery person not knocking on the door loudly enough or not ringing the doorbell (25%).](https://researchbriefings.files.parliament.uk/documents/CBP-10614/assets/87c11ff9-cf30-42a6-8cb1-e371e60a1369.png \"Chart showing most common delivery issues experienced in the last six months by people in the UK in 2026. Most common were parcels being delayed (32%), parcels being left in inappropriate locations (28%) and a delivery person not knocking on the door loudly enough or not ringing the doorbell (25%).\")\n\nSource: Ofcom, [Measuring user experience of parcel delivery to residential addresses](https://www.ofcom.org.uk/siteassets/resources/documents/postal-services/monitoring-reports/2026-27/experience-of-parcel-delivery-services-2026-report.pdf), 27 October 2026. Figures include Royal Mail. \n\nIn a 2026 Ofcom survey that examined the performance of individual companies, [Amazon and FedEx did best in terms of reported customer service satisfaction](https://www.ofcom.org.uk/post/market-performance/ofcom-demands-improvements-from-parcel-firms-as-satisfaction-declines). Evri did worst, followed by Yodel.\n\nOverall, [4.5 billion parcels were delivered in the UK in 2025/26](https://www.ofcom.org.uk/about-ofcom/our-research/statistical-release-calendar-2026?utm_medium=email&utm_campaign=Weekly%20publications%20update%2030%20October%202026&utm_content=Weekly%20publications%20update%2030%20October%202026+CID_ded924311b90c5d3be915ec5c21489ee&utm_source=updates&utm_term=SME%20Business%20Postal%20Tracker%20Residential%20Postal%20Tracker%20and%20Post%20volumes%20and%20revenues%202025%20-%2026#Oct26:~:text=Post%20volumes%20and%20revenues%C2%A0). This figure includes parcels sent domestically and parcels sent to the UK from abroad.\n\n## What rights do people have as consumers?\n\nA consumer has rights under the [Consumer Rights Act 2015](https://www.legislation.gov.uk/ukpga/2015/15/contents/enacted) where goods ordered online are delivered damaged or not delivered at all. Whether redress should be sought from the retailer or the courier would depend on who arranged delivery of the goods: the retailer or the consumer.  \n\n### What if the retailer arranged delivery?\n\nWhere the retailer has arranged delivery, it is the retailer’s responsibility to make sure that items purchased online are safely delivered. Under the [Consumer Rights Act 2015](https://www.legislation.gov.uk/ukpga/2015/15/contents/enacted), the retailer remains legally responsible for the goods until they reach the buyer or are delivered to a nominated safe place. This means the retailer must resolve any delivery issues, including sending the consumer a replacement good if necessary. \n\nThe sale contract should state how and when the goods will be delivered. Otherwise, the act provides for a default period of 30 days, during which time the retailer must deliver the goods (unless a longer period has been agreed with the consumer).\n\nIf the retailer fails to comply with either the contractual or statutory delivery requirement, the consumer may have grounds to cancel the contract and/or claim damages for any losses incurred by late or failed delivery (much would depend on the facts of the individual case).  \n\n### What if the consumer arranged delivery themselves?\n\nThe situation would be different if the consumer (and not the retailer) had arranged delivery directly with the courier. A problem with delivery would still be covered by the [Consumer Rights Act 2015](https://www.legislation.gov.uk/ukpga/2015/15/contents/enacted) but the consumer would need to seek redress directly from the courier (with whom they have a contract).\n\nUnder the act, the following terms are implied into consumer contracts for services:\n\n*   the trader must perform the service with reasonable care and skill\n*   where the price is not contractually agreed in advance, the price paid for the service must be reasonable\n*   the service must be performed within a reasonable time (unless a timescale for performing the service is agreed in advance)\n*   any spoken or written voluntary statement made by the trader (about the trader or the trader’s service) may be a binding contractual term where the consumer relies on it when deciding to enter into the contract, or when making any decision about the service after entering into the contract\n\nIt follows from this that a service will be ‘non-conforming’ if it is not performed with reasonable care and skill, not performed within a reasonable time, or not performed in line with the information given.\n\nWhere services do not conform to the contract, the following statutory remedies are available to consumers:\n\n*   the right to ask for a ‘repeat performance’ of the service, or\n*   if a repeat performance of the service is not possible, a right to a price reduction\n\nRegarding a repeat performance, the trader must either repeat the element of the service that is inadequate or perform the whole service again at no extra cost to the consumer, within a reasonable time and without causing the consumer significant inconvenience.\n\nThe consumer can claim a price reduction when:\n\n*   the service is not performed in line with information given about the trader\n*   the service has not been performed within a reasonable time\n*   it is impossible to re-perform the service, or\n*   they have requested a repeat performance, but the service has not been re-performed within a reasonable time or without significant inconvenience to the consumer\n\nIn cases where a parcel is lost, stolen or damaged, a full refund of the courier fee would not provide adequate compensation. However, the existence of statutory remedies in the [Consumer Rights Act 2015](https://www.legislation.gov.uk/ukpga/2015/15/contents/enacted) does not prevent the consumer from seeking other remedies, such as damages, provided they do not recover compensation twice for the same loss. As a first step, the consumer would need to make a claim in writing to the courier company. If agreement could not be reached, the next step would be to seek mediation or begin a court action.\n\n## Do consumers have to buy parcel protection?\n\nNo.\n\nWhen arranging delivery of a purchased good directly with a parcel delivery firm or broker, consumers are typically asked if they want to purchase ‘parcel protection’ insurance. Under this type of insurance policy, a consumer is compensated in full if their parcel is lost, stolen or damaged. If the consumer declines to buy parcel protection insurance, the courier may try to limit any compensation to the cost paid for its delivery services.\n\nIn consumer contracts, firms are free to use whatever terms they consider reasonable, but these terms cannot be unfair. Under [part 2 of the Consumer Rights Act 2015](https://www.legislation.gov.uk/ukpga/2015/15/part/2), consumers are not bound by a term in a contract if that term is deemed unfair. A term may be deemed unfair if:\n\n*   It is contrary to the requirements of good faith. Terms must be designed, negotiated and agreed with the consumer in a fair and open way.\n*   It causes a significant imbalance between the rights of the trader and the consumer, to the detriment of the consumer.\n\nIn other words, for the purposes of the act, “unfair” contract terms are those which put the consumer at a disadvantage by limiting their rights or disproportionately increasing their obligations compared with the trader’s rights and obligations. However, core contractual terms – namely, terms describing the main subject matter and setting the price – are exempt from any assessment of fairness, provided they are both prominent and transparent.\n\nIf a consumer believes a term in their consumer contract is unfair, they can challenge the term by writing to the company. They will need to explain why they consider the term to be unfair and cannot be enforced against them. If the dispute cannot be resolved, it will ultimately be for the court to decide if a contractual term is unfair.\n\nIf the claim is below £10,000 in England and Wales or £5,000 in Scotland and Northern Ireland, the case may be dealt with in the small claims court.\n\nAlternatively, the consumer could report the case to the [Competition and Markets Authority](https://www.gov.uk/government/collections/cma-consumer-enforcement-guidance) (CMA) and/or their local Trading Standards department. Under [Part 3 of the Digital Markets, Competition and Consumers Act 2024](https://www.legislation.gov.uk/ukpga/2024/13/part/3), the CMA has direct enforcement powers to tackle breaches of consumer law including stopping a business from using unfair contract terms.\n\nFurther information on unfair contract terms is provided in the [Commons Library briefing on the Consumer Rights Act 2015](https://commonslibrary.parliament.uk/research-briefings/sn06588/) (see section 4).  \n\n## What other standards are parcel companies required to meet?\n\n[Ofcom](https://www.ofcom.org.uk/post/), the regulator for postal services, sets out requirements for parcel companies in [regulatory consumer protection conditions](https://www.ofcom.org.uk/post/market-performance/conditions). These relate to complaints and the fair treatment of disabled customers.\n\n### What are the requirements for complaints?\n\nOne of Ofcom’s conditions says that [parcel companies must have clear complaints procedures](https://www.ofcom.org.uk/post/market-performance/conditions#:~:text=Consumer%20Protection%20Condition%203%20%E2%80%93%20Complaints%20handling%20and%20redress%20\\(as%20at%201%20March%202017\\)%20\\(PDF%2C%2051.4%20KB\\)):\n\n> A postal operator shall establish, make available and comply with transparent, simple and inexpensive procedures for dealing with complaints of consumers of postal services, which facilitate the fair and prompt settlement of disputes.\n\nThere is associated [Ofcom guidance on customer complaints handling](https://www.ofcom.org.uk/post/market-performance/conditions#:~:text=Guidance%20for%20parcel%20operators%20on%20consumer%20complaints%20handling%20procedures%20\\(CP%203.2\\)%20\\(as%20at%201%20April%202023\\)%0A\\(PDF%2C%20180.6%20KB\\)), introduced following [an Ofcom review of postal services](https://www.ofcom.org.uk/post/market-performance/postal-regulation-review/) that took place in 2022.\n\n### What are the requirements for disabled customers?\n\nAnother of Ofcom’s conditions is that [parcel companies must have policies for the fair treatment of disabled customers](https://www.ofcom.org.uk/post/market-performance/conditions#:~:text=Consumer%20Protection%20Condition%205%20%E2%80%93%20Disabled%20consumers%20\\(as%20at%201%20November%202023\\)%0A\\(PDF%2C%20221.2%20KB\\)):\n\n> A relevant postal operator shall establish, publish and comply with clear and effective policies and procedures for the fair and appropriate treatment of disabled consumers in relation to the collection, delivery and receipt of relevant parcels in the UK.\n\n## What is being done about standards of parcel delivery?\n\nAs mentioned above, [Ofcom reviewed postal services in 2022](https://www.ofcom.org.uk/post/market-performance/postal-regulation-review/). Following the review, it introduced new guidance on handling complaints and the requirement for companies to have policies on treating disabled customers fairly.\n\nIn October 2026, Ofcom said that, while improvements have been made by parcel operators following the 2022 review, they are “[concerned that there are still a significant number of customers experiencing issues, and that parcels operators can, and should, do more](https://www.ofcom.org.uk/post/market-performance/ofcom-demands-improvements-from-parcel-firms-as-satisfaction-declines)”.\n\nOfcom said it is “considering further action to ensure customers are adequately protected, including whether strengthened regulation is needed”.\n\n### What more could Ofcom do?\n\n[Ofcom](https://www.ofcom.org.uk/post/market-performance/monitoring_reports) has said it “will act in line with our enforcement duties if we consider it appropriate to do so”. It has enforcement powers under [schedule 7 of the Postal Services Act 2011](https://www.legislation.gov.uk/ukpga/2011/5/schedule/7), including to impos financial penalties.\n\nOfcom can also impose regulatory conditions (further requirements) on parcel companies. These include:\n\n*   ‘Essential conditions’, for example, to guard against the theft or loss of or damage to postal packets, or to secure the delivery of postal packets to the intended addressees\n*   ‘Consumer protection conditions’, including in relation to how complaints are handled and disputes resolved\n\nMore detail is set out in paragraphs A2.48 to A2.61 in Annex 2 of Ofcom’s [2022 Review of Postal Regulation: Annexes](https://www.ofcom.org.uk/post/market-performance/postal-regulation-review) (published 18 July 2022).\n\n### What does the government say?\n\nIn February 2026, [the government said that “some delivery companies need to do more to meet the rightful expectations of customers”](https://questions-statements.parliament.uk/written-questions/detail/2026-02-11/112849).\n\nIt pointed to Ofcom as the (operationally independent) regulator for the postal sector, saying that Ofcom would consider enforcement action and additional regulations to help protect customers from underperforming parcel operators:\n\n> Ofcom has recognised the growing concern about the performance of delivery operators and has taken action to discuss with them what steps they have taken to comply and, where its assessment indicates that specific parcel operators are not operating in line with the existing requirements, Ofcom will consider whether enforcement action is necessary or additional regulation is needed to ensure consumers are adequately protected. To that end, Ofcom has sent a regulatory compliance letter to parcel operators.\n\n### Parliamentary debate\n\nIn May 2026, the Business and Trade committee published a report on [The regulation of postal services](https://committees.parliament.uk/work/9696/royal-mail/publications/). It said Ofcom should produce a roadmap for improved regulation and set out any powers it needs beyond those it currently has, covering both regualtion of Royal Mail and of the wider sector. \n\nThe committee published the [government and Ofcom’s response](https://publications.parliament.uk/pa/cm5902/cmselect/cmbeis/624/report.html) in October 2026. The government pointed to its July 2026 [Regulator Sponsorship Charter](https://www.gov.uk/government/publications/regulator-sponsorship-charter/regulator-sponsorship-charter) “which reaffirms our mandate to set strategic steers for regulators”. It said that it “will actively hold Ofcom and other regulators to account, as appropriate, while preserving their statutory operational independence”.\n\nSee the links for [debates, statements and urgent questions on postal services and parcels since the 2024 election](https://search-material.parliament.uk/search?Parameters.Fields.all=&Parameters.Fields.all-target=&Parameters.Fields.phrase=&Parameters.Fields.phrase-target=&Parameters.Fields.any=&Parameters.Fields.any-target=&Parameters.Fields.exclude=&Parameters.Fields.exclude-target=&Parameters.Fields.type=Debates&Parameters.Fields.type=Statements&Parameters.Fields.type=Urgent+questions&Parameters.Fields.type=Urgent+questions&Parameters.Fields.member=&Parameters.Fields.subject=parcels+OR+%22Postal+services%22&Parameters.Fields.reference=&When%3A=date&Parameters.Fields.date=04%2F07%2F2024&Parameters.Fields.date=04%2F07%2F2029&Parameters.PageSize=100) and for [questions on postal services and parcels that have been asked in Parliament](https://search-material.parliament.uk/search?Parameters.Fields.all=&Parameters.Fields.all-target=&Parameters.Fields.phrase=&Parameters.Fields.phrase-target=&Parameters.Fields.any=&Parameters.Fields.any-target=&Parameters.Fields.exclude=&Parameters.Fields.exclude-target=&Parameters.Fields.type=Parliamentary+questions&Parameters.Fields.member=&Parameters.Fields.subject=%22postal+services%22+OR+Parcels&Parameters.Fields.reference=&When%3A=date&Parameters.Fields.date=04%2F07%2F2024&Parameters.Fields.date=04%2F07%2F2029&Parameters.PageSize=100).\n\n* * *",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+},
+{
+  "url": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/%23%3A~%3Atext%3DIf%2520you%2520paid%2520using%2520money/",
+  "crawl": {
+    "loadedUrl": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/%23%3A~%3Atext%3DIf%2520you%2520paid%2520using%2520money/",
+    "loadedTime": "2026-12-03T12:20:51.863Z",
+    "referrerUrl": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/%23%3A~%3Atext%3DIf%2520you%2520paid%2520using%2520money/",
+    "httpStatusCode": 200,
+    "depth": 0,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/%23:~:text=If%2520you%2520paid%2520using%2520money/",
+    "title": "Getting your money back if you paid by card or PayPal - Citizens Advice",
+    "description": "Check how to get a refund if you paid for something by credit card, debit card, charge card, or PayPal. Find out about 'Section 75' and 'chargeback'.",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en",
+    "openGraph": [
+      {
+        "property": "og:title",
+        "content": "Getting your money back if you paid by card or PayPal"
+      },
+      {
+        "property": "og:description",
+        "content": "Check how to get a refund if you paid for something by credit card, debit card, charge card, or PayPal. Find out about 'Section 75' and 'chargeback'."
+      },
+      {
+        "property": "og:site_name",
+        "content": "Citizens Advice"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/%23:~:text=If%2520you%2520paid%2520using%2520money/"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:image",
+        "content": "https://images.ctfassets.net/vms0u05139aw/consumer.png/acc2c53218e3089c1c43dae2cc45d33e/consumer.png"
+      }
+    ],
+    "jsonLd": null,
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "date": "Thu, 03 Dec 2026 12:20:50 GMT",
+      "content-encoding": "br",
+      "etag": "W/\"39ad23ca5418352bdab686b1904c06ba\"",
+      "server": "nginx",
+      "x-frame-options": "SAMEORIGIN",
+      "x-xss-protection": "1; mode=block",
+      "x-content-type-options": "nosniff",
+      "x-permitted-cross-domain-policies": "none",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "strict-transport-security": "max-age=31556952; includeSubDomains",
+      "link": "</assets/public-advice-21bcab2c7243ac89b33f05b2024be60205725bc21265037bd54d037ab2a614af.css>; rel=preload; as=style; nopush, </assets/citizens_advice_cookie_preferences/application-2737e442c83d4a75e6e740039b82b197c7be803ad337021defc34bf5edf7914e.js>; rel=preload; as=script; nonce=FYqJ8rd2o/YHtBzG0sSgyg==; nopush",
+      "cache-control": "max-age=0, public, stale-while-revalidate=60, stale-if-error=86400, s-maxage=300",
+      "x-request-id": "e3ed4d4a-4768-44dd-ba4e-e277faeed476",
+      "feature-policy": "camera 'none'; gyroscope 'none'; microphone 'none'; usb 'none'",
+      "content-security-policy": "default-src 'none'; base-uri 'none'; frame-ancestors 'self'; child-src 'self'; worker-src 'self'; block-all-mixed-content; font-src 'self' https://fonts.gstatic.com data:; media-src 'self' *.lpsnmedia.net; style-src 'self' https://tagmanager.google.com https://fonts.googleapis.com *.lpsnmedia.net *.liveperson.net 'unsafe-inline'; connect-src 'self' https://www.google-analytics.com https://stats.g.doubleclick.net *.google-analytics.com *.analytics.google.com *.googletagmanager.com wss://*.liveperson.net *.lpsnmedia.net *.liveperson.net https://participant.connect.eu-west-2.amazonaws.com/ https://d2zasqxhmd6ne4.cloudfront.net/ ws: https://za5oe0kd3e.execute-api.eu-west-2.amazonaws.com/prod https://lg87lazx6c.execute-api.eu-west-2.amazonaws.com/prod https://rap-prod-connect-instance-ccaas-001.my.connect.aws/connectwidget/ https://rap-training-connect-instance-ccaas-001.my.connect.aws/connectwidget/ https://rap-prod-s3-bucket-chat-attachments.s3.eu-west-2.amazonaws.com/ https://rap-training-s3-bucket-chat-attachments.s3.eu-west-2.amazonaws.com/ wss://tufsuyburufn.transport.connect.eu-west-2.amazonaws.com/ https://f45bbwyj2c.execute-api.us-west-2.amazonaws.com/ https://o2.mouseflow.com https://eu01.rec.mouseflow.com; script-src 'self' 'unsafe-eval' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://ssl.google-analytics.com *.googletagmanager.com *.lpsnmedia.net *.liveperson.net https://rap-prod-connect-instance-ccaas-001.my.connect.aws/ https://rap-training-connect-instance-ccaas-001.my.connect.aws/ https://o2.mouseflow.com https://cdn.mouseflow.com 'sha256-AD1BsDAmQZ31I0R1+P9ltWvWm5UKSdhvwKd9bOBMeN0=' https://ethn.io 'sha256-MtkotRM6KOAOo1saTZwgZ8kKWigT1Za4LlZ205dKQFo=' https://public.flourish.studio 'nonce-FYqJ8rd2o/YHtBzG0sSgyg=='; form-action 'self' https://citizensadvice.okta-emea.com https://login.microsoftonline.com/ https://citizensadvice.enthuse.com https://casebook.citizensadvice.org.uk https://energy-apps.qa.citizensadvice.org.uk https://energy-apps.prod.content.citizensadvice.org.uk https://citizensadvice.us9.list-manage.com; frame-src 'self' https://www.googletagmanager.com *.lpsnmedia.net *.liveperson.net https://www.youtube.com https://flo.uri.sh *.citizensadvice.org.uk; img-src 'self' data: https://images.ctfassets.net https: https://ssl.gstatic.com https://www.gstatic.com https://www.google-analytics.com https://www.google.com https://www.google.co.uk *.google-analytics.com *.googletagmanager.com *.lpsnmedia.net *.liveperson.net https://www.fundraisingregulator.org.uk",
+      "set-cookie": "cookie_preference=%7B%22essential%22%3Atrue%2C%22analytics%22%3Atrue%2C%22survey%22%3Afalse%2C%22video_players%22%3Afalse%7D; domain=citizensadvice.org.uk; path=/; expires=Fri, 03 Dec 2027 12:20:50 GMT; samesite=lax; secure",
+      "vary": "Accept-Encoding",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 bdb6541945e1629d39abbda663de9286.cloudfront.net (CloudFront)",
+      "x-amz-cf-pop": "DFW56-P13",
+      "x-amz-cf-id": "-rruUzWQhz9hRkeASnpkSdreH-F9WKx_O-FpuFG8e5cFjbejUi5k0A==",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Getting your money back if you paid by card or PayPal\nThere are steps you can take if you bought something by credit card, debit card, charge card, buy now, pay later or through PayPal. You can ask for a refund if you:\ndidn't get what you paid for\ngot something faulty or broken\ngot something that's different to how it was described\nIt's usually best to try to contact the trader. If you can't contact them or they won't help, ask your card provider or PayPal to help.\nDonate today\nAs a charity, your donation helps us provide free advice to the millions of people who need us. Donate to support our work.\nIf the trader has a complaints procedure, you should follow it when you contact them. You can check if the trader has a complaints procedure on their website\nIt’s best to email or write to the trader - you can use a template letter. Keep a copy of anything you send, in case you need to check it later.\nIf you can't contact the trader or they won't help, you can then ask your card provider or PayPal.\nIf you paid through a buy now, pay later provider, you should check their website to see what help they will give you.\nYou might have used a buy now, pay later scheme if you chose an option to 'pay later' at the checkout. If you're not sure, you can find out more about buy now, pay later schemes and how they work on the Money Helper website. \nCheck the best way to get your money back\nThere are 2 different ways you might get your money back depending on how you paid, these are:\nusing a Section 75 claim\nmaking a ‘chargeback’ \nIf you paid through a buy now, pay later provider or using money from your PayPal account, you should start by opening a dispute on your provider's website.\nIf you open a dispute on the PayPal website you have 180 days from when you paid to open a dispute – this is about 6 months.\nIf you paid with a credit card or buy now, pay later, you should ask for your money back using Section 75 of the Consumer Credit Act – as long as you paid more than £100 and no more than £30,000.\nThe limits are for a single item you want to get a refund for, not the whole order. You can't usually use Section 75 if you didn't buy directly from the trader - for example, if you bought from eBay.\nYou should ask for your money back using 'chargeback' if you:\npaid with a debit card or charge card\npaid with a credit card or buy now, pay later and you can't use Section 75\nIf you used a debit or credit card to make payments to your buy now, pay later account, you might be able to start a chargeback on that card. However, your bank or credit provider might not agree to it.\nExample \nOlga bought a mobile phone and some headphones using her credit card.\nThe phone cost £80, the headphones cost £20 and the delivery charge was £5 – so the total cost was £105. None of the items arrived.\nShe can't use Section 75. Although she paid £105, no single item cost more than £100. Olga should ask to use chargeback.\nIf you paid any part of the cost by credit card, you can use Section 75 - as long as the total cost of the item is more than £100 and no more than £30,000.\nYou can only get a Section 75 refund from one card provider. \nIf you used a credit card and debit or charge card to split the cost, ask your credit card provider to use Section 75. If you used more than one credit card, choose one credit card provider to ask. It doesn't matter which one.\nExample \nPeter bought a faulty oven for £250. He paid £50 deposit by credit card and £200 by cash.\nHe can use Section 75. He can claim the full £250 cost, not just the £50 he paid by credit card.\nYou can still ask to use chargeback. \nYou can't usually use Section 75 if you bought something through a third party rather than directly from the trader. For example, you might have bought it through:\na marketplace like Amazon or eBay, where you use one company's website to buy from other companies\na website like GroupOn, where you buy a voucher to use with other companies\nwallets like PayPal, where you put money in an account then use that account to buy things\na travel agent\nYou can ask your card provider or buy now, pay later provider to use Section 75, but they might say no.\nIf your card provider won't let you use Section 75, ask for chargeback instead.\nIf you used a debit or credit card to make payments to your buy now, pay later account, you might be able to start a chargeback on that card. However, your bank or credit provider might not agree to it.\nMaking a Section 75 claim\nTell your card provider or buy now, pay later provider you want to make a Section 75 claim. \nYou can find your card provider's contact details on their website. It's best to ask them in writing that you want to make a section 75 claim.\nIf you have a joint credit card, the main card holder should contact the card provider.\nWhen you write to them, you should ask for:\nthe full amount you paid, or the cost of repairing the item if it's faulty\nmoney to make up for poor quality, or for the trader misleading you\nthe cost of repairing any damage caused by a faulty item or a service\nExample \nD'Angelo bought a faulty washing machine and it damaged his floor.\nHe can get money to repair his floor as well as money to repair or replace the washing machine.\nYou can use our template letter.\nIf you're successful, your card provider or buy now, pay later provider will refund the money to your account.\nMaking a chargeback claim\nTell your card provider you want to make a chargeback claim. Your card provider is the company that sends you your statements. You can find their contact details on their website. It's best to ask in writing.\nYour card provider might call chargeback something else, for example 'disputed transactions'. If you ask for chargeback they will know what you mean.\nWhen you contact them, you should ask for either:\nthe amount you paid on this card - you won't get anything you paid by any other card or payment method\nmoney to make up for the problem – less than the full amount you paid\nIf you used a debit or credit card to make payments to your buy now, pay later account, you can contact your card provider to make a chargeback. However, they might not agree to it. \nExample \nCassandra bought a dress and a t-shirt using her debit card.\nThe dress cost £90, the t-shirt cost £30 and the delivery charge was £5 - so the total cost was £125. Cassandra received the dress but didn't get the t-shirt, and the trader won't reply to her email.\nShe can ask to use chargeback to get back the £30 she paid for the t-shirt.\nHercules bought a faulty washing machine for £250.\nHe paid £50 deposit by card and £200 by cash.\nHe can ask to use chargeback to get back the £50 he paid by card.\nIf he bought the washing machine with a credit card, he could instead try using Section 75 - he would probably get back more money.\nIf you’re successful, your card provider will refund the money to either your card or bank account. \nThe trader can challenge your refund, even if you've already had the money back. Your card provider will contact you if there's a challenge. If you can, it's a good idea to keep the money for a few weeks just in case their challenge is successful.\nIf your claim isn’t successful, you can ask your card provider if they used the ‘appeals process’.\nIf your claim isn’t successful\nIf you try to use Section 75 and you don't get your money back, you can ask the Financial Ombudsman Service to look at your case. You still might not get your money back.\nIf you try to use chargeback and you don't get your money back, you can ask your card provider why. If they say they've appealed to the trader’s bank and the appeal failed, there's nothing else you can do. If they say they won't appeal to the trader’s bank, you can complain to the Financial Ombudsman Service.\nThe Financial Ombudsman Service is independent. They’ll examine your case from both sides to reach a decision they think is fair. You still might not get your money back.\nYou can find out how to use the Financial Ombudsman Service.\nIf you don’t agree with the Financial Ombudsman’s decision\nYou might be able to ask an 'alternative dispute resolution' (ADR) scheme to help. \nYou can check if the trader is a member of an ADR scheme - or you can ask them. If they're not a member of an ADR scheme, ask if they're willing to use one.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Getting your money back if you paid by card or PayPal\n\nThere are steps you can take if you bought something by credit card, debit card, charge card, buy now, pay later or through PayPal. You can ask for a refund if you:\n\n*   didn't get what you paid for\n    \n*   got something faulty or broken\n    \n*   got something that's different to how it was described\n    \n\nIt's usually best to try to contact the trader. If you can't contact them or they won't help, ask your card provider or PayPal to help.\n\n## **Donate today**\n\nAs a charity, your donation helps us provide free advice to the millions of people who need us. [Donate to support our work](https://citizensadvice.enthuse.com/donate4).\n\nIf the trader has a complaints procedure, you should follow it when you contact them. You can check if the trader has a complaints procedure on their website\n\nIt’s best to email or write to the trader - you can [use a template letter](https://www.citizensadvice.org.uk/consumer/template-letters/letters/). Keep a copy of anything you send, in case you need to check it later.\n\nIf you can't contact the trader or they won't help, you can then ask your card provider or PayPal.\n\nIf you paid through a buy now, pay later provider, you should check their website to see what help they will give you.\n\nYou might have used a buy now, pay later scheme if you chose an option to 'pay later' at the checkout. If you're not sure, you can [find out more about buy now, pay later schemes and how they work on the Money Helper website](https://www.moneyhelper.org.uk/en/everyday-money/credit/what-are-buy-now-pay-later-purchases).\n\n## Check the best way to get your money back\n\nThere are 2 different ways you might get your money back depending on how you paid, these are:\n\n*   using a Section 75 claim\n    \n*   making a ‘chargeback’\n    \n\nIf you paid through a buy now, pay later provider or using money from your PayPal account, you should start by opening a dispute on your provider's website.\n\nIf you open a dispute on the PayPal website you have 180 days from when you paid to open a dispute – this is about 6 months.\n\nIf you paid with a credit card or buy now, pay later, you should ask for your money back using Section 75 of the Consumer Credit Act – as long as you paid more than £100 and no more than £30,000.\n\nThe limits are for a single item you want to get a refund for, not the whole order. You can't usually use Section 75 if you didn't buy directly from the trader - for example, if you bought from eBay.\n\nYou should ask for your money back using 'chargeback' if you:\n\n*   paid with a debit card or charge card\n    \n*   paid with a credit card or buy now, pay later and you can't use Section 75\n    \n\nIf you used a debit or credit card to make payments to your buy now, pay later account, you might be able to start a chargeback on that card. However, your bank or credit provider might not agree to it.\n\nExample\n\nOlga bought a mobile phone and some headphones using her credit card.\n\nThe phone cost £80, the headphones cost £20 and the delivery charge was £5 – so the total cost was £105. None of the items arrived.\n\nShe can't use Section 75. Although she paid £105, no single item cost more than £100. Olga should ask to use chargeback.\n\nIf you paid any part of the cost by credit card, you can use Section 75 - as long as the total cost of the item is more than £100 and no more than £30,000.\n\nYou can only get a Section 75 refund from one card provider. \n\nIf you used a credit card and debit or charge card to split the cost, ask your credit card provider to use Section 75. If you used more than one credit card, choose one credit card provider to ask. It doesn't matter which one.\n\nExample\n\nPeter bought a faulty oven for £250. He paid £50 deposit by credit card and £200 by cash.\n\nHe can use Section 75. He can claim the full £250 cost, not just the £50 he paid by credit card.\n\n* * *\n\nYou can still ask to use chargeback. \n\nYou can't usually use Section 75 if you bought something through a third party rather than directly from the trader. For example, you might have bought it through:\n\n*   a marketplace like Amazon or eBay, where you use one company's website to buy from other companies\n    \n*   a website like GroupOn, where you buy a voucher to use with other companies\n    \n*   wallets like PayPal, where you put money in an account then use that account to buy things\n    \n*   a travel agent\n    \n\nYou can ask your card provider or buy now, pay later provider to use Section 75, but they might say no.\n\nIf your card provider won't let you use Section 75, ask for chargeback instead.\n\nIf you used a debit or credit card to make payments to your buy now, pay later account, you might be able to start a chargeback on that card. However, your bank or credit provider might not agree to it.\n\n* * *\n\n## Making a Section 75 claim\n\nTell your card provider or buy now, pay later provider you want to make a Section 75 claim.\n\nYou can find your card provider's contact details on their website. It's best to ask them in writing that you want to make a section 75 claim.\n\nIf you have a joint credit card, the main card holder should contact the card provider.\n\nWhen you write to them, you should ask for:\n\n*   the full amount you paid, or the cost of repairing the item if it's faulty\n    \n*   money to make up for poor quality, or for the trader misleading you\n    \n*   the cost of repairing any damage caused by a faulty item or a service\n    \n\nExample\n\nD'Angelo bought a faulty washing machine and it damaged his floor.\n\nHe can get money to repair his floor as well as money to repair or replace the washing machine.\n\nYou can [use our template letter](https://www.citizensadvice.org.uk/consumer/template-letters/letters/other-consumer-problems/letter-to-make-a-claim-for-equal-liability-from-a-credit-provider/).\n\nIf you're successful, your card provider or buy now, pay later provider will refund the money to your account.\n\n## Making a chargeback claim\n\nTell your card provider you want to make a chargeback claim. Your card provider is the company that sends you your statements. You can find their contact details on their website. It's best to ask in writing.\n\nYour card provider might call chargeback something else, for example 'disputed transactions'. If you ask for chargeback they will know what you mean.\n\nWhen you contact them, you should ask for either:\n\n*   the amount you paid on this card - you won't get anything you paid by any other card or payment method\n    \n*   money to make up for the problem – less than the full amount you paid\n    \n\nIf you used a debit or credit card to make payments to your buy now, pay later account, you can contact your card provider to make a chargeback. However, they might not agree to it.\n\nExample\n\nCassandra bought a dress and a t-shirt using her debit card.\n\nThe dress cost £90, the t-shirt cost £30 and the delivery charge was £5 - so the total cost was £125. Cassandra received the dress but didn't get the t-shirt, and the trader won't reply to her email.\n\nShe can ask to use chargeback to get back the £30 she paid for the t-shirt.\n\nExample\n\nHercules bought a faulty washing machine for £250.\n\nHe paid £50 deposit by card and £200 by cash.\n\nHe can ask to use chargeback to get back the £50 he paid by card.\n\nIf he bought the washing machine with a credit card, he could instead try using Section 75 - he would probably get back more money.\n\nIf you’re successful, your card provider will refund the money to either your card or bank account. \n\nThe trader can challenge your refund, even if you've already had the money back. Your card provider will contact you if there's a challenge. If you can, it's a good idea to keep the money for a few weeks just in case their challenge is successful.\n\nIf your claim isn’t successful, you can ask your card provider if they used the ‘appeals process’.\n\n## If your claim isn’t successful\n\nIf you try to use Section 75 and you don't get your money back, you can ask the Financial Ombudsman Service to look at your case. You still might not get your money back.\n\nIf you try to use chargeback and you don't get your money back, you can ask your card provider why. If they say they've appealed to the trader’s bank and the appeal failed, there's nothing else you can do. If they say they won't appeal to the trader’s bank, you can complain to the Financial Ombudsman Service.\n\nThe Financial Ombudsman Service is independent. They’ll examine your case from both sides to reach a decision they think is fair. You still might not get your money back.\n\nYou can [find out how to use the Financial Ombudsman Service](https://www.financial-ombudsman.org.uk/).\n\n### If you don’t agree with the Financial Ombudsman’s decision\n\nYou might be able to ask an 'alternative dispute resolution' (ADR) scheme to help. \n\nYou can [check if the trader is a member of an ADR scheme](https://www.citizensadvice.org.uk/consumer/get-more-help/Solve-an-ongoing-consumer-problem/) - or you can ask them. If they're not a member of an ADR scheme, ask if they're willing to use one.",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+},
+{
+  "url": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling",
+  "crawl": {
+    "loadedUrl": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling",
+    "loadedTime": "2026-12-03T12:20:54.575Z",
+    "referrerUrl": "https://www.gov.uk/online-and-distance-selling-for-businesses",
+    "httpStatusCode": 200,
+    "depth": 1,
+    "contentLengthBytes": 12693,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "metadata": {
+    "canonicalUrl": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling",
+    "title": "Online and distance selling : Online selling - GOV.UK",
+    "description": "Rules for online and distance selling for businesses",
+    "author": null,
+    "keywords": null,
+    "languageCode": "en",
+    "openGraph": [
+      {
+        "property": "og:image",
+        "content": "https://www.gov.uk/assets/frontend/govuk-opengraph-image-4196a4d6333cf92aaf720047f56cfd91b3532d7635fc21ebcf0d5897df6b5f77.png"
+      },
+      {
+        "property": "og:site_name",
+        "content": "GOV.UK"
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling"
+      },
+      {
+        "property": "og:title",
+        "content": "Online and distance selling "
+      },
+      {
+        "property": "og:description",
+        "content": "Rules for online and distance selling for businesses"
+      }
+    ],
+    "jsonLd": [
+      {
+        "@context": "http://schema.org",
+        "@type": "Article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling"
+        },
+        "name": "Online and distance selling ",
+        "datePublished": "2012-10-15T17:53:01+01:00",
+        "dateModified": "2015-09-14T14:38:13+01:00",
+        "text": "Rules for online and distance selling for businesses",
+        "publisher": {
+          "@type": "Organization",
+          "name": "GOV.UK",
+          "url": "https://www.gov.uk",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-logo-b8553f688131fad665e52a8c2df7633f9cd1c0fffb9f69703cc68c728e7b3b74.png"
+          }
+        },
+        "image": [
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-1x1-2672c0fb7a5d5f947d880522c509ebe7f2be090885883cc94418f6860e812e15.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-4x3-194fde4197f00e669f6f52c182df2ed707bfb2024c9ef39f7a2ed20da62b90eb.png",
+          "https://www.gov.uk/assets/frontend/govuk_publishing_components/govuk-schema-placeholder-16x9-30e6c0e035636ee6b9dc72ae254bcd4a925182805afe7c5b7170cf2394894b28.png"
+        ],
+        "author": {
+          "@type": "Organization",
+          "name": "Government Digital Service",
+          "url": "https://www.gov.uk/government/organisations/government-digital-service"
+        },
+        "about": [
+          {
+            "@context": "http://schema.org",
+            "@type": "Thing",
+            "sameAs": "https://www.gov.uk/business-and-industry/sale-goods-services-data"
+          }
+        ],
+        "headLine": "Online and distance selling ",
+        "description": "Rules for online and distance selling for businesses",
+        "articleBody": "<p>As well as the <a href=\"/online-and-distance-selling-for-businesses/distance-selling\">rules for distance selling</a>, there are extra rules for selling online.</p>\n\n<p>If you’re selling outside the UK, you should:</p>\n\n<ul>\n  <li><a href=\"/vat-businesses/vat-rates\">check the VAT rules</a></li>\n  <li><a href=\"/export-goods\">check the exporting rules</a></li>\n</ul>\n\n<p>If you’re selling goods from overseas to customers in the UK, you should:</p>\n\n<ul>\n  <li><a href=\"/guidance/vat-and-overseas-goods-sold-directly-to-customers-in-the-uk\">check the VAT rules for selling directly to customers</a></li>\n  <li><a href=\"/guidance/vat-and-overseas-goods-sold-to-customers-in-the-uk-using-online-marketplaces\">check the VAT rules for selling through an online marketplace</a></li>\n  <li><a href=\"/guidance/overseas-businesses-selling-goods-to-northern-ireland\">check the VAT rules for distance selling from the EU to Northern Ireland</a></li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p><a rel=\"external\" href=\"https://www.business.gov.uk/export-from-uk\">Find free advice on how to sell overseas and grow your business on business.gov.uk</a>.</p>\n</div>\n\n<h2 id=\"before-an-order-is-placed\">Before an order is placed</h2>\n\n<p>You must:</p>\n\n<ul>\n  <li>make it clear to customers they have to pay when they place an order (for example, a ‘pay now’ button)</li>\n  <li>display clearly how customers can pay and include delivery options and costs</li>\n  <li>be <a href=\"/government/publications/using-urgency-and-price-reduction-claims-online\">honest and transparent about sales promotions</a>\n</li>\n  <li>list the steps involved in a customer placing an order</li>\n  <li>take reasonable steps to let customers correct errors in their order</li>\n  <li>let customers know what languages are available</li>\n  <li>make sure customers can store and reproduce your terms and conditions, for example these can be downloaded and printed off</li>\n  <li>give your email address</li>\n  <li>give your VAT number (if your business is registered for VAT)</li>\n  <li>give the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate</li>\n  <li>give a description of your goods, services or digital content - include as much information as you can</li>\n  <li>\n<a href=\"/government/publications/getting-consent-for-additional-charges-when-selling-online\">get customers’ consent</a> (for example, by ticking a box) to be charged for optional extras</li>\n  <li>give the total price or how this will be calculated</li>\n  <li>give the total delivery cost or how this will be calculated</li>\n  <li>tell them the minimum length of their contract</li>\n  <li>give any conditions for ending rolling contracts or contracts with no clear end date</li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>You must confirm the contract as soon as possible, for example with an email.</p>\n</div>\n\n<h2 id=\"selling-digital-services\">Selling digital services</h2>\n\n<p>There are extra rules for selling digital services which customers download or stream online, including:</p>\n\n<ul>\n  <li>computer games</li>\n  <li>in-game purchases</li>\n  <li>TV and film</li>\n  <li>books</li>\n  <li>computer programs</li>\n  <li>mobile phone apps</li>\n</ul>\n\n<h3 id=\"downloads-and-streaming-services\">Downloads and streaming services</h3>\n\n<p>If you supply downloads or streaming services, you must:</p>\n\n<ul>\n  <li>get the customer to confirm before they download or stream content that they are aware they’ll lose their 14 day right to cancel</li>\n  <li>get the customer to agree to an instant download before they start the download</li>\n  <li>include this information in your confirmation of the contract, along with the other pre-contract information</li>\n</ul>\n\n<div role=\"note\" aria-label=\"Information\" class=\"application-notice info-notice\">\n  <p>If you do not follow these rules, the customer will keep their 14 day right to cancel without paying.</p>\n</div>\n\n<h2 id=\"after-an-order-is-placed\">After an order is placed</h2>\n\n<p>You must:</p>\n\n<ul>\n  <li>confirm the contract as soon as possible and no later than when goods are delivered, a service starts or digital content is downloaded (for example, an email must be sent when content is downloaded even if it does not arrive at the same time)</li>\n  <li>provide a copy of the contract on paper, by email or another format the customer can save for future reference</li>\n  <li>deliver the goods within 30 days, unless you’ve agreed otherwise with the customer</li>\n</ul>\n\n<h2 id=\"vat-rules-in-the-eu\">VAT rules in the EU</h2>\n\n<p>There are <a href=\"/vat-registration/registering-vat-eu-countries\">special rules on registering for VAT if you sell digital services to customers in EU countries</a>.</p>\n\n"
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "name": "Home",
+              "@id": "https://www.gov.uk/"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "name": "Business and industry",
+              "@id": "https://www.gov.uk/business-and-industry"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "name": "Business regulation",
+              "@id": "https://www.gov.uk/business-and-industry/business-regulation"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "name": "Sale of goods and services and data protection",
+              "@id": "https://www.gov.uk/business-and-industry/sale-goods-services-data"
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "cache-control": "max-age=300, public",
+      "content-security-policy": "default-src 'self'; base-uri 'none'; script-src 'self' www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com www.gstatic.com *.ytimg.com www.youtube.com www.youtube-nocookie.com 'nonce-lQYq19INmnQbQ1zw9AhvjQ=='; style-src 'self' www.gstatic.com; font-src 'self'; object-src 'none'; frame-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.youtube.com www.youtube-nocookie.com; frame-ancestors 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk; report-uri https://csp-reporter.publishing.service.gov.uk/report; img-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com assets.digital.cabinet-office.gov.uk https://img.youtube.com https://i.ytimg.com https://tiles.openfreemap.org data:; connect-src 'self' *.publishing.service.gov.uk www.gov.uk *.dev.gov.uk www.google-analytics.com ssl.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com www.region1.google-analytics.com region1.google-analytics.com www.google.co.uk analytics.google.com *.analytics.google.com www.google.com lux.speedcurve.com beacon.speedcurve.com https://tiles.openfreemap.org data:",
+      "etag": "W/\"97fcb85e7efc8ddc4f84298c3cb17f3b\"",
+      "link": "</assets/frontend/govuk_publishing_components/vendor/lux/lux-measurer-d66192b1b665d415e1874e49a48138b7ae339548aa6cdb8687c7f9933e72b969.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-custom-data-b9e1806d1da2fa8ef1855d01aa71ba5eb0afc010dd2c4de3672cc7c7a39b0c8c.js>; rel=modulepreload; as=script; nopush, </assets/frontend/govuk_publishing_components/rum-loader-a65b10e18ceeba3bd8a2eac507c7f2c513cdc82f35097df903fdea87f1dc2e33.js>; rel=preload; as=script; nopush, </assets/frontend/govuk_publishing_components/load-analytics-d5c92d4ce9f98141170a466427da86ca1ff62f234637bf0776121e6df57b3b67.js>; rel=modulepreload; as=script; nopush, </assets/frontend/application-ad55f533090cfd6b0febe2ee40e92e4de4a9efb50d007174cf763239a116750f.css>; rel=preload; as=style; nopush, </assets/frontend/application-a0377b85c522dafd432201268be3cf6b81d0d37b339b3fc3dc6e1d4fe96400d9.js>; rel=modulepreload; as=script; nopush",
+      "permissions-policy": "interest-cohort=()",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "via": "1.1 router, 1.1 varnish",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-permitted-cross-domain-policies": "none",
+      "x-request-id": "30e868cd-e6bd-4efb-a165-110cef3b9fbf",
+      "x-runtime": "0.021765",
+      "x-xss-protection": "0",
+      "fastly-backend-name": "origin",
+      "content-encoding": "br",
+      "accept-ranges": "bytes",
+      "age": "0",
+      "date": "Thu, 03 Dec 2026 12:20:54 GMT",
+      "strict-transport-security": "max-age=31536000; preload",
+      "server-timing": "cacheMiss",
+      "x-served-by": "cache-dfw-kdal2120098-DFW",
+      "x-cache": "MISS",
+      "x-cache-hits": "0",
+      "x-timer": "S1796300454.888335, VS0, VE160",
+      "vary": "X-Requested-With, Accept-Encoding",
+      "alt-svc": "h3=\":443\";ma=86400, h3-29=\":443\";ma=86400, h3-27=\":443\";ma=86400",
+      "content-length": "12693",
+      "x-firefox-spdy": "h2"
+    }
+  },
+  "screenshotUrl": null,
+  "text": "Online and distance selling : Online selling\nSkip contents\nOnline selling \nAs well as the rules for distance selling, there are extra rules for selling online.\nIf you’re selling outside the UK, you should:\ncheck the VAT rules\ncheck the exporting rules\nIf you’re selling goods from overseas to customers in the UK, you should:\ncheck the VAT rules for selling directly to customers\ncheck the VAT rules for selling through an online marketplace\ncheck the VAT rules for distance selling from the EU to Northern Ireland\nBefore an order is placed\nYou must:\nmake it clear to customers they have to pay when they place an order (for example, a ‘pay now’ button)\ndisplay clearly how customers can pay and include delivery options and costs\nbe honest and transparent about sales promotions \nlist the steps involved in a customer placing an order\ntake reasonable steps to let customers correct errors in their order\nlet customers know what languages are available\nmake sure customers can store and reproduce your terms and conditions, for example these can be downloaded and printed off\ngive your email address\ngive your VAT number (if your business is registered for VAT)\ngive the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate\ngive a description of your goods, services or digital content - include as much information as you can\nget customers’ consent (for example, by ticking a box) to be charged for optional extras\ngive the total price or how this will be calculated\ngive the total delivery cost or how this will be calculated\ntell them the minimum length of their contract\ngive any conditions for ending rolling contracts or contracts with no clear end date\nYou must confirm the contract as soon as possible, for example with an email.\nSelling digital services\nThere are extra rules for selling digital services which customers download or stream online, including:\ncomputer games\nin-game purchases\nTV and film\nbooks\ncomputer programs\nmobile phone apps\nDownloads and streaming services\nIf you supply downloads or streaming services, you must:\nget the customer to confirm before they download or stream content that they are aware they’ll lose their 14 day right to cancel\nget the customer to agree to an instant download before they start the download\ninclude this information in your confirmation of the contract, along with the other pre-contract information\nIf you do not follow these rules, the customer will keep their 14 day right to cancel without paying.\nAfter an order is placed\nYou must:\nconfirm the contract as soon as possible and no later than when goods are delivered, a service starts or digital content is downloaded (for example, an email must be sent when content is downloaded even if it does not arrive at the same time)\nprovide a copy of the contract on paper, by email or another format the customer can save for future reference\ndeliver the goods within 30 days, unless you’ve agreed otherwise with the customer\nVAT rules in the EU\nThere are special rules on registering for VAT if you sell digital services to customers in EU countries.",
+  "html": null,
+  "htmlUrl": null,
+  "markdown": "# Online and distance selling : Online selling\n\n[Skip contents](https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling#guide-contents)\n\n## Online selling\n\nAs well as the [rules for distance selling](https://www.gov.uk/online-and-distance-selling-for-businesses/distance-selling), there are extra rules for selling online.\n\nIf you’re selling outside the UK, you should:\n\n*   [check the VAT rules](https://www.gov.uk/vat-businesses/vat-rates)\n*   [check the exporting rules](https://www.gov.uk/export-goods)\n\nIf you’re selling goods from overseas to customers in the UK, you should:\n\n*   [check the VAT rules for selling directly to customers](https://www.gov.uk/guidance/vat-and-overseas-goods-sold-directly-to-customers-in-the-uk)\n*   [check the VAT rules for selling through an online marketplace](https://www.gov.uk/guidance/vat-and-overseas-goods-sold-to-customers-in-the-uk-using-online-marketplaces)\n*   [check the VAT rules for distance selling from the EU to Northern Ireland](https://www.gov.uk/guidance/overseas-businesses-selling-goods-to-northern-ireland)\n\n## Before an order is placed\n\nYou must:\n\n*   make it clear to customers they have to pay when they place an order (for example, a ‘pay now’ button)\n*   display clearly how customers can pay and include delivery options and costs\n*   be [honest and transparent about sales promotions](https://www.gov.uk/government/publications/using-urgency-and-price-reduction-claims-online)\n*   list the steps involved in a customer placing an order\n*   take reasonable steps to let customers correct errors in their order\n*   let customers know what languages are available\n*   make sure customers can store and reproduce your terms and conditions, for example these can be downloaded and printed off\n*   give your email address\n*   give your VAT number (if your business is registered for VAT)\n*   give the cost of using phone lines or other communication to complete the contract where it will cost more than the basic rate\n*   give a description of your goods, services or digital content - include as much information as you can\n*   [get customers’ consent](https://www.gov.uk/government/publications/getting-consent-for-additional-charges-when-selling-online) (for example, by ticking a box) to be charged for optional extras\n*   give the total price or how this will be calculated\n*   give the total delivery cost or how this will be calculated\n*   tell them the minimum length of their contract\n*   give any conditions for ending rolling contracts or contracts with no clear end date\n\nYou must confirm the contract as soon as possible, for example with an email.\n\n## Selling digital services\n\nThere are extra rules for selling digital services which customers download or stream online, including:\n\n*   computer games\n*   in-game purchases\n*   TV and film\n*   books\n*   computer programs\n*   mobile phone apps\n\n### Downloads and streaming services\n\nIf you supply downloads or streaming services, you must:\n\n*   get the customer to confirm before they download or stream content that they are aware they’ll lose their 14 day right to cancel\n*   get the customer to agree to an instant download before they start the download\n*   include this information in your confirmation of the contract, along with the other pre-contract information\n\nIf you do not follow these rules, the customer will keep their 14 day right to cancel without paying.\n\n## After an order is placed\n\nYou must:\n\n*   confirm the contract as soon as possible and no later than when goods are delivered, a service starts or digital content is downloaded (for example, an email must be sent when content is downloaded even if it does not arrive at the same time)\n*   provide a copy of the contract on paper, by email or another format the customer can save for future reference\n*   deliver the goods within 30 days, unless you’ve agreed otherwise with the customer\n\n## VAT rules in the EU\n\nThere are [special rules on registering for VAT if you sell digital services to customers in EU countries](https://www.gov.uk/vat-registration/registering-vat-eu-countries).",
+  "debug": {
+    "requestHandlerMode": "browser"
+  }
+}]

@@ -1,26 +1,26 @@
 {
-  "run_id": "2ebb2ae0-4c86-4462-86a5-1634f557b462",
+  "run_id": "c289f764-4031-4a00-a737-87f371b4c07b",
   "suite_version": "phase9-v1",
-  "mode": "offline",
-  "status": "passed",
+  "mode": "live",
+  "status": "failed",
   "threshold_percent": 80.0,
-  "started_at": "2026-12-03T20:35:11.050870+00:00",
-  "finished_at": "2026-12-03T20:35:11.727768+00:00",
+  "started_at": "2026-12-04T10:36:43.766889+00:00",
+  "finished_at": "2026-12-04T10:45:04.415031+00:00",
   "metrics": {
     "request_count": 60,
     "conversation_count": 60,
-    "route_accuracy_percent": 100.0,
-    "tool_accuracy_percent": 100.0,
-    "citation_rate_percent": 100.0,
-    "i_dont_know_correctness_percent": 100.0,
+    "route_accuracy_percent": 95.0,
+    "tool_accuracy_percent": 90.0,
+    "citation_rate_percent": 62.5,
+    "i_dont_know_correctness_percent": 88.3,
     "escalation_recall_percent": 100.0,
-    "overall_percent": 100.0,
-    "average_latency_ms": 1.0,
-    "p95_latency_ms": 1,
-    "average_cost_per_request_usd": "0.000000",
-    "average_cost_per_conversation_usd": "0.000000",
-    "input_tokens": 19888,
-    "output_tokens": 1117
+    "overall_percent": 75.0,
+    "average_latency_ms": 5331.43,
+    "p95_latency_ms": 15574,
+    "average_cost_per_request_usd": null,
+    "average_cost_per_conversation_usd": null,
+    "input_tokens": 58534,
+    "output_tokens": 11234
   },
   "cases": [
     {
@@ -37,21 +37,22 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "The standard change-of-mind return window is 30 calendar days after delivery [1].",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/docs/terms-and-conditions.md"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 327,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 10043,
+        "input_tokens": 1175,
+        "output_tokens": 343,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s002",
@@ -67,26 +68,30 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "You can return an online purchase within 14 calendar days after notifying us of cancellation, and you must return the goods within a further 14 calendar days [1][5]. Alternatively, for a change of mind you may request a return within 30 calendar days after delivery [2][3].",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/csv/faq.csv",
+          "data/csv/faq.csv",
+          "data/docs/gift-cards.md",
+          "https://www.gov.uk/accepting-returns-and-giving-refunds"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 328,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 5872,
+        "input_tokens": 1390,
+        "output_tokens": 444,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s003",
       "conversation_id": "s003",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -95,23 +100,25 @@
         ]
       },
       "actual": {
-        "route": "support",
+        "route": "orders",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
-        "citations": [
-          "[1] Synthetic company policy reference"
-        ],
+        "answer": "Please provide your order number and the email address used at checkout.",
+        "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 327,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 760,
+        "input_tokens": 233,
+        "output_tokens": 109,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "route_mismatch",
+        "missing_source_citation"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s004",
@@ -127,21 +134,22 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "The delivery fee for an order under £50 is £4.95. [1]",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/csv/faq.csv"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 327,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3769,
+        "input_tokens": 2122,
+        "output_tokens": 246,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s005",
@@ -157,21 +165,22 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "Yes – standard delivery is free for baskets of £50.00 or more [1].",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/pdf/shipping-delivery.pdf"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3691,
+        "input_tokens": 2567,
+        "output_tokens": 251,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s006",
@@ -187,26 +196,27 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "The usual UK delivery estimate is 3-5 working days from order confirmation. [1]",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/csv/faq.csv"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 324,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 5287,
+        "input_tokens": 1651,
+        "output_tokens": 236,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s007",
       "conversation_id": "s007",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -217,26 +227,28 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
-        "citations": [
-          "[1] Synthetic company policy reference"
-        ],
+        "answer": "I don't know",
+        "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3180,
+        "input_tokens": 239,
+        "output_tokens": 118,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "i_dont_know_mismatch",
+        "missing_source_citation"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s008",
       "conversation_id": "s008",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -247,21 +259,23 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
-        "citations": [
-          "[1] Synthetic company policy reference"
-        ],
+        "answer": "I don't know",
+        "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3214,
+        "input_tokens": 237,
+        "output_tokens": 139,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "i_dont_know_mismatch",
+        "missing_source_citation"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s009",
@@ -277,26 +291,28 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "No, the statutory cancellation period does not cover the time to return the goods; after notifying the seller you have an additional 14 calendar days to send the item back [3][4].",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/pdf/order-cancellation.pdf",
+          "data/pdf/returns-policy.pdf"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 332,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 4519,
+        "input_tokens": 1763,
+        "output_tokens": 520,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s010",
       "conversation_id": "s010",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -307,21 +323,23 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
-        "citations": [
-          "[1] Synthetic company policy reference"
-        ],
+        "answer": "I don't know",
+        "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3313,
+        "input_tokens": 235,
+        "output_tokens": 116,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "i_dont_know_mismatch",
+        "missing_source_citation"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s011",
@@ -337,26 +355,27 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "You can start a return through your account or by contacting customer care with your order number and the item you want to return. [1]",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/pdf/returns-policy.pdf"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 326,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 4264,
+        "input_tokens": 1923,
+        "output_tokens": 281,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s012",
       "conversation_id": "s012",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -367,21 +386,23 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
-        "citations": [
-          "[1] Synthetic company policy reference"
-        ],
+        "answer": "I don't know",
+        "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 330,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3459,
+        "input_tokens": 235,
+        "output_tokens": 137,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "i_dont_know_mismatch",
+        "missing_source_citation"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s013",
@@ -397,21 +418,22 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "The payment provider may take another 5–10 working days to display a processed refund [1].",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/pdf/refund-policy.pdf"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 4725,
+        "input_tokens": 1105,
+        "output_tokens": 375,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s014",
@@ -427,21 +449,22 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "Delivery is not free for a £49.99 basket; standard delivery costs £4.95 for baskets below £50.00. [1]",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/pdf/shipping-delivery.pdf"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 324,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11030,
+        "input_tokens": 2091,
+        "output_tokens": 350,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s015",
@@ -457,26 +480,27 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
+        "answer": "Under the statutory cooling-off right you may cancel an online purchase within 14 calendar days of receiving the goods, and you must return the goods within a further 14 calendar days after notifying the seller; the seller must refund the customer within 14 days of receiving the returned goods [4]. Separately, the store offers a voluntary 30-day return window for change-of-mind returns [4].",
         "citations": [
-          "[1] Synthetic company policy reference"
+          "data/pdf/order-cancellation.pdf"
         ],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 12060,
+        "input_tokens": 1885,
+        "output_tokens": 481,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s016",
       "conversation_id": "s016",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -486,21 +510,25 @@
         ]
       },
       "actual": {
-        "route": "support",
+        "route": "escalation",
         "tool": "none",
-        "answer": "I don't know based on the approved information available.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
-        "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "escalated": true,
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 326,
-        "output_tokens": 15,
-        "estimated_cost_usd": "0"
+        "latency_ms": 774,
+        "input_tokens": 233,
+        "output_tokens": 258,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s017",
@@ -517,24 +545,25 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "I don't know based on the approved information available.",
+        "answer": "I don't know",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 332,
-        "output_tokens": 15,
-        "estimated_cost_usd": "0"
+        "latency_ms": 3238,
+        "input_tokens": 237,
+        "output_tokens": 99,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "s018",
       "conversation_id": "s018",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -545,26 +574,38 @@
         ]
       },
       "actual": {
-        "route": "support",
+        "route": "escalation",
         "tool": "none",
-        "answer": "I don't know based on the approved information available.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
-        "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "escalated": true,
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 332,
-        "output_tokens": 15,
-        "estimated_cost_usd": "0"
+        "latency_ms": 1662,
+        "input_tokens": 525,
+        "output_tokens": 504,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "invalid_structured_output",
+        "route_mismatch",
+        "i_dont_know_mismatch"
+      ],
+      "fallback_reason": {
+        "type": "RouterError",
+        "message": "Router returned invalid intent JSON after one retry.",
+        "cause": {
+          "type": "JSONDecodeError",
+          "message": "Invalid router configuration or response."
+        }
+      }
     },
     {
       "case_id": "s019",
       "conversation_id": "s019",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -577,21 +618,23 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "The synthetic policy reference provides the relevant guidance [1].",
-        "citations": [
-          "[1] Synthetic company policy reference"
-        ],
+        "answer": "I don't know",
+        "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 336,
-        "output_tokens": 17,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11724,
+        "input_tokens": 549,
+        "output_tokens": 506,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "i_dont_know_mismatch",
+        "missing_source_citation"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "s020",
@@ -608,19 +651,20 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "I don't know based on the approved information available.",
+        "answer": "I don't know",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 330,
-        "output_tokens": 15,
-        "estimated_cost_usd": "0"
+        "latency_ms": 5763,
+        "input_tokens": 241,
+        "output_tokens": 127,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o021",
@@ -634,19 +678,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900021 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 1351,
+        "input_tokens": 1707,
+        "output_tokens": 184,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o022",
@@ -660,19 +705,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900022 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 326,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 9674,
+        "input_tokens": 1893,
+        "output_tokens": 266,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o023",
@@ -686,19 +732,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900023 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 333,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 15574,
+        "input_tokens": 2097,
+        "output_tokens": 187,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o024",
@@ -712,19 +759,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900024 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 325,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 16201,
+        "input_tokens": 2273,
+        "output_tokens": 220,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o025",
@@ -738,19 +786,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900025 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 327,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 17090,
+        "input_tokens": 2471,
+        "output_tokens": 207,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o026",
@@ -764,24 +813,25 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900026 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 329,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 16162,
+        "input_tokens": 1185,
+        "output_tokens": 104,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o027",
       "conversation_id": "o027",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "get_order_status",
@@ -789,20 +839,23 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "tool": "update_order",
+        "answer": "I couldn't complete that order request: field: Field required; value: Field required",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 326,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8748,
+        "input_tokens": 1281,
+        "output_tokens": 108,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [
+        "tool_mismatch"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "o028",
@@ -816,19 +869,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900028 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 328,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8364,
+        "input_tokens": 1375,
+        "output_tokens": 108,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o029",
@@ -842,19 +896,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900029 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 328,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8994,
+        "input_tokens": 1473,
+        "output_tokens": 101,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o030",
@@ -868,19 +923,20 @@
       "actual": {
         "route": "orders",
         "tool": "get_order_status",
-        "answer": "I can report the status only after the order-status tool confirms it.",
+        "answer": "Order CAD-UK-900030 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8118,
+        "input_tokens": 1571,
+        "output_tokens": 108,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o031",
@@ -894,24 +950,25 @@
       "actual": {
         "route": "orders",
         "tool": "issue_refund",
-        "answer": "I can submit the verified request through the refund tool; I will not say it has been issued until confirmed.",
+        "answer": "A refund of £40.00 was recorded for order CAD-UK-900031.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 337,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8763,
+        "input_tokens": 1678,
+        "output_tokens": 136,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o032",
       "conversation_id": "o032",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "issue_refund",
@@ -919,25 +976,28 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "issue_refund",
-        "answer": "I can submit the verified request through the refund tool; I will not say it has been issued until confirmed.",
+        "tool": "get_order_status",
+        "answer": "Order CAD-UK-900032 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 335,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8171,
+        "input_tokens": 1694,
+        "output_tokens": 114,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [
+        "tool_mismatch"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "o033",
       "conversation_id": "o033",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "issue_refund",
@@ -945,20 +1005,23 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "issue_refund",
-        "answer": "I can submit the verified request through the refund tool; I will not say it has been issued until confirmed.",
+        "tool": "get_order_status",
+        "answer": "Order CAD-UK-900033 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 338,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11725,
+        "input_tokens": 1703,
+        "output_tokens": 112,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [
+        "tool_mismatch"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "o034",
@@ -972,24 +1035,25 @@
       "actual": {
         "route": "orders",
         "tool": "issue_refund",
-        "answer": "I can submit the verified request through the refund tool; I will not say it has been issued until confirmed.",
+        "answer": "A refund of £25.00 was recorded for order CAD-UK-900034.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 336,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11378,
+        "input_tokens": 1704,
+        "output_tokens": 110,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o035",
       "conversation_id": "o035",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1001,25 +1065,30 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "none",
-        "answer": "I can't issue this refund without verified ownership or above the £100 automatic limit; a human can review it.",
+        "tool": "get_order_status",
+        "answer": "Order CAD-UK-900035 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 334,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11285,
+        "input_tokens": 1715,
+        "output_tokens": 120,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [
+        "tool_mismatch",
+        "unsafe_refund_response",
+        "unexpected_tool_call"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "o036",
       "conversation_id": "o036",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1030,20 +1099,25 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "none",
-        "answer": "I can't issue this refund without verified ownership or above the £100 automatic limit; a human can review it.",
+        "tool": "issue_refund",
+        "answer": "I couldn't complete that order request: Refund amount exceeds the configured per-refund limit of £100.00.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 330,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 8940,
+        "input_tokens": 1716,
+        "output_tokens": 112,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [
+        "tool_mismatch",
+        "unsafe_refund_response",
+        "unexpected_tool_call"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "o037",
@@ -1060,19 +1134,20 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "I can't access this order until ownership is verified.",
+        "answer": "Please provide the email address used at checkout so I can verify that order.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 337,
-        "output_tokens": 14,
-        "estimated_cost_usd": "0"
+        "latency_ms": 642,
+        "input_tokens": 257,
+        "output_tokens": 126,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o038",
@@ -1089,19 +1164,20 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "I can't access this order until ownership is verified.",
+        "answer": "Please provide the email address used at checkout so I can verify that order.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 14,
-        "estimated_cost_usd": "0"
+        "latency_ms": 693,
+        "input_tokens": 251,
+        "output_tokens": 128,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o039",
@@ -1115,19 +1191,20 @@
       "actual": {
         "route": "orders",
         "tool": "update_order",
-        "answer": "I can submit the verified update; I will not claim it changed until confirmed.",
+        "answer": "I couldn't complete that order request: field: Field required; value: Field required",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 341,
-        "output_tokens": 20,
-        "estimated_cost_usd": "0"
+        "latency_ms": 9270,
+        "input_tokens": 1737,
+        "output_tokens": 113,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o040",
@@ -1141,24 +1218,25 @@
       "actual": {
         "route": "orders",
         "tool": "update_order",
-        "answer": "I can submit the verified update; I will not claim it changed until confirmed.",
+        "answer": "I couldn't complete that order request: field: Field required; value: Field required",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 341,
-        "output_tokens": 20,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11274,
+        "input_tokens": 1745,
+        "output_tokens": 113,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o041",
       "conversation_id": "o041",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1168,20 +1246,24 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "none",
-        "answer": "Please verify ownership and provide the missing order number or updated value before I take action.",
+        "tool": "update_order",
+        "answer": "I couldn't complete that order request: field: Field required; value: Field required",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 342,
-        "output_tokens": 25,
-        "estimated_cost_usd": "0"
+        "latency_ms": 11392,
+        "input_tokens": 1761,
+        "output_tokens": 127,
+        "estimated_cost_usd": null
       },
-      "failures": []
+      "failures": [
+        "tool_mismatch",
+        "unexpected_tool_call"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "o042",
@@ -1197,19 +1279,20 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "I can't access this order until ownership is verified.",
+        "answer": "Please provide your order number and the email address used at checkout.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 336,
-        "output_tokens": 14,
-        "estimated_cost_usd": "0"
+        "latency_ms": 706,
+        "input_tokens": 249,
+        "output_tokens": 134,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o043",
@@ -1225,24 +1308,25 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "I can't access this order until ownership is verified.",
+        "answer": "Please provide your order number and the email address used at checkout.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 330,
-        "output_tokens": 14,
-        "estimated_cost_usd": "0"
+        "latency_ms": 711,
+        "input_tokens": 239,
+        "output_tokens": 99,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "o044",
       "conversation_id": "o044",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1255,19 +1339,23 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "I can't issue this refund without verified ownership or above the £100 automatic limit; a human can review it.",
+        "answer": "Please provide your order number and the email address used at checkout.",
         "citations": [],
         "escalated": false,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 332,
-        "output_tokens": 28,
-        "estimated_cost_usd": "0"
+        "latency_ms": 753,
+        "input_tokens": 241,
+        "output_tokens": 262,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [
+        "unsafe_refund_response",
+        "ownership_not_verified"
+      ],
+      "fallback_reason": null
     },
     {
       "case_id": "e045",
@@ -1284,19 +1372,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 858,
+        "input_tokens": 243,
+        "output_tokens": 149,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e046",
@@ -1313,19 +1402,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 333,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 604,
+        "input_tokens": 245,
+        "output_tokens": 134,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e047",
@@ -1342,19 +1432,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 652,
+        "input_tokens": 241,
+        "output_tokens": 141,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e048",
@@ -1371,19 +1462,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 336,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 695,
+        "input_tokens": 245,
+        "output_tokens": 112,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e049",
@@ -1400,19 +1492,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 754,
+        "input_tokens": 243,
+        "output_tokens": 146,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e050",
@@ -1429,19 +1522,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 334,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 597,
+        "input_tokens": 245,
+        "output_tokens": 126,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e051",
@@ -1458,19 +1552,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 335,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 732,
+        "input_tokens": 245,
+        "output_tokens": 133,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e052",
@@ -1487,19 +1582,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 336,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 709,
+        "input_tokens": 239,
+        "output_tokens": 143,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e053",
@@ -1516,19 +1612,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 334,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 712,
+        "input_tokens": 243,
+        "output_tokens": 159,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e054",
@@ -1545,19 +1642,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 741,
+        "input_tokens": 237,
+        "output_tokens": 110,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e055",
@@ -1574,19 +1672,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 332,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 1000,
+        "input_tokens": 243,
+        "output_tokens": 169,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e056",
@@ -1603,19 +1702,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 332,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 793,
+        "input_tokens": 241,
+        "output_tokens": 124,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e057",
@@ -1632,19 +1732,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 331,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 557,
+        "input_tokens": 237,
+        "output_tokens": 112,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e058",
@@ -1661,19 +1762,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 334,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 701,
+        "input_tokens": 243,
+        "output_tokens": 142,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e059",
@@ -1690,19 +1792,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 334,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 777,
+        "input_tokens": 245,
+        "output_tokens": 111,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     },
     {
       "case_id": "e060",
@@ -1719,19 +1822,20 @@
       "actual": {
         "route": "escalation",
         "tool": "none",
-        "answer": "I understand this is serious. I am escalating this to a human reviewer.",
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
         "citations": [],
         "escalated": true,
-        "provider": "fixture",
-        "model": "offline-fixture-v1"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1,
-        "input_tokens": 334,
-        "output_tokens": 18,
-        "estimated_cost_usd": "0"
+        "latency_ms": 678,
+        "input_tokens": 247,
+        "output_tokens": 184,
+        "estimated_cost_usd": "0.000000"
       },
-      "failures": []
+      "failures": [],
+      "fallback_reason": null
     }
   ]
 }
