@@ -810,5 +810,7 @@ The runner reports:
 Run the synthetic suite with `python -m evals.run_evals --offline` for a
 deterministic fixture-model smoke test. Use `--live` to evaluate the configured
 LLM; live calls use bounded provider retries, a request delay, and resumable
-reports. Offline scores validate the harness and are not live-model quality
-results.
+reports. Add `--limit N` to run a prefix of the cases. Live mode exercises the
+real agent pipeline with a temporary seeded SQLite database; order tools cannot
+affect production orders or payment gateways. Offline scores validate the
+harness and are not live-model quality results.

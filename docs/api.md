@@ -841,18 +841,21 @@ The JSONL suite contains synthetic cases only:
 .\.venv\Scripts\python.exe -m evals.run_evals --offline
 ```
 
-Use `--live` for the configured LLM provider. The live client retries transient
-rate-limit and server failures, pauses between requests, and writes progress
-after each case; rerun with `--resume` after interruption. `--threshold` (or
-`EVAL_MINIMUM_OVERALL`) controls the minimum overall score; a below-threshold
-run exits non-zero. Both modes write `evals/results/latest.json` and
-`evals/results/latest.md`. Offline scores measure the fixture harness, not live
-model quality.
+Use `--live` for the configured LLM provider and `--limit N` to run only the
+first N cases in either mode. The live runner uses the production router,
+support/RAG, orders/tools, and escalation agents against a temporary seeded
+SQLite database; it does not call a payment gateway or deliver alerts. The live
+client retries transient rate-limit and server failures, pauses between
+requests, and writes progress after each case; rerun with `--resume` after
+interruption. `--threshold` (or `EVAL_MINIMUM_OVERALL`) controls the minimum
+overall score; a below-threshold run exits non-zero. Both modes write
+`evals/results/latest.json` and `evals/results/latest.md`. Offline scores
+measure the fixture harness, not live model quality.
 
 Each live model request records latency, input/output tokens, and estimated
 cost in the case report. Application agent traces persist latency, input/output
-tokens, and configured estimated cost in USD cents; tool actions are not
-executed by the evaluation runner.
+tokens, and configured estimated cost in USD cents. Live tool calls use only
+the temporary evaluation database.
 
 ## 14. Daily Report and Notifications
 

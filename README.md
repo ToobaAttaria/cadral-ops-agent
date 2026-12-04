@@ -267,9 +267,11 @@ the default 80% threshold. Use `--threshold 90` to override it or
 
 Use `--live` to evaluate the configured LLM provider. Live mode has bounded
 retries, waits between requests, and persists progress after each case; resume
-an interrupted run with `--live --resume`. Live requests execute no order or
-refund tools. Offline fixture scores test the runner and are not live-model
-quality results.
+an interrupted run with `--live --resume`. Live runs use the real router,
+support/RAG, orders/tools, and escalation pipeline against a temporary seeded
+SQLite database; they do not call a payment gateway or deliver alerts. Use
+`--limit 5` to run only the first five cases in either mode. Offline fixture
+scores test the runner and are not live-model quality results.
 
 The suite covers routing, support citations and unknowns, order tools and
 ownership, refund limits, prompt injection, escalation risks, and out-of-scope

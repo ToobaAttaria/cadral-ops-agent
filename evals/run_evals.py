@@ -298,6 +298,7 @@ class LivePipeline:
             )
             self.orchestrator_type = AgentOrchestrator
             self.verified_email = "verified-eval-customer@example.test"
+            self.conversation_ids: dict[str, str] = {}
             self.llm_client = LLMClient(queue_failed_calls=False, max_retries=3)
             self.router = RouterAgent(llm_client=self.llm_client)
             self.support = SupportAgent(llm_client=self.llm_client)
@@ -329,6 +330,8 @@ class LivePipeline:
         conversation_id: str | None = None,
     ) -> Prediction:
         case_key = case_id or str(uuid.uuid5(uuid.NAMESPACE_URL, message))
+        conversation_key = conversation_id or case_key
+        existing_conversation_id = self.conversation_ids.get(conversation_key)
         db = self.session_factory()
         try:
             result = self.orchestrator_type(
@@ -341,9 +344,10 @@ class LivePipeline:
                 "webchat",
                 self.verified_email if customer_verified else None,
                 message,
-                conversation_id=conversation_id or case_key,
+                conversation_id=existing_conversation_id,
                 idempotency_key=f"live-eval:{case_key}",
             )
+            self.conversation_ids[conversation_key] = result["conversation_id"]
             traces = result["trace"]["steps"]
             trace_tokens = result["trace"]["tokens"]
             tool_calls = result["trace"]["tool_calls"]
@@ -1163,6 +1167,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=1.0,
         help="Pause between live provider requests (default: 1 second).",
     )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        help="Run only the first N cases from the selected test set.",
+    )
     return parser
 
 
@@ -1170,6 +1179,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         cases = load_cases(args.cases)
+        if args.limit is not None:
+            if args.limit < 1:
+                raise ValueError("--limit must be at least 1.")
+            cases = cases[: args.limit]
         model: PredictionModel = (
             LivePipeline(cases) if args.live else FixtureLLM()
         )

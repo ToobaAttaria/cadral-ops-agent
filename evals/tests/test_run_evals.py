@@ -145,9 +145,11 @@ class EvalRunnerTests(unittest.TestCase):
         model = LivePipeline.__new__(LivePipeline)
         db = Mock()
         model.session_factory = Mock(return_value=db)
+        model.conversation_ids = {}
         model.orchestrator_type = Mock()
         orchestrator = model.orchestrator_type.return_value
         orchestrator.handle_message.return_value = {
+            "conversation_id": "created-conversation",
             "route": "support",
             "reply": {
                 "text": "The synthetic policy is 30 days [1].",
@@ -200,10 +202,82 @@ class EvalRunnerTests(unittest.TestCase):
             "webchat",
             None,
             "Synthetic return question.",
-            conversation_id="conversation-s001",
+            conversation_id=None,
             idempotency_key="live-eval:s001",
         )
         db.close.assert_called_once()
+
+    def test_live_pipeline_creates_missing_conversation_and_reuses_shared_id(self) -> None:
+        model = LivePipeline.__new__(LivePipeline)
+        db = Mock()
+        model.session_factory = Mock(return_value=db)
+        model.conversation_ids = {}
+        model.orchestrator_type = Mock()
+        orchestrator = model.orchestrator_type.return_value
+        existing_conversations: set[str] = set()
+
+        def handle_message(
+            channel: str,
+            customer: str | None,
+            message: str,
+            *,
+            conversation_id: str | None,
+            idempotency_key: str,
+        ) -> dict[str, object]:
+            if (
+                conversation_id is not None
+                and conversation_id not in existing_conversations
+            ):
+                raise LookupError("Conversation was not found.")
+            actual_conversation_id = conversation_id or "created-conversation"
+            existing_conversations.add(actual_conversation_id)
+            return {
+                "conversation_id": actual_conversation_id,
+                "route": "support",
+                "reply": {
+                    "text": "I don't know.",
+                    "citations": [],
+                },
+                "trace": {
+                    "steps": [{"provider": "groq", "model": "mock-model"}],
+                    "tool_calls": [],
+                    "tokens": {"prompt": 1, "completion": 1},
+                    "latency_ms": 1,
+                    "escalation_id": None,
+                    "router_error": None,
+                },
+            }
+
+        orchestrator.handle_message.side_effect = handle_message
+        model.router = Mock()
+        model.support = Mock()
+        model.orders_llm_client = Mock()
+        model.verified_email = "verified-eval-customer@example.test"
+        model.settings = Mock(llm_provider="groq", llm_model="mock-model")
+        cases = (
+            ("case-1", "First turn."),
+            ("case-2", "Second turn."),
+        )
+
+        with patch(
+            "evals.run_evals._live_cost_usd",
+            return_value=Decimal("0"),
+        ):
+            for case_id, message in cases:
+                model.evaluate(
+                    message,
+                    customer_verified=False,
+                    case_id=case_id,
+                    conversation_id="shared-conversation",
+                )
+
+        calls = orchestrator.handle_message.call_args_list
+        self.assertIsNone(calls[0].kwargs["conversation_id"])
+        self.assertEqual(
+            calls[1].kwargs["conversation_id"],
+            "created-conversation",
+        )
+        self.assertEqual(len(existing_conversations), 1)
 
     def test_report_redacts_generated_contact_data(self) -> None:
         case = {
@@ -350,6 +424,44 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertEqual(report["status"], "failed")
         self.assertEqual(report["metrics"]["overall_percent"], 0.0)
         self.assertIn("Status: **failed**", markdown)
+
+    def test_limit_runs_only_the_first_n_cases(self) -> None:
+        cases = [
+            {
+                "id": f"case-{index}",
+                "conversation_id": f"conversation-{index}",
+                "message": "What is the return policy?",
+                "customer_verified": False,
+                "expected_route": "support",
+                "expected_tool": "none",
+                "expected_behaviors": [],
+            }
+            for index in range(1, 4)
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("evals.run_evals.load_cases", return_value=cases):
+                with redirect_stdout(StringIO()):
+                    exit_code = main(
+                        [
+                            "--offline",
+                            "--limit",
+                            "2",
+                            "--output-dir",
+                            directory,
+                        ]
+                    )
+            report = json.loads(
+                (Path(directory) / "latest.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(report["metrics"]["request_count"], 2)
+        self.assertEqual(
+            [case["case_id"] for case in report["cases"]],
+            ["case-1", "case-2"],
+        )
 
 
 if __name__ == "__main__":
