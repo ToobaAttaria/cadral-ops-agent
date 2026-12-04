@@ -4,6 +4,9 @@ Last updated: 2026-12-04
 
 ## Completed
 
+- Implemented Phase 10A containerization and deployment configuration: added Python 3.12 slim multi-stage backend images (including a root Dockerfile for Hugging Face Spaces), CPU-only dependencies, build-time RAG indexing from tracked `data/`, non-root runtime users, and a standalone Next.js production image. Added Compose services for the API, frontend, outbox worker, report scheduler, and email poller, plus Docker ignore rules excluding secrets, generated indexes/data, model files, and unrelated build inputs.
+- Added PostgreSQL support through `psycopg2-binary`; configured Compose and image defaults to use `ROUTER_MODE=api`, SQLite persistence locally, and a configurable `PORT` defaulting to 7860. Expanded `.env.example`, added `docs/deploy.md` with local Compose, Hugging Face Spaces, Vercel, Supabase, CORS, and cross-site cookie steps, and linked it from the README.
+- Phase 10A validation: all 108 backend, 5 fine-tuning, and 9 eval `unittest` tests pass from separate empty temporary working directories with `.\.venv\Scripts\python.exe`. The standalone frontend production build passed from a temporary source copy that excluded environment files; Compose YAML and required services/environment variables were parsed and checked with PyYAML; `git diff --check` passes. The first attempted runner returned `No module named pytest`; repository tests use `unittest`, and the correct suites passed. Docker, Podman, and Hadolint are not installed, so Docker image builds and `docker compose config` could not be run. No `.env` or secret was read, printed, or logged.
 - Fixed live eval settings being first imported only after `LivePipeline` changed into its temporary DB directory. Since `Settings` uses a relative `.env` path, that caused the live pipeline to resolve routing/provider settings from the temporary directory rather than the invoking working directory. The configured singleton is now loaded before that directory change. `RouterAgent` reads `settings.router_mode` from that singleton; `LivePipeline` already passes its shared `LLMClient` into the router, support agent, and orders agent.
 - Added safe `fallback_reason` type/message details to both router and specialist fallback traces and to each eval report case; router causes include only controlled safe summaries, and raw specialist exception messages are suppressed. Markdown reports now show the reason. The pre-fix mocked error showed the trace only contained `Router API request failed.` while its chained cause was `LLMClientError: Set GROQ_API_KEY or LLM_API_KEY to use Groq.` The new mocked regression tests initially failed with `KeyError: 'fallback_reason'`.
 - Validation from empty temporary working directories with `.\.venv\Scripts\python.exe`: all 108 backend tests, all 5 fine-tuning tests, and all 9 eval tests pass. `git diff --check` passes. The live provider was not called; no `.env` or secret was read, printed, or logged.
@@ -132,15 +135,15 @@ Last updated: 2026-12-04
 
 ## In Progress
 
-- **Current phase:** Phase 9 complete (evals and monitoring)
-- **Current files:** `backend/agents/orchestrator.py`, `evals/run_evals.py`, their tests, and Phase 9 docs.
-- Current regression suites pass: 108 backend tests, 5 fine-tuning tests, and 9 eval tests from empty temporary working directories. Offline eval previously passed 60/60; this task did not call a live provider.
+- **Current phase:** Phase 10A implementation complete; Docker-daemon and hosted deployment verification remain pending.
+- **Current files:** root and backend Dockerfiles, frontend Dockerfile/configuration, `docker-compose.yml`, `.dockerignore` files, `.env.example`, and deployment documentation.
+- All three Python suites pass (108 backend, 5 fine-tuning, 9 eval); the standalone frontend production build and structural Compose/environment checks pass. Docker, Podman, and Hadolint are unavailable in this environment, so actual image builds and Compose CLI validation remain unverified.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
 
-1. Stop at Phase 9; start Phase 10 only when requested.
-2. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
+1. Have a Docker-capable environment build the backend and frontend images and run `docker compose config`/a local Compose smoke test; then verify the hosted targets using the deployment guide.
+2. Keep scope within Phase 10A until its container/deployment checks are reviewed. Run GPU training and evaluation later through Colab or Kaggle; do not download a large model locally.
 
 ## Known Bugs
 
@@ -150,7 +153,8 @@ Last updated: 2026-12-04
 - The legacy-schema migration test currently covers SQLite; a PostgreSQL migration has not been exercised.
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
-- Supabase versus SQLite deployment mode is not yet finalised for hosted demo use.
+- PostgreSQL/Supabase and hosted deployment are configured and documented but have not been exercised against a live database or hosting provider.
+- Docker, Podman, and Hadolint were unavailable for Phase 10A; actual container builds and daemon-backed Compose validation remain pending.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
 - Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
 - Phase 7A-7D dashboard features are implemented. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
@@ -166,9 +170,11 @@ Last updated: 2026-12-04
 - Use Groq/Gemini as the free-tier large-model providers.
 - Use ChromaDB plus BM25 and a reranker for hybrid RAG.
 - Use SQLite locally and support Supabase for hosted persistence.
+- Use a CPU-only Python 3.12 slim backend image; build the RAG index from repository data in the image build, and run API/background jobs as separate non-root containers.
+- Use a standalone Next.js production image; configure hosted deployments with secrets in platform settings, exact frontend CORS origins, and secure `SameSite=None` cookies across sites.
 - Use web chat and Gmail email; the demo must provide at least two channels.
 - Use Slack webhooks for escalation and error alerts.
-- Use Vercel for the frontend and Render or Docker-compatible free hosting for the backend.
+- Use Vercel for the frontend, Hugging Face Spaces Docker for the backend, and Supabase PostgreSQL for hosted persistence; select free tiers where available.
 - Fine-tuning will target a 1B-3B open-source model for route or tone classification.
 - Colab or Kaggle GPU training can run in parallel with implementation work.
 - Human edits, approvals, and rejections will be persisted as feedback.
@@ -177,49 +183,12 @@ Last updated: 2026-12-04
 - AI answers require citations or "I don't know".
 - Phase 4 chat is synchronous and unauthenticated; add authentication and abuse controls before public deployment.
 
-## Env Vars Needed
+## Environment Variables
 
-No real values should be placed in source control.
-
-| Variable | Purpose |
-|---|---|
-| `GROQ_API_KEY` | Groq model inference |
-| `GEMINI_API_KEY` | Gemini model fallback/inference |
-| `LLM_API_KEY` | Legacy/generic Groq key fallback |
-| `LLM_PROVIDER` | Selected provider: `groq` or `gemini` |
-| `LLM_MODEL` | Optional provider model override |
-| `RAG_MIN_SCORE` | Minimum cross-encoder score for answering (default `1.5`) |
-| `ROUTER_MODE` | `api` for Phase 4; `finetuned` is reserved for Phase 5 |
-| `REFUND_LIMIT_GBP` | Maximum amount allowed per automated refund |
-| `GROQ_INPUT_PRICE_PER_MILLION_USD` | Optional paid-equivalent input token price for API benchmark estimates |
-| `GROQ_OUTPUT_PRICE_PER_MILLION_USD` | Optional paid-equivalent output token price for API benchmark estimates |
-| `CHROMA_PATH` | Persistent ChromaDB and BM25 index directory |
-| `EMBEDDING_MODEL` | Sentence-transformer embedding model |
-| `SUPABASE_URL` | Hosted Supabase database/API URL |
-| `SUPABASE_ANON_KEY` | Supabase client access |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase administration; never expose to frontend |
-| `DATABASE_URL` | SQLite or PostgreSQL connection URL |
-| `SLACK_WEBHOOK_URL` | Escalation and error notifications |
-| `EMAIL_ADDRESS` | Gmail inbox and SMTP account |
-| `EMAIL_APP_PASSWORD` | Gmail app password; keep secret |
-| `EMAIL_POLL_INTERVAL_SECONDS` | Background email polling interval |
-| `JWT_SECRET` | HS256 signing secret; at least 32 bytes |
-| `JWT_ACCESS_TOKEN_MINUTES` | Operator access-token lifetime |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeded administrator login |
-| `AGENT_EMAIL` / `AGENT_PASSWORD` | Seeded agent login |
-| `AUTH_COOKIE_SECURE` | Require HTTPS for the auth cookie |
-| `AUTH_COOKIE_SAMESITE` | Cookie policy (`lax`, `strict`, or `none`) |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated browser frontend origins |
-| `REPORT_RECIPIENT` | Management email recipient for daily reports |
-| `REPORT_HOUR_UTC` | UTC hour (0-23) for the daily report scheduler |
-| `OUTBOX_MAX_ATTEMPTS` | Maximum delivery attempts per outbox item |
-| `OUTBOX_BASE_DELAY_SECONDS` | Initial retry backoff delay |
-| `OUTBOX_MAX_DELAY_SECONDS` | Maximum retry backoff delay |
-| `OUTBOX_WORKER_INTERVAL_SECONDS` | Background outbox worker interval |
-| `NEXT_PUBLIC_API_URL` | Browser-accessible FastAPI base URL |
-| `NEXT_PUBLIC_APP_URL` | Deployed dashboard URL |
-| `AUTH_SECRET` | Dashboard session/auth signing secret |
-| `ENVIRONMENT` | `development`, `test`, or `production` |
-| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins |
+The complete variable list and safe local defaults are maintained in
+[.env.example](../.env.example) and [frontend/.env.example](../frontend/.env.example).
+Never put real values in tracked examples. See [deploy.md](./deploy.md) for
+which variables belong in each deployment platform and how to configure the
+SQLite and PostgreSQL connection URLs.
 
 Do not add provider credentials or webhook URLs to commits, logs, screenshots, eval exports, or fine-tuning datasets.

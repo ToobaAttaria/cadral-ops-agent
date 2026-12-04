@@ -18,3 +18,4 @@ requests
 fpdf2
 groq
 google-generativeai
+psycopg2-binary

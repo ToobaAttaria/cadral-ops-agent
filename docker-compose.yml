@@ -1,0 +1,100 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    environment:
+      PORT: "7860"
+      ROUTER_MODE: api
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/cadral.db}
+      CHROMA_PATH: /app/chroma_db
+    ports:
+      - "${BACKEND_HOST_PORT:-8000}:7860"
+    volumes:
+      - cadral-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health', timeout=3).read()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    environment:
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "${FRONTEND_HOST_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  outbox-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    environment:
+      ROUTER_MODE: api
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/cadral.db}
+      CHROMA_PATH: /app/chroma_db
+    command: ["python", "-m", "backend.workers.outbox", "--loop"]
+    volumes:
+      - cadral-data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  report-scheduler:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    environment:
+      ROUTER_MODE: api
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/cadral.db}
+      CHROMA_PATH: /app/chroma_db
+    command: ["python", "-m", "backend.reports.daily", "--loop"]
+    volumes:
+      - cadral-data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  email-poller:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    environment:
+      ROUTER_MODE: api
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/cadral.db}
+      CHROMA_PATH: /app/chroma_db
+    command: ["python", "-m", "backend.channels.email_poll", "--loop"]
+    volumes:
+      - cadral-data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  cadral-data:

@@ -21,6 +21,7 @@ Deliverables: GitHub repo, live demo, 3-4 min demo video, short write-up.
 | Colors, fonts, UI components               | docs/design.md          |
 | Tables, columns, relations, seed data      | docs/database.md        |
 | API endpoints                              | docs/api.md             |
+| Docker and deployment steps                | docs/deploy.md          |
 | Agents, tools, RAG, feedback loop          | docs/agents.md          |
 | Detailed progress log, bugs, decisions     | docs/memory.md          |
 | Setup and run instructions                 | README.md               |
@@ -60,12 +61,15 @@ cadral-ops-agent/
 │   ├── tests/       (phase-focused backend tests, including Phase 7D analytics tests)
 │   ├── main.py
 │   ├── config.py
-│   └── seed.py
+│   ├── seed.py
+│   └── Dockerfile    (Python 3.12 slim backend image)
 ├── scripts/         (ingestion utilities and test-order listing)
 ├── frontend/        (Next.js + Tailwind public chat and protected dashboard)
 │   ├── app/         (chat, login, conversations, analytics charts)
 │   ├── components/  (role-aware dashboard navigation)
-│   └── lib/         (credentialed API client)
+│   ├── lib/         (credentialed API client)
+│   ├── Dockerfile   (standalone Next.js production image)
+│   └── .dockerignore
 ├── finetune/        (dataset, Colab notebook, benchmark, comparison)
 │   ├── data/        (generated JSONL classifier dataset)
 │   ├── results/     (API and Colab benchmark JSON)
@@ -75,6 +79,8 @@ cadral-ops-agent/
 │   └── results/
 ├── data/            (PDF sources/outputs, docs, web pages, CSVs)
 │   └── feedback/    (approved prompt rules; generated outputs are Git-ignored)
+├── Dockerfile       (Hugging Face Spaces backend image)
+├── .dockerignore
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
@@ -82,7 +88,7 @@ cadral-ops-agent/
 ```
 
 ## 4. Progress (UPDATE AFTER EVERY WORK SESSION)
-Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, Phase 7A authentication, Phase 7B conversations/live chat, Phase 7C traces/reply review, Phase 7D analytics, Phase 8 self-improving feedback, and Phase 9 evals/monitoring are implemented and validated.
+Overall: Phase 5 implementation assets are complete; user-run GPU training remains. Phase 6A web chat/email, Phase 6B Slack alerts/outbox retries, Phase 6C daily management reports, Phase 7A authentication, Phase 7B conversations/live chat, Phase 7C traces/reply review, Phase 7D analytics, Phase 8 self-improving feedback, and Phase 9 evals/monitoring are implemented and validated. Phase 10A Docker/deployment configuration and documentation are implemented; daemon-backed image and hosted deployment checks remain pending.
 
 - [x] Phase 0: Setup + Docs (repo, docs, Copilot, GitHub push)
 - [x] Phase 1: Database + Backend skeleton
@@ -95,12 +101,13 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 8: Self-improving loop
 - [x] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
+  - [x] Phase 10A: backend/frontend Dockerfiles, Compose services, environment examples, and deployment documentation
 
-Current phase: Phase 9 (evals and monitoring)
-Currently working on: Live evaluation uses the production AgentOrchestrator with its router, RAG-backed support agent, orders tools, and escalation agent, backed by a temporary seeded SQLite database and the configured local RAG index. Application settings are captured before switching to the temporary database working directory. Router and specialist exception fallbacks preserve a safe `fallback_reason` in the orchestration trace and eval case report. The runner creates a conversation on the first turn and reuses the generated ID for later cases sharing that conversation ID. Router responses allow 1024 output tokens, extract JSON from surrounding text, and retry once on invalid structured output. `--offline`, `--resume`, `--live-delay-seconds`, and `--limit N` are available. Backend (108), fine-tuning (5), and eval (9) suites pass from empty temporary working directories; offline eval previously passed 60/60.
+Current phase: Phase 10A (Docker and deployment configuration)
+Currently working on: Added Python 3.12 slim multi-stage backend images, including a root Dockerfile for Hugging Face Spaces; backend images build the CPU RAG index from tracked data and run as a non-root user. Added a standalone Next.js production image, Compose services for API/frontend/outbox/report scheduler/email poller, root/frontend Docker ignore rules, PostgreSQL driver support, API routing defaults, and complete environment/deployment guidance. `ROUTER_MODE=api` is set in deployed image/Compose configuration; local SQLite persistence and PostgreSQL/Supabase `DATABASE_URL` are documented. Backend health returns DB connectivity status.
 Last file touched: `docs/context.md`
-Next step: Keep scope in Phase 9. Run `--live --limit 5` with the configured provider and inspect per-case `fallback_reason` if any fallback remains; do not run the full live suite until that smoke test is reviewed. Do not inspect `.env`.
-Blockers / bugs: The current live provider path was not called during this fix; user reports a direct Groq call succeeds, but pipeline-side live behavior remains to be verified with the new safe fallback diagnostics. Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
+Next step: On a Docker-capable machine, build both images, validate the Compose configuration, and smoke-test local Compose; then validate the documented hosted deployment. Do not start Phase 10B or inspect `.env`.
+Blockers / bugs: Docker, Podman, and Hadolint are not installed here, so image builds and daemon-backed Compose validation could not be run. Structural Compose YAML/environment checks and the frontend standalone production build passed. Full backend (108), fine-tuning (5), and eval (9) suites passed from empty temporary working directories using the repository venv. The frontend build ran in an isolated temporary copy with environment files excluded. Production still requires user-provided provider/database credentials, a 32-byte `JWT_SECRET`, operator account variables, and the exact deployed frontend CORS origin; cross-site deployments require HTTPS with `AUTH_COOKIE_SECURE=true` and `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

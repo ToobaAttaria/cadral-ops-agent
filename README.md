@@ -191,54 +191,16 @@ The dashboard will normally run at `http://localhost:3000`; the API will run at 
 
 ## Environment Variables
 
-| Variable | Required | Purpose |
-|---|---:|---|
-| `GROQ_API_KEY` | For Groq | Large-model generation and fallback |
-| `GEMINI_API_KEY` | For Gemini | Gemini provider fallback |
-| `DATABASE_URL` | Yes | SQLite or PostgreSQL connection |
-| `SUPABASE_URL` | For Supabase | Hosted database/API URL |
-| `SUPABASE_ANON_KEY` | For Supabase | Browser-safe public access key |
-| `SUPABASE_SERVICE_ROLE_KEY` | For Supabase | Server-only key; never expose to frontend |
-| `SLACK_WEBHOOK_URL` | For alerts | Escalation and system error alerts |
-| `EMAIL_ADDRESS` | For Gmail intake/replies | Gmail account address |
-| `EMAIL_APP_PASSWORD` | For Gmail intake/replies | Gmail app password; keep secret |
-| `EMAIL_POLL_INTERVAL_SECONDS` | Optional | Background poll interval (default 60) |
-| `JWT_SECRET` | Yes | Random signing key (at least 32 bytes) |
-| `JWT_ACCESS_TOKEN_MINUTES` | Optional | Short-lived operator token duration (default 30) |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Yes | Provision the administrator account |
-| `AGENT_EMAIL` / `AGENT_PASSWORD` | Yes | Provision the agent account |
-| `AUTH_COOKIE_SECURE` | Production | Require HTTPS for the HttpOnly auth cookie |
-| `AUTH_COOKIE_SAMESITE` | Optional | Cookie SameSite policy; use `none` with secure cookies for cross-site deployment |
-| `NEXT_PUBLIC_API_URL` | Yes | Browser-accessible backend URL |
-| `NEXT_PUBLIC_APP_URL` | For deployment | Dashboard public URL |
-| `ENVIRONMENT` | Yes | `development`, `test`, or `production` |
-| `CORS_ALLOWED_ORIGINS` | Yes | Comma-separated frontend origins |
-| `ORDER_REFUND_LIMIT_GBP` | Yes | Maximum automatic refund in GBP |
-| `DAILY_REFUND_LIMIT_GBP` | Yes | Aggregate automatic refund limit |
-
-Keep `.env` out of Git. `.env.example` contains names only.
+The complete variable list and safe local defaults are in
+[.env.example](./.env.example). Keep `.env` out of Git and put production
+secrets only in the deployment platform's secret store. See
+[docs/deploy.md](./docs/deploy.md) for the variables required by each target.
 
 ## Run with Docker
 
-Build and start the local demo:
-
-```bash
-docker compose up --build
-```
-
-Common services:
-
-```text
-backend:  http://localhost:8000
-frontend: http://localhost:3000
-database: local SQLite volume or configured Supabase
-```
-
-Stop and remove containers:
-
-```bash
-docker compose down
-```
+Follow [docs/deploy.md](./docs/deploy.md) for local Docker Compose and hosted
+deployment steps. Compose starts the API, frontend, outbox worker, report
+scheduler, and email poller.
 
 ## Database Seed
 
