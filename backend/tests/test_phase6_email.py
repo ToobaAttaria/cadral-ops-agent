@@ -177,6 +177,63 @@ class PhaseSixEmailTests(unittest.TestCase):
         )
         imap_client.uid.assert_called_with("store", "41", "+FLAGS", "(\\Seen)")
 
+    def test_automated_and_bulk_emails_are_skipped_and_marked_seen(self):
+        filtered_messages = (
+            ("noreply@example.test", {}),
+            ("news@example.test", {"Precedence": "bulk"}),
+            ("news@example.test", {"List-Unsubscribe": "<mailto:leave@example.test>"}),
+        )
+        handler, calls = self._chat_handler()
+
+        with patch("backend.outbox.send_email") as send_email:
+            for index, (sender, headers) in enumerate(filtered_messages, start=1):
+                with self.subTest(sender=sender, headers=headers):
+                    message = EmailMessage()
+                    message["From"] = sender
+                    message["To"] = "support@example.test"
+                    message["Message-ID"] = f"<filtered-{index}@example.test>"
+                    message["Subject"] = "Automated message"
+                    for header, value in headers.items():
+                        message[header] = value
+                    message.set_content("This message must be ignored.")
+                    imap_client = self._imap_client(message.as_bytes())
+
+                    summary = email_poll.poll_once(
+                        chat_handler=handler,
+                        session_factory=self.session_factory,
+                        imap_factory=Mock(return_value=imap_client),
+                        sleep=lambda _delay: None,
+                    )
+
+                    self.assertEqual(summary.skipped, 1)
+                    self.assertEqual(summary.received, 1)
+                    imap_client.uid.assert_called_with(
+                        "store",
+                        "41",
+                        "+FLAGS",
+                        "(\\Seen)",
+                    )
+
+        self.assertEqual(calls, [])
+        send_email.assert_not_called()
+        self.assertEqual(
+            self.db.scalar(
+                select(func.count())
+                .select_from(Message)
+                .where(Message.role == "customer")
+            ),
+            0,
+        )
+
+    def test_application_lifespan_initializes_database_and_operator_users(self):
+        with (
+            patch("backend.main.initialize_database") as initialize_database,
+            patch("backend.main.seed_operator_users") as seed_operator_users,
+        ):
+            with TestClient(app):
+                initialize_database.assert_called_once_with()
+                seed_operator_users.assert_called_once_with()
+
     def test_transient_smtp_failure_is_queued_and_worker_retries(self):
         imap_client = self._imap_client(self._raw_email())
         handler, _calls = self._chat_handler()

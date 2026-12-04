@@ -15,6 +15,7 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string>();
   const [text, setText] = useState("");
+  const [email, setEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
 
@@ -50,7 +51,8 @@ export default function ChatPage() {
         {
           channel: "web",
           text: messageText,
-          conversation_id: conversationId
+          conversation_id: conversationId,
+          customer_email_or_id: email.trim() || undefined
         },
         (token) => {
           setMessages((current) =>
@@ -163,6 +165,15 @@ export default function ChatPage() {
         className="sticky bottom-0 border-t border-line bg-canvas py-4"
         onSubmit={handleSubmit}
       >
+        <input
+          className="mb-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink"
+          type="email"
+          placeholder="Your email (used at checkout)"
+          maxLength={255}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          disabled={isSending}
+        />
         <label className="sr-only" htmlFor="chat-message">
           Type your message
         </label>

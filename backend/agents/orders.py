@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.agents.memory import AgentMemory
+from backend.config import settings
 from backend.agents.tools import (
     ORDER_TOOL_SCHEMAS,
     OrderToolError,
@@ -36,13 +37,21 @@ REFUND_NEGATION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 REFUND_REQUEST_PATTERN = re.compile(
-    r"\b(?:(?:issue|process|request|want|need|get|give|send)\s+"
-    r"(?:me\s+)?(?:a\s+)?refund|refund\s+(?:me|my\s+order|the\s+order|this\s+order|"
-    r"order|for|CAD-UK-[0-9]{6})|"
+    r"\b(?:(?:issue|process|request|submit|want|need|get|give|send|"
+    r"would\s+like)\b[^.!?]{0,40}\brefund|"
+    r"refund\s+(?:me|my\s+order|the\s+order|this\s+order|order|for|on|"
+    r"request|£\s*\d+|GBP\s*\d+)|"
     r"(?:get|want|need)\s+(?:my\s+)?money\s+back)\b",
     re.IGNORECASE,
 )
 UPDATE_INTENT_PATTERN = re.compile(r"\b(update|change|correct|edit)\b", re.IGNORECASE)
+STATUS_UPDATE_PATTERN = re.compile(r"\bstatus\s+update\b", re.IGNORECASE)
+MISSING_UPDATE_VALUE_PATTERN = re.compile(
+    r"\b(?:have\s+not|haven't|has\s+not|hasn't|not)\s+"
+    r"(?:yet\s+)?(?:provided|supplied|given)\b|"
+    r"\bno\s+(?:new\s+)?(?:phone\s+number|number|address|value)\b",
+    re.IGNORECASE,
+)
 LOGGER = logging.getLogger(__name__)
 
 
@@ -99,12 +108,29 @@ class OrdersAgent:
         explicit_order_number = (
             order_match.group(1).upper() if order_match is not None else None
         )
+        if is_over_limit_refund_request(text):
+            return _safe_reply(
+                "I can't process a refund above the self-service limit of "
+                f"£{settings.refund_limit_gbp:.2f}.",
+                reason="The requested refund exceeds the configured self-service limit.",
+            )
         if memory.customer_id is None:
+            if REFUND_REQUEST_PATTERN.search(text):
+                return _safe_reply(
+                    "I can't look up or change an order until I verify ownership. "
+                    "Please provide the order number and the email address used "
+                    "at checkout.",
+                    reason="Order ownership must be verified before a refund request.",
+                )
             question = (
-                "Please provide the email address used at checkout so I can verify "
-                "that order."
+                "I can't look up or change an order until I verify ownership. "
+                "Please provide the email address used at checkout."
                 if explicit_order_number
-                else "Please provide your order number and the email address used at checkout."
+                else (
+                    "I can't look up or change an order until I verify ownership. "
+                    "Please provide your order number and the email address used "
+                    "at checkout."
+                )
             )
             return _safe_reply(
                 question,
@@ -115,6 +141,15 @@ class OrdersAgent:
         expected_tool = (
             _requested_tool(text) if explicit_order_number is not None else None
         )
+        if (
+            expected_tool == "update_order"
+            and MISSING_UPDATE_VALUE_PATTERN.search(text)
+        ):
+            return _safe_reply(
+                "What new value would you like applied to the order?",
+                reason="The requested order update is missing its new value.",
+                status="clarification",
+            )
         deterministic_selection = False
         try:
             response = (self.llm_client or LLMClient()).generate(
@@ -581,9 +616,20 @@ def _requested_tool(text: str) -> str:
         return "get_order_status"
     if REFUND_REQUEST_PATTERN.search(text):
         return "issue_refund"
+    if STATUS_UPDATE_PATTERN.search(text):
+        return "get_order_status"
     if UPDATE_INTENT_PATTERN.search(text):
         return "update_order"
     return "get_order_status"
+
+
+def is_over_limit_refund_request(text: str) -> bool:
+    amount = _refund_amount(text)
+    return (
+        _requested_tool(text) == "issue_refund"
+        and amount is not None
+        and amount > settings.refund_limit_gbp
+    )
 
 
 def _deterministic_tool_call(

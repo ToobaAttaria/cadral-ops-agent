@@ -14,7 +14,10 @@ replies before marking inbound mail read, and a database-backed worker retries
 delivery. Replies requiring human review remain pending and are not sent.
 
 The router returns `support`, `orders`, or `escalation`; confidence below 0.75
-and deterministic anger/fraud/legal/safety signals go to escalation. Support
+requests clarification unless a deterministic safety signal is present.
+High-confidence router-requested escalation is honored. Deterministic signals
+cover anger, legal threats, data/privacy breaches, identity theft, harassment,
+vulnerable customers, safety/fraud, and explicit requests for a human. Support
 uses the current message as the retrieval query while preserving conversation
 context for answer generation. RAG fallback reasons, provider/model, and token
 usage are included in the support trace. The orders LLM selects one function
@@ -222,7 +225,9 @@ Return only valid JSON matching the RouterOutput schema.
 - A rules/keyword precheck handles obvious escalation and forbidden action phrases.
 - The large API model is the fallback when the fine-tuned model is unavailable or the route confidence is below a configured threshold.
 - The fine-tuned model is not used for final answer generation or tool execution.
-- Route confidence below `0.75` routes to `needs_human`; explicit escalation phrases override model confidence.
+- Route confidence below `0.75` requests clarification; a router-requested
+  escalation at or above `0.75` is honored, and detected safety signals
+  override the router confidence.
 
 ### Rules
 
@@ -382,7 +387,11 @@ The agent says `"I don't know"` when any of these is true:
 - the answer would require an order, customer, or tool fact;
 - a RAG provider/index error prevents reliable retrieval.
 
-The threshold is validated by evals, not a single hard-coded demo result.
+The current cutoff is `RAG_MIN_SCORE=-7.0`. Local inspection found the five
+targeted relevant passages among the top results, with top reranker scores from
+-5.7429 to 0.6888; four unrelated probes scored -8.7443 to -11.0461. The
+cutoff remains subject to a separately authorized live evaluation; unrelated
+questions must continue to return `"I don't know"`.
 
 ## 6. Orders Agent
 

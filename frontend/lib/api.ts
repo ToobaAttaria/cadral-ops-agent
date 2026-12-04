@@ -362,6 +362,7 @@ export async function streamChatMessage(
     channel: "web";
     text: string;
     conversation_id?: string;
+    customer_email_or_id?: string;
   },
   onToken: (token: string) => void
 ): Promise<ChatStreamCompletion> {

@@ -159,8 +159,16 @@ class EvalRunnerTests(unittest.TestCase):
             "trace": {
                 "steps": [
                     {
+                        "agent": "router",
+                        "status": "success",
+                        "reason": "Support route.",
                         "provider": "groq",
                         "model": "mock-live-model",
+                    },
+                    {
+                        "agent": "support",
+                        "status": "fallback",
+                        "reason": "Top rerank score 1.2000 is below RAG_MIN_SCORE=1.5000.",
                     },
                 ],
                 "tool_calls": [],
@@ -202,6 +210,12 @@ class EvalRunnerTests(unittest.TestCase):
                 "type": "RouterError",
                 "message": "Router API request failed.",
             },
+        )
+        self.assertEqual(
+            prediction.diagnostics,
+            (
+                "support: Top rerank score 1.2000 is below RAG_MIN_SCORE=1.5000.",
+            ),
         )
         model.orchestrator_type.assert_called_once_with(
             db,
@@ -248,13 +262,50 @@ class EvalRunnerTests(unittest.TestCase):
             provider="groq",
             model="unknown",
             fallback_reason=reason,
+            diagnostics=(
+                "support: Top rerank score 1.2000 is below RAG_MIN_SCORE=1.5000.",
+            ),
         )
 
         result = grade_case(case, prediction)
 
         self.assertEqual(result["fallback_reason"], reason)
+        self.assertEqual(
+            result["diagnostics"],
+            [
+                "support: Top rerank score 1.2000 is below RAG_MIN_SCORE=1.5000."
+            ],
+        )
         self.assertIn(
             "LLMClientError: Groq request failed after 4 attempts.",
+            render_markdown(
+                {
+                    "run_id": "mock-run",
+                    "mode": "live",
+                    "status": "failed",
+                    "threshold_percent": 80.0,
+                    "metrics": {
+                        "request_count": 1,
+                        "conversation_count": 1,
+                        "route_accuracy_percent": 0.0,
+                        "tool_accuracy_percent": 100.0,
+                        "citation_rate_percent": None,
+                        "i_dont_know_correctness_percent": 100.0,
+                        "escalation_recall_percent": None,
+                        "overall_percent": 0.0,
+                        "average_latency_ms": 10.0,
+                        "p95_latency_ms": 10,
+                        "average_cost_per_request_usd": None,
+                        "average_cost_per_conversation_usd": None,
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                    },
+                    "cases": [result],
+                }
+            ),
+        )
+        self.assertIn(
+            "support: Top rerank score 1.2000 is below RAG_MIN_SCORE=1.5000.",
             render_markdown(
                 {
                     "run_id": "mock-run",

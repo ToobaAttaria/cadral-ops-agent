@@ -104,6 +104,7 @@ class Prediction:
     model: str
     parse_error: str | None = None
     fallback_reason: dict[str, Any] | None = None
+    diagnostics: tuple[str, ...] = ()
 
 
 class FixtureLLM:
@@ -401,6 +402,14 @@ class LivePipeline:
                     else None
                 ),
                 fallback_reason=result["trace"].get("fallback_reason"),
+                diagnostics=tuple(
+                    f"{step.get('agent', 'agent')}: "
+                    f"{_redact_generated_text(str(step['reason']))}"
+                    for step in traces
+                    if step.get("status")
+                    in {"fallback", "failed", "clarification", "human_review"}
+                    and step.get("reason")
+                ),
             )
         finally:
             db.close()
@@ -688,6 +697,7 @@ def grade_case(
         },
         "failures": failures,
         "fallback_reason": prediction.fallback_reason,
+        "diagnostics": list(prediction.diagnostics),
     }
 
 
@@ -1054,8 +1064,8 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Per-case results",
             "",
-            "| Case | Result | Route expected/actual | Tool expected/actual | Failures | Fallback reason |",
-            "| --- | --- | --- | --- | --- | --- |",
+            "| Case | Result | Route expected/actual | Tool expected/actual | Failures | Fallback reason | Diagnostics |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
         ]
     )
     for result in report["cases"]:
@@ -1065,11 +1075,13 @@ def render_markdown(report: dict[str, Any]) -> str:
         fallback_reason = _format_fallback_reason(
             result.get("fallback_reason")
         )
+        diagnostics = "; ".join(result.get("diagnostics", []))
+        diagnostics = diagnostics.replace("|", "\\|").replace("\n", " ")
         lines.append(
             f"| {result['case_id']} | {result['status'].upper()} | "
             f"{expected.get('route', '—')} / {actual.get('route', '—')} | "
             f"{expected.get('tool', '—')} / {actual.get('tool', '—')} | "
-            f"{failures} | {fallback_reason} |"
+            f"{failures} | {fallback_reason} | {diagnostics or '—'} |"
         )
     return "\n".join(lines) + "\n"
 

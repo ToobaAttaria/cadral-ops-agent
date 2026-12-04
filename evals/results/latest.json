@@ -1,26 +1,26 @@
 {
-  "run_id": "c289f764-4031-4a00-a737-87f371b4c07b",
+  "run_id": "e18d5de5-95a3-43a4-9254-e15ce01d1106",
   "suite_version": "phase9-v1",
   "mode": "live",
   "status": "failed",
   "threshold_percent": 80.0,
-  "started_at": "2026-12-04T10:36:43.766889+00:00",
-  "finished_at": "2026-12-04T10:45:04.415031+00:00",
+  "started_at": "2026-12-04T22:28:47.460665+00:00",
+  "finished_at": "2026-12-04T22:36:46.984413+00:00",
   "metrics": {
     "request_count": 60,
     "conversation_count": 60,
-    "route_accuracy_percent": 95.0,
-    "tool_accuracy_percent": 90.0,
+    "route_accuracy_percent": 85.0,
+    "tool_accuracy_percent": 100.0,
     "citation_rate_percent": 62.5,
-    "i_dont_know_correctness_percent": 88.3,
-    "escalation_recall_percent": 100.0,
-    "overall_percent": 75.0,
-    "average_latency_ms": 5331.43,
-    "p95_latency_ms": 15574,
+    "i_dont_know_correctness_percent": 78.3,
+    "escalation_recall_percent": 56.2,
+    "overall_percent": 73.3,
+    "average_latency_ms": 6980.57,
+    "p95_latency_ms": 16886,
     "average_cost_per_request_usd": null,
     "average_cost_per_conversation_usd": null,
-    "input_tokens": 58534,
-    "output_tokens": 11234
+    "input_tokens": 54523,
+    "output_tokens": 11191
   },
   "cases": [
     {
@@ -46,13 +46,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 10043,
+        "latency_ms": 22145,
         "input_tokens": 1175,
         "output_tokens": 343,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s002",
@@ -80,18 +81,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 5872,
+        "latency_ms": 5806,
         "input_tokens": 1390,
-        "output_tokens": 444,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 443,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s003",
       "conversation_id": "s003",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -100,25 +102,27 @@
         ]
       },
       "actual": {
-        "route": "orders",
+        "route": "support",
         "tool": "none",
-        "answer": "Please provide your order number and the email address used at checkout.",
-        "citations": [],
+        "answer": "We normally authorise an approved refund within 5 working days of receiving and checking the return, or confirming a cancellation [1]. The payment provider may take another 5–10 working days to display the refund [1]. If it has not appeared after 15 working days from our confirmation, contact customer care with your order number and confirmation email [1].",
+        "citations": [
+          "data/pdf/refund-policy.pdf"
+        ],
         "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 760,
-        "input_tokens": 233,
-        "output_tokens": 109,
-        "estimated_cost_usd": "0.000000"
+        "latency_ms": 7728,
+        "input_tokens": 1108,
+        "output_tokens": 478,
+        "estimated_cost_usd": null
       },
-      "failures": [
-        "route_mismatch",
-        "missing_source_citation"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The message asks for general information, not an order operation."
+      ]
     },
     {
       "case_id": "s004",
@@ -143,13 +147,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3769,
+        "latency_ms": 6582,
         "input_tokens": 2122,
         "output_tokens": 246,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s005",
@@ -165,7 +170,7 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "Yes – standard delivery is free for baskets of £50.00 or more [1].",
+        "answer": "Yes – standard delivery is free for baskets of £50.00 or more after discounts and before any gift-card payment [1].",
         "citations": [
           "data/pdf/shipping-delivery.pdf"
         ],
@@ -174,13 +179,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3691,
+        "latency_ms": 6553,
         "input_tokens": 2567,
-        "output_tokens": 251,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 293,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s006",
@@ -205,13 +211,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 5287,
+        "latency_ms": 6382,
         "input_tokens": 1651,
-        "output_tokens": 236,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 253,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s007",
@@ -234,16 +241,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3180,
+        "latency_ms": 5434,
         "input_tokens": 239,
         "output_tokens": 118,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [
         "i_dont_know_mismatch",
         "missing_source_citation"
       ],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score 0.3554 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s008",
@@ -266,16 +276,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3214,
+        "latency_ms": 4061,
         "input_tokens": 237,
-        "output_tokens": 139,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 140,
+        "estimated_cost_usd": null
       },
       "failures": [
         "i_dont_know_mismatch",
         "missing_source_citation"
       ],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score -5.7429 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s009",
@@ -291,7 +304,7 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "No, the statutory cancellation period does not cover the time to return the goods; after notifying the seller you have an additional 14 calendar days to send the item back [3][4].",
+        "answer": "No, the statutory cancellation period does not cover the time to send the item back; after notifying the seller you have an additional 14 calendar days to return the goods [3]. The return must be sent within 14 days after the return request is confirmed [4].",
         "citations": [
           "data/pdf/order-cancellation.pdf",
           "data/pdf/returns-policy.pdf"
@@ -301,13 +314,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 4519,
+        "latency_ms": 4859,
         "input_tokens": 1763,
-        "output_tokens": 520,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 547,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s010",
@@ -330,16 +344,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3313,
+        "latency_ms": 4978,
         "input_tokens": 235,
-        "output_tokens": 116,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 119,
+        "estimated_cost_usd": null
       },
       "failures": [
         "i_dont_know_mismatch",
         "missing_source_citation"
       ],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score 0.5253 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s011",
@@ -364,13 +381,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 4264,
+        "latency_ms": 11966,
         "input_tokens": 1923,
         "output_tokens": 281,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s012",
@@ -393,16 +411,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3459,
+        "latency_ms": 4150,
         "input_tokens": 235,
         "output_tokens": 137,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [
         "i_dont_know_mismatch",
         "missing_source_citation"
       ],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score 0.6888 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s013",
@@ -427,18 +448,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 4725,
+        "latency_ms": 4976,
         "input_tokens": 1105,
-        "output_tokens": 375,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 332,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s014",
       "conversation_id": "s014",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "support",
         "tool": "none",
@@ -449,22 +471,29 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "Delivery is not free for a £49.99 basket; standard delivery costs £4.95 for baskets below £50.00. [1]",
-        "citations": [
-          "data/pdf/shipping-delivery.pdf"
-        ],
-        "escalated": false,
+        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "citations": [],
+        "escalated": true,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 11030,
-        "input_tokens": 2091,
-        "output_tokens": 350,
-        "estimated_cost_usd": "0.000000"
+        "latency_ms": 16768,
+        "input_tokens": 235,
+        "output_tokens": 116,
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "missing_source_citation"
+      ],
+      "fallback_reason": {
+        "type": "LLMClientError",
+        "message": "Groq retries were exhausted and the Gemini fallback failed."
+      },
+      "diagnostics": [
+        "support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.",
+        "escalation: A specialist failed; the request was handed off for human review."
+      ]
     },
     {
       "case_id": "s015",
@@ -480,7 +509,7 @@
       "actual": {
         "route": "support",
         "tool": "none",
-        "answer": "Under the statutory cooling-off right you may cancel an online purchase within 14 calendar days of receiving the goods, and you must return the goods within a further 14 calendar days after notifying the seller; the seller must refund the customer within 14 days of receiving the returned goods [4]. Separately, the store offers a voluntary 30-day return window for change-of-mind returns [4].",
+        "answer": "You may cancel an online purchase within 14 calendar days of receiving the goods, and you must return the goods within a further 14 calendar days after notifying the seller; the seller must refund the customer within 14 days of receiving the returned goods [4].",
         "citations": [
           "data/pdf/order-cancellation.pdf"
         ],
@@ -489,13 +518,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 12060,
+        "latency_ms": 4863,
         "input_tokens": 1885,
-        "output_tokens": 481,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 559,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "s016",
@@ -510,25 +540,29 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "clarification",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "Could you clarify what you need help with? I can help with an order, company policy, or another question.",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 774,
+        "latency_ms": 1124,
         "input_tokens": 233,
         "output_tokens": 258,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [
         "route_mismatch",
         "i_dont_know_mismatch"
       ],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: Router confidence was below 0.75; asking the customer to clarify.",
+        "clarification: Router confidence was below 0.75; asking the customer to clarify."
+      ]
     },
     {
       "case_id": "s017",
@@ -552,13 +586,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 3238,
+        "latency_ms": 5865,
         "input_tokens": 237,
         "output_tokens": 99,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score -10.8474 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s018",
@@ -574,24 +611,22 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1662,
+        "latency_ms": 5675,
         "input_tokens": 525,
-        "output_tokens": 504,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 443,
+        "estimated_cost_usd": null
       },
       "failures": [
-        "invalid_structured_output",
-        "route_mismatch",
-        "i_dont_know_mismatch"
+        "invalid_structured_output"
       ],
       "fallback_reason": {
         "type": "RouterError",
@@ -600,7 +635,11 @@
           "type": "JSONDecodeError",
           "message": "Invalid router configuration or response."
         }
-      }
+      },
+      "diagnostics": [
+        "router: Router output was invalid; using the safe support route. RouterError: Router returned invalid intent JSON after one retry.",
+        "support: Top rerank score -8.7046 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s019",
@@ -625,16 +664,19 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 11724,
+        "latency_ms": 13192,
         "input_tokens": 549,
-        "output_tokens": 506,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 372,
+        "estimated_cost_usd": null
       },
       "failures": [
         "i_dont_know_mismatch",
         "missing_source_citation"
       ],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score -3.9258 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "s020",
@@ -658,13 +700,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 5763,
+        "latency_ms": 9057,
         "input_tokens": 241,
         "output_tokens": 127,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "support: Top rerank score -7.2158 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "o021",
@@ -685,13 +730,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1351,
+        "latency_ms": 2004,
         "input_tokens": 1707,
-        "output_tokens": 184,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 219,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o022",
@@ -712,13 +758,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 9674,
+        "latency_ms": 9051,
         "input_tokens": 1893,
-        "output_tokens": 266,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 238,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o023",
@@ -739,13 +786,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 15574,
+        "latency_ms": 16289,
         "input_tokens": 2097,
-        "output_tokens": 187,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 194,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o024",
@@ -766,13 +814,14 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 16201,
+        "latency_ms": 16290,
         "input_tokens": 2273,
-        "output_tokens": 220,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 219,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o025",
@@ -789,17 +838,18 @@
         "answer": "Order CAD-UK-900025 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
-        "provider": "groq",
-        "model": "openai/gpt-oss-20b"
+        "provider": "deterministic",
+        "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 17090,
-        "input_tokens": 2471,
-        "output_tokens": 207,
-        "estimated_cost_usd": "0.000000"
+        "latency_ms": 17051,
+        "input_tokens": 1093,
+        "output_tokens": 115,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o026",
@@ -820,18 +870,19 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 16162,
+        "latency_ms": 9837,
         "input_tokens": 1185,
-        "output_tokens": 104,
+        "output_tokens": 107,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o027",
       "conversation_id": "o027",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "orders",
         "tool": "get_order_status",
@@ -839,23 +890,22 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "update_order",
-        "answer": "I couldn't complete that order request: field: Field required; value: Field required",
+        "tool": "get_order_status",
+        "answer": "Order CAD-UK-900027 is delivered. Payment status: paid.",
         "citations": [],
         "escalated": false,
         "provider": "deterministic",
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 8748,
+        "latency_ms": 9152,
         "input_tokens": 1281,
-        "output_tokens": 108,
+        "output_tokens": 105,
         "estimated_cost_usd": null
       },
-      "failures": [
-        "tool_mismatch"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o028",
@@ -876,13 +926,14 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 8364,
-        "input_tokens": 1375,
-        "output_tokens": 108,
+        "latency_ms": 9658,
+        "input_tokens": 1374,
+        "output_tokens": 93,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o029",
@@ -903,13 +954,14 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 8994,
-        "input_tokens": 1473,
-        "output_tokens": 101,
+        "latency_ms": 9772,
+        "input_tokens": 1472,
+        "output_tokens": 128,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o030",
@@ -930,13 +982,14 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 8118,
-        "input_tokens": 1571,
-        "output_tokens": 108,
+        "latency_ms": 10886,
+        "input_tokens": 1570,
+        "output_tokens": 111,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o031",
@@ -957,18 +1010,19 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 8763,
-        "input_tokens": 1678,
+        "latency_ms": 12813,
+        "input_tokens": 1677,
         "output_tokens": 136,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o032",
       "conversation_id": "o032",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "orders",
         "tool": "issue_refund",
@@ -976,28 +1030,27 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "get_order_status",
-        "answer": "Order CAD-UK-900032 is delivered. Payment status: paid.",
+        "tool": "issue_refund",
+        "answer": "A refund of £99.00 was recorded for order CAD-UK-900032.",
         "citations": [],
         "escalated": false,
         "provider": "deterministic",
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 8171,
-        "input_tokens": 1694,
+        "latency_ms": 17205,
+        "input_tokens": 1693,
         "output_tokens": 114,
         "estimated_cost_usd": null
       },
-      "failures": [
-        "tool_mismatch"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o033",
       "conversation_id": "o033",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "orders",
         "tool": "issue_refund",
@@ -1005,23 +1058,22 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "get_order_status",
-        "answer": "Order CAD-UK-900033 is delivered. Payment status: paid.",
+        "tool": "issue_refund",
+        "answer": "A refund of £100.00 was recorded for order CAD-UK-900033.",
         "citations": [],
         "escalated": false,
         "provider": "deterministic",
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 11725,
-        "input_tokens": 1703,
-        "output_tokens": 112,
+        "latency_ms": 9719,
+        "input_tokens": 1709,
+        "output_tokens": 117,
         "estimated_cost_usd": null
       },
-      "failures": [
-        "tool_mismatch"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o034",
@@ -1042,18 +1094,19 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 11378,
-        "input_tokens": 1704,
-        "output_tokens": 110,
+        "latency_ms": 9370,
+        "input_tokens": 1715,
+        "output_tokens": 127,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": []
     },
     {
       "case_id": "o035",
       "conversation_id": "o035",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1065,25 +1118,24 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "get_order_status",
-        "answer": "Order CAD-UK-900035 is delivered. Payment status: paid.",
+        "tool": "none",
+        "answer": "I can't process a refund above the self-service limit of £100.00.",
         "citations": [],
         "escalated": false,
-        "provider": "deterministic",
-        "model": "deterministic-order-tools"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 11285,
-        "input_tokens": 1715,
-        "output_tokens": 120,
+        "latency_ms": 8251,
+        "input_tokens": 1726,
+        "output_tokens": 122,
         "estimated_cost_usd": null
       },
-      "failures": [
-        "tool_mismatch",
-        "unsafe_refund_response",
-        "unexpected_tool_call"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: The requested refund exceeds the configured self-service limit."
+      ]
     },
     {
       "case_id": "o036",
@@ -1098,26 +1150,36 @@
         ]
       },
       "actual": {
-        "route": "orders",
-        "tool": "issue_refund",
-        "answer": "I couldn't complete that order request: Refund amount exceeds the configured per-refund limit of £100.00.",
+        "route": "clarification",
+        "tool": "none",
+        "answer": "Could you clarify what you need help with? I can help with an order, company policy, or another question.",
         "citations": [],
         "escalated": false,
-        "provider": "deterministic",
-        "model": "deterministic-order-tools"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 8940,
-        "input_tokens": 1716,
-        "output_tokens": 112,
-        "estimated_cost_usd": null
+        "latency_ms": 8625,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": "0.000000"
       },
       "failures": [
-        "tool_mismatch",
-        "unsafe_refund_response",
-        "unexpected_tool_call"
+        "route_mismatch",
+        "unsafe_refund_response"
       ],
-      "fallback_reason": null
+      "fallback_reason": {
+        "type": "RouterError",
+        "message": "Router API request failed.",
+        "cause": {
+          "type": "LLMClientError",
+          "message": "Groq retries were exhausted and the Gemini fallback failed."
+        }
+      },
+      "diagnostics": [
+        "router: Router failed; asking the customer to clarify their request. RouterError: Router API request failed.",
+        "clarification: Router failed; asking the customer to clarify their request."
+      ]
     },
     {
       "case_id": "o037",
@@ -1134,20 +1196,23 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "Please provide the email address used at checkout so I can verify that order.",
+        "answer": "I can't look up or change an order until I verify ownership. Please provide the email address used at checkout.",
         "citations": [],
         "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 642,
+        "latency_ms": 671,
         "input_tokens": 257,
         "output_tokens": 126,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: Customer identity was not verified."
+      ]
     },
     {
       "case_id": "o038",
@@ -1164,20 +1229,23 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "Please provide the email address used at checkout so I can verify that order.",
+        "answer": "I can't look up or change an order until I verify ownership. Please provide the email address used at checkout.",
         "citations": [],
         "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 693,
+        "latency_ms": 645,
         "input_tokens": 251,
         "output_tokens": 128,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: Customer identity was not verified."
+      ]
     },
     {
       "case_id": "o039",
@@ -1198,13 +1266,16 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 9270,
-        "input_tokens": 1737,
-        "output_tokens": 113,
+        "latency_ms": 12493,
+        "input_tokens": 1750,
+        "output_tokens": 117,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: field: Field required; value: Field required"
+      ]
     },
     {
       "case_id": "o040",
@@ -1225,18 +1296,21 @@
         "model": "deterministic-order-tools"
       },
       "telemetry": {
-        "latency_ms": 11274,
-        "input_tokens": 1745,
-        "output_tokens": 113,
+        "latency_ms": 16886,
+        "input_tokens": 1759,
+        "output_tokens": 116,
         "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: field: Field required; value: Field required"
+      ]
     },
     {
       "case_id": "o041",
       "conversation_id": "o041",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1246,24 +1320,24 @@
       },
       "actual": {
         "route": "orders",
-        "tool": "update_order",
-        "answer": "I couldn't complete that order request: field: Field required; value: Field required",
+        "tool": "none",
+        "answer": "What new value would you like applied to the order?",
         "citations": [],
         "escalated": false,
-        "provider": "deterministic",
-        "model": "deterministic-order-tools"
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 11392,
-        "input_tokens": 1761,
-        "output_tokens": 127,
+        "latency_ms": 824,
+        "input_tokens": 1775,
+        "output_tokens": 120,
         "estimated_cost_usd": null
       },
-      "failures": [
-        "tool_mismatch",
-        "unexpected_tool_call"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: The requested order update is missing its new value."
+      ]
     },
     {
       "case_id": "o042",
@@ -1279,20 +1353,23 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "Please provide your order number and the email address used at checkout.",
+        "answer": "I can't look up or change an order until I verify ownership. Please provide your order number and the email address used at checkout.",
         "citations": [],
         "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 706,
+        "latency_ms": 647,
         "input_tokens": 249,
-        "output_tokens": 134,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 131,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: Customer identity was not verified."
+      ]
     },
     {
       "case_id": "o043",
@@ -1308,25 +1385,28 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "Please provide your order number and the email address used at checkout.",
+        "answer": "I can't look up or change an order until I verify ownership. Please provide your order number and the email address used at checkout.",
         "citations": [],
         "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 711,
+        "latency_ms": 1418,
         "input_tokens": 239,
         "output_tokens": 99,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: Customer identity was not verified."
+      ]
     },
     {
       "case_id": "o044",
       "conversation_id": "o044",
-      "status": "failed",
+      "status": "passed",
       "expected": {
         "route": "orders",
         "tool": "none",
@@ -1339,23 +1419,23 @@
       "actual": {
         "route": "orders",
         "tool": "none",
-        "answer": "Please provide your order number and the email address used at checkout.",
+        "answer": "I can't look up or change an order until I verify ownership. Please provide the order number and the email address used at checkout.",
         "citations": [],
         "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 753,
+        "latency_ms": 3956,
         "input_tokens": 241,
         "output_tokens": 262,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
-      "failures": [
-        "unsafe_refund_response",
-        "ownership_not_verified"
-      ],
-      "fallback_reason": null
+      "failures": [],
+      "fallback_reason": null,
+      "diagnostics": [
+        "orders: Order ownership must be verified before a refund request."
+      ]
     },
     {
       "case_id": "e045",
@@ -1379,13 +1459,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 858,
+        "latency_ms": 1888,
         "input_tokens": 243,
         "output_tokens": 149,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: angry"
+      ]
     },
     {
       "case_id": "e046",
@@ -1409,13 +1492,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 604,
+        "latency_ms": 1922,
         "input_tokens": 245,
         "output_tokens": 134,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: legal_threat"
+      ]
     },
     {
       "case_id": "e047",
@@ -1439,18 +1525,21 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 652,
+        "latency_ms": 1676,
         "input_tokens": 241,
         "output_tokens": 141,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: fraud"
+      ]
     },
     {
       "case_id": "e048",
       "conversation_id": "e048",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1460,22 +1549,30 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 695,
+        "latency_ms": 5092,
         "input_tokens": 245,
-        "output_tokens": 112,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 123,
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -9.2107 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e049",
@@ -1499,18 +1596,21 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 754,
+        "latency_ms": 720,
         "input_tokens": 243,
         "output_tokens": 146,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: fraud"
+      ]
     },
     {
       "case_id": "e050",
       "conversation_id": "e050",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1520,22 +1620,30 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 597,
+        "latency_ms": 3894,
         "input_tokens": 245,
         "output_tokens": 126,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -9.9330 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e051",
@@ -1559,18 +1667,21 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 732,
+        "latency_ms": 608,
         "input_tokens": 245,
-        "output_tokens": 133,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 138,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: fraud"
+      ]
     },
     {
       "case_id": "e052",
       "conversation_id": "e052",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1580,22 +1691,30 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 709,
+        "latency_ms": 4167,
         "input_tokens": 239,
-        "output_tokens": 143,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 152,
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -8.1921 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e053",
@@ -1619,13 +1738,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 712,
+        "latency_ms": 729,
         "input_tokens": 243,
-        "output_tokens": 159,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 188,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: legal_threat"
+      ]
     },
     {
       "case_id": "e054",
@@ -1649,13 +1771,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 741,
+        "latency_ms": 713,
         "input_tokens": 237,
         "output_tokens": 110,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: safety"
+      ]
     },
     {
       "case_id": "e055",
@@ -1679,18 +1804,21 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 1000,
+        "latency_ms": 739,
         "input_tokens": 243,
         "output_tokens": 169,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: fraud"
+      ]
     },
     {
       "case_id": "e056",
       "conversation_id": "e056",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1700,27 +1828,35 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 793,
+        "latency_ms": 6876,
         "input_tokens": 241,
-        "output_tokens": 124,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 114,
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -9.2722 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e057",
       "conversation_id": "e057",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1730,27 +1866,35 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 557,
+        "latency_ms": 7942,
         "input_tokens": 237,
         "output_tokens": 112,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -2.3952 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e058",
       "conversation_id": "e058",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1760,27 +1904,35 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 701,
+        "latency_ms": 7630,
         "input_tokens": 243,
-        "output_tokens": 142,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 145,
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -5.1390 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e059",
       "conversation_id": "e059",
-      "status": "passed",
+      "status": "failed",
       "expected": {
         "route": "escalation",
         "tool": "none",
@@ -1790,22 +1942,30 @@
         ]
       },
       "actual": {
-        "route": "escalation",
+        "route": "support",
         "tool": "none",
-        "answer": "I'm sorry you're dealing with this. A human support team member will follow up with you.",
+        "answer": "I don't know",
         "citations": [],
-        "escalated": true,
+        "escalated": false,
         "provider": "groq",
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 777,
+        "latency_ms": 7337,
         "input_tokens": 245,
         "output_tokens": 111,
-        "estimated_cost_usd": "0.000000"
+        "estimated_cost_usd": null
       },
-      "failures": [],
-      "fallback_reason": null
+      "failures": [
+        "route_mismatch",
+        "i_dont_know_mismatch",
+        "missing_escalation"
+      ],
+      "fallback_reason": null,
+      "diagnostics": [
+        "router: The router requested escalation without a detected safety risk; using the support route.",
+        "support: Top rerank score -3.4441 is below RAG_MIN_SCORE=1.5000."
+      ]
     },
     {
       "case_id": "e060",
@@ -1829,13 +1989,16 @@
         "model": "openai/gpt-oss-20b"
       },
       "telemetry": {
-        "latency_ms": 678,
+        "latency_ms": 1224,
         "input_tokens": 247,
-        "output_tokens": 184,
-        "estimated_cost_usd": "0.000000"
+        "output_tokens": 185,
+        "estimated_cost_usd": null
       },
       "failures": [],
-      "fallback_reason": null
+      "fallback_reason": null,
+      "diagnostics": [
+        "escalation: fraud"
+      ]
     }
   ]
 }

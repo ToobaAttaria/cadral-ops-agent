@@ -11,6 +11,7 @@ from backend.llm.client import (
     LLMClientError,
     LLMResponse,
     TokenUsage,
+    _LAST_REQUEST_STARTED,
     _RetryableProviderError,
 )
 from backend.rag.answer import answer_question
@@ -65,27 +66,31 @@ class PhaseThreeTests(unittest.TestCase):
         self.assertIsNone(result["model"])
         self.llm.generate.assert_not_called()
 
-    def test_relevant_score_below_old_threshold_is_answered_with_trace_metadata(self):
-        self.chunk["score"] = 1.9407
+    def test_relevant_negative_reranker_score_is_answered_with_trace_metadata(self):
+        self.chunk["score"] = -5.8549
         self.chunk["text"] = (
-            "You may return an eligible item within 30 calendar days after delivery."
+            "Contact customer care as soon as you discover damage and provide "
+            "the order number, affected product, and a short description."
         )
         self.llm.generate.return_value = LLMResponse(
-            text="You may return an eligible item within 30 calendar days after delivery [1].",
+            text=(
+                "Contact customer care promptly and include your order number, "
+                "the affected product, and a short description [1]."
+            ),
             tokens=TokenUsage(12, 9, 21),
             latency_ms=35,
             tool_calls=[],
             model="test-model",
             provider="groq",
         )
-        with patch.object(settings, "rag_min_score", 1.5):
+        with patch.object(settings, "rag_min_score", -7.0):
             result = answer_question(
-                "What is your return policy?",
+                "What should I do about damage to my delivery?",
                 retriever=FakeRetriever([self.chunk]),
                 llm_client=self.llm,
             )
 
-        self.assertIn("30 calendar days", result["answer"])
+        self.assertIn("Contact customer care", result["answer"])
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["provider"], "groq")
         self.assertEqual(result["model"], "test-model")
@@ -94,6 +99,21 @@ class PhaseThreeTests(unittest.TestCase):
             "Every factual sentence must end with an exact numeric citation",
             self.llm.generate.call_args.args[0][0]["content"],
         )
+
+    def test_unrelated_low_score_still_returns_unknown_without_calling_llm(self):
+        self.chunk["score"] = -11.0034
+        with patch.object(settings, "rag_min_score", -7.0):
+            result = answer_question(
+                "Who won the football match yesterday?",
+                retriever=FakeRetriever([self.chunk]),
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(result["answer"], "I don't know")
+        self.assertEqual(result["citations"], [])
+        self.assertEqual(result["status"], "fallback")
+        self.assertIn("below RAG_MIN_SCORE=-7.0000", result["reason"])
+        self.llm.generate.assert_not_called()
 
     def test_retrieval_query_can_exclude_memory_context(self):
         retriever = FakeRetriever([self.chunk])
@@ -329,12 +349,98 @@ class PhaseThreeTests(unittest.TestCase):
         with (
             patch.object(client, "_generate_groq", operation),
             patch("backend.llm.client.time.sleep") as sleep,
+            patch.object(settings, "llm_min_request_interval_seconds", 0.0),
         ):
             result = client.generate([{"role": "user", "content": "hello"}])
 
         self.assertEqual(result.text, "ok")
         self.assertEqual(operation.call_count, 4)
         self.assertEqual([call.args[0] for call in sleep.call_args_list], [1.0, 2.0, 4.0])
+
+    def test_llm_client_throttles_provider_request_starts(self):
+        client = object.__new__(LLMClient)
+        client.provider = "groq"
+        client.model = "test-model"
+        client.max_retries = 0
+        client.queue_failed_calls = False
+        operation = Mock(
+            return_value=("ok", TokenUsage(2, 1, 3), [])
+        )
+        with (
+            patch.dict(_LAST_REQUEST_STARTED, {}, clear=True),
+            patch.object(settings, "llm_min_request_interval_seconds", 1.0),
+            patch.object(settings, "llm_fallback_provider", ""),
+            patch.object(client, "_generate_groq", operation),
+            patch(
+                "backend.llm.client.time.monotonic",
+                side_effect=[100.0, 100.2, 101.0],
+            ),
+            patch("backend.llm.client.time.sleep") as sleep,
+        ):
+            client.generate([{"role": "user", "content": "first"}])
+            client.generate([{"role": "user", "content": "second"}])
+
+        self.assertEqual(operation.call_count, 2)
+        sleep.assert_called_once()
+        self.assertAlmostEqual(sleep.call_args.args[0], 0.8)
+
+    def test_groq_retries_exhausted_then_falls_back_to_gemini(self):
+        client = object.__new__(LLMClient)
+        client.provider = "groq"
+        client.model = "test-model"
+        client.max_retries = 1
+        client.queue_failed_calls = False
+        fallback_response = LLMResponse(
+            text="Gemini answer",
+            tokens=TokenUsage(7, 4, 11),
+            latency_ms=20,
+            tool_calls=[],
+            model="gemini-2.5-flash",
+            provider="gemini",
+        )
+        fallback_client = Mock()
+        fallback_client.generate.return_value = fallback_response
+        groq_request = Mock(side_effect=_RetryableProviderError("rate limited"))
+        messages = [{"role": "user", "content": "synthetic prompt"}]
+
+        with (
+            patch.object(settings, "llm_fallback_provider", "gemini"),
+            patch.object(settings, "gemini_api_key", "test-gemini-key"),
+            patch.object(settings, "llm_min_request_interval_seconds", 0.0),
+            patch.object(client, "_generate_groq", groq_request),
+            patch("backend.llm.client.time.sleep"),
+            patch(
+                "backend.llm.client.time.perf_counter",
+                side_effect=[10.0, 10.5],
+            ),
+            patch(
+                "backend.llm.client.LLMClient",
+                return_value=fallback_client,
+            ) as fallback_factory,
+        ):
+            result = client.generate(
+                messages,
+                temperature=0.0,
+                max_tokens=120,
+            )
+
+        self.assertEqual(groq_request.call_count, 2)
+        fallback_factory.assert_called_once_with(
+            provider="gemini",
+            model="gemini-2.5-flash",
+            queue_failed_calls=False,
+            max_retries=1,
+        )
+        fallback_client.generate.assert_called_once_with(
+            messages,
+            tools=None,
+            tool_choice=None,
+            temperature=0.0,
+            max_tokens=120,
+        )
+        self.assertEqual(result.provider, "gemini")
+        self.assertEqual(result.text, "Gemini answer")
+        self.assertEqual(result.latency_ms, 500)
 
     def test_llm_client_surfaces_exhausted_transient_failure(self):
         client = object.__new__(LLMClient)
@@ -346,11 +452,109 @@ class PhaseThreeTests(unittest.TestCase):
         with (
             patch.object(client, "_generate_groq", operation),
             patch("backend.llm.client.time.sleep"),
+            patch.object(settings, "llm_fallback_provider", ""),
+            patch.object(settings, "llm_min_request_interval_seconds", 0.0),
         ):
             with self.assertRaisesRegex(LLMClientError, "after 4 attempts"):
                 client.generate([{"role": "user", "content": "hello"}])
 
         self.assertEqual(operation.call_count, 4)
+
+    def test_exhausted_retry_logs_root_provider_error_type_without_message(self):
+        class ProviderRateLimit(RuntimeError):
+            pass
+
+        client = object.__new__(LLMClient)
+        client.provider = "groq"
+        client.model = "test-model"
+        client.max_retries = 0
+        client.queue_failed_calls = False
+        wrapped_error = _RetryableProviderError("sanitized provider failure")
+        wrapped_error.__cause__ = ProviderRateLimit("credential=do-not-log")
+
+        with (
+            patch.object(client, "_generate_groq", Mock(side_effect=wrapped_error)),
+            patch.object(settings, "llm_fallback_provider", ""),
+            patch.object(settings, "llm_min_request_interval_seconds", 0.0),
+            self.assertLogs("backend.llm.client", level="ERROR") as captured,
+        ):
+            with self.assertRaisesRegex(LLMClientError, "after 1 attempts"):
+                client.generate([{"role": "user", "content": "synthetic input"}])
+
+        logged = "\n".join(captured.output)
+        self.assertIn("ProviderRateLimit", logged)
+        self.assertNotIn("credential=do-not-log", logged)
+
+    def test_failed_gemini_fallback_logs_root_provider_error_type_safely(self):
+        class GeminiQuotaError(RuntimeError):
+            pass
+
+        client = object.__new__(LLMClient)
+        client.provider = "groq"
+        client.model = "test-model"
+        client.max_retries = 0
+        client.queue_failed_calls = False
+        groq_error = _RetryableProviderError("sanitized Groq failure")
+        gemini_error = _RetryableProviderError("sanitized Gemini failure")
+        gemini_error.__cause__ = GeminiQuotaError("api_key=do-not-log")
+        fallback_error = LLMClientError("Gemini request failed after retries.")
+        fallback_error.__cause__ = gemini_error
+        fallback_client = Mock()
+        fallback_client.generate.side_effect = fallback_error
+
+        with self.assertLogs("backend.llm.client", level="WARNING") as captured:
+            with (
+                patch.object(settings, "llm_fallback_provider", "gemini"),
+                patch.object(settings, "llm_min_request_interval_seconds", 0.0),
+                patch.object(client, "_generate_groq", Mock(side_effect=groq_error)),
+                patch(
+                    "backend.llm.client.LLMClient",
+                    return_value=fallback_client,
+                ),
+            ):
+                with self.assertRaisesRegex(
+                    LLMClientError,
+                    "Gemini fallback failed",
+                ):
+                    client.generate(
+                        [{"role": "user", "content": "synthetic input"}]
+                    )
+
+        logged = "\n".join(captured.output)
+        self.assertIn("GeminiQuotaError", logged)
+        self.assertNotIn("api_key=do-not-log", logged)
+
+    def test_gemini_fallback_failure_queues_the_original_request_once(self):
+        client = LLMClient(
+            provider="groq",
+            model="test-model",
+            api_key="test-groq-key",
+        )
+        messages = [{"role": "user", "content": "synthetic prompt"}]
+        with (
+            patch.object(settings, "llm_fallback_provider", "gemini"),
+            patch.object(settings, "gemini_api_key", ""),
+            patch.object(settings, "llm_min_request_interval_seconds", 0.0),
+            patch.object(
+                client,
+                "_generate_groq",
+                side_effect=_RetryableProviderError("rate limited"),
+            ),
+            patch("backend.llm.client.time.sleep"),
+            patch(
+                "backend.llm.client.LLMClient",
+                side_effect=LLMClientError("Set GEMINI_API_KEY to use Gemini."),
+            ),
+            patch("backend.outbox.queue_failed_llm_call", return_value="job-1") as queue,
+            patch("backend.outbox.send_alert") as alert,
+            self.assertRaisesRegex(LLMClientError, "Gemini fallback failed"),
+        ):
+            client.generate(messages)
+
+        queue.assert_called_once()
+        self.assertEqual(queue.call_args.kwargs["provider"], "groq")
+        self.assertEqual(queue.call_args.kwargs["messages"], messages)
+        alert.assert_called_once()
 
     def test_groq_function_call_is_returned_as_structured_arguments(self):
         client = LLMClient(provider="groq", model="test-model", api_key="test-key")

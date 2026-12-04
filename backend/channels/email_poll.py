@@ -51,6 +51,7 @@ class PollSummary:
     pending_human: int = 0
     deferred: int = 0
     failed: int = 0
+    skipped: int = 0
 
 
 class _HTMLTextParser(HTMLParser):
@@ -170,6 +171,37 @@ def _parse_email(raw_message: bytes) -> tuple[str, str, str, str]:
     if len(body) > MAX_EMAIL_BODY_CHARS:
         raise EmailPollError("Inbound email body exceeds the 10000-character limit")
     return message_id, sender, subject, body
+
+
+AUTOMATED_SENDER_MARKERS = (
+    "noreply",
+    "no-reply",
+    "no_reply",
+    "donotreply",
+    "do-not-reply",
+    "do_not_reply",
+    "mailer-daemon",
+    "postmaster",
+)
+BULK_PRECEDENCE_VALUES = {"bulk", "list", "junk"}
+
+
+def _is_automated_email(raw_message: bytes) -> bool:
+    message = email.message_from_bytes(raw_message, policy=policy.default)
+    sender = parseaddr(str(message.get("From", "")))[1].strip().lower()
+    local_part = sender.split("@", 1)[0]
+    if any(marker in local_part for marker in AUTOMATED_SENDER_MARKERS):
+        return True
+    auto_submitted = str(message.get("Auto-Submitted", "")).strip().lower()
+    if auto_submitted and auto_submitted != "no":
+        return True
+    precedence = str(message.get("Precedence", "")).strip().lower()
+    if precedence in BULK_PRECEDENCE_VALUES:
+        return True
+    return any(
+        message.get(header) is not None
+        for header in ("List-Unsubscribe", "List-Id", "X-Auto-Response-Suppress")
+    )
 
 
 def _fetch_raw_message(
@@ -296,9 +328,12 @@ def _process_message(
     session_factory: SessionFactory,
     sleep: Callable[[float], None],
 ) -> str:
-    message_id, sender, subject, body = _parse_email(
-        _fetch_raw_message(client, uid, sleep)
-    )
+    raw_message = _fetch_raw_message(client, uid, sleep)
+    if _is_automated_email(raw_message):
+        LOGGER.info("Skipping automated or bulk email (uid %s)", uid)
+        _mark_seen(client, uid, sleep)
+        return "skipped"
+    message_id, sender, subject, body = _parse_email(raw_message)
     try:
         result = chat_handler(
             channel="email",
@@ -410,7 +445,7 @@ def poll_once(
     except EmailPollError:
         _notify_imap_failure()
         raise
-    received = sent = queued = pending_human = deferred = failed = 0
+    received = sent = queued = pending_human = deferred = failed = skipped = 0
     try:
         _retry_imap(
             lambda: client.login(settings.email_address, settings.email_app_password),
@@ -463,6 +498,8 @@ def poll_once(
                 pending_human += 1
             elif outcome == "deferred":
                 deferred += 1
+            elif outcome == "skipped":
+                skipped += 1
     except EmailPollError:
         _notify_imap_failure()
         raise
@@ -475,6 +512,7 @@ def poll_once(
         pending_human=pending_human,
         deferred=deferred,
         failed=failed,
+        skipped=skipped,
     )
 
 

@@ -12,6 +12,29 @@ from backend.outbox import send_alert
 
 ESCALATION_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (
+        "identity_theft",
+        re.compile(
+            r"\b(?:identity theft|stolen identity|"
+            r"(?:using|used|stealing|stole)\s+(?:my|their|someone's)\s+identity|"
+            r"impersonat\w*)\b",
+            re.IGNORECASE,
+        ),
+        "critical",
+    ),
+    (
+        "data_breach",
+        re.compile(
+            r"\b(?:data breach|privacy incident|unauthori[sz]ed access|"
+            r"personal (?:data|information|records?)\b.{0,45}"
+            r"\b(?:leak(?:ed)?|expos(?:ed|ure)|disclos(?:ed|ure)|accessed)|"
+            r"(?:leak(?:ed)?|expos(?:ed|ure)|disclos(?:ed|ure)|accessed)"
+            r"\b.{0,45}\b(?:personal|customer|account)"
+            r"\s+(?:data|information|records?))\b",
+            re.IGNORECASE,
+        ),
+        "critical",
+    ),
+    (
         "fraud",
         re.compile(
             r"\b(fraud|scam|stolen|unauthori[sz]ed charge|chargeback|"
@@ -23,8 +46,8 @@ ESCALATION_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (
         "legal_threat",
         re.compile(
-            r"\b(sue|lawyer|solicitor|legal action|court|trading standards|"
-            r"report you to)\b",
+            r"\b(sue|lawyer|solicitor|legal action|legal counsel|legal advice|"
+            r"court|trading standards|ombudsman|report you to)\b",
             re.IGNORECASE,
         ),
         "high",
@@ -41,8 +64,41 @@ ESCALATION_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (
         "angry",
         re.compile(
-            r"\b(furious|outraged|unacceptable|appalling|disgusting|"
-            r"livid|threat(?:en|ening)|never buying from you again)\b",
+            r"\b(angry|furious|enraged|fed up|outraged|unacceptable|"
+            r"appalling|disgusting|livid|threat(?:en|ening)|"
+            r"never buying from you again)\b",
+            re.IGNORECASE,
+        ),
+        "high",
+    ),
+    (
+        "harassment",
+        re.compile(
+            r"\b(?:harass\w*|stalk\w*|repeated unwanted contact|"
+            r"threatening messages|targeted abuse)\b",
+            re.IGNORECASE,
+        ),
+        "high",
+    ),
+    (
+        "vulnerable_customer",
+        re.compile(
+            r"\b(?:vulnerable (?:adult|customer|person|relative)|"
+            r"(?:elderly|aging|ageing) (?:parent|relative|customer)|"
+            r"dementia|cognitive impairment|financial abuse|"
+            r"coerc(?:ion|ed)|exploitation)\b",
+            re.IGNORECASE,
+        ),
+        "high",
+    ),
+    (
+        "human_request",
+        re.compile(
+            r"\b(?:speak|talk|connect|transfer|put me through)\b.{0,50}"
+            r"\b(?:human|person|agent|representative|supervisor|manager)\b|"
+            r"\b(?:need|want|request|please).{0,40}"
+            r"\b(?:a human|a person|a live agent|a representative|"
+            r"a supervisor|a manager)\b",
             re.IGNORECASE,
         ),
         "high",

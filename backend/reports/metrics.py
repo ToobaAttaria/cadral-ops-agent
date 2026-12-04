@@ -54,12 +54,23 @@ def estimate_token_cost(
             continue
         provider = (provider_value or "unknown").lower()
         if provider == "groq":
-            total_cost += (
-                Decimal(input_tokens) * settings.groq_input_price_per_million_usd
-                + Decimal(output_tokens) * settings.groq_output_price_per_million_usd
-            ) / Decimal(1_000_000)
-        elif provider not in {"rules", "local"}:
+            input_price = settings.groq_input_price_per_million_usd
+            output_price = settings.groq_output_price_per_million_usd
+        elif provider == "gemini":
+            input_price = settings.gemini_input_price_per_million_usd
+            output_price = settings.gemini_output_price_per_million_usd
+        elif provider in {"rules", "local"}:
+            continue
+        else:
             unpriced_providers.add(provider)
+            continue
+        if input_price == 0 and output_price == 0:
+            unpriced_providers.add(provider)
+        else:
+            total_cost += (
+                Decimal(input_tokens) * input_price
+                + Decimal(output_tokens) * output_price
+            ) / Decimal(1_000_000)
     return (
         None if unpriced_providers else total_cost.quantize(Decimal("0.000001")),
         tuple(sorted(unpriced_providers)),
@@ -72,12 +83,8 @@ def estimate_token_cost_minor(
     output_tokens: int | None,
 ) -> int | None:
     provider_name = (provider or "unknown").lower()
-    if not (input_tokens or output_tokens) and provider_name not in {
-        "groq",
-        "rules",
-        "local",
-    }:
-        return None
+    if not (input_tokens or output_tokens):
+        return 0 if provider_name in {"rules", "local"} else None
     cost_usd, _ = estimate_token_cost(
         [(provider, input_tokens, output_tokens)]
     )

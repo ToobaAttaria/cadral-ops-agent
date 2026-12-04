@@ -1,4 +1,6 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,9 +23,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger("cadral")
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    initialize_database()
+    seed_operator_users()
+    logger.info("Database tables initialized")
+    yield
+
+
 app = FastAPI(
     title="Cadral AI Operations Agent",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -44,13 +56,6 @@ app.include_router(conversations_router)
 app.include_router(reviews_router)
 app.include_router(feedback_router)
 app.include_router(analytics_router)
-
-
-@app.on_event("startup")
-def create_database_tables() -> None:
-    initialize_database()
-    seed_operator_users()
-    logger.info("Database tables initialized")
 
 
 @app.get("/health")

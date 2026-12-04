@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import time
 import uuid
 from dataclasses import replace
@@ -15,7 +16,7 @@ from backend.agents.memory import (
     IncomingMessage,
     SharedMemory,
 )
-from backend.agents.orders import OrdersAgent
+from backend.agents.orders import OrdersAgent, is_over_limit_refund_request
 from backend.agents.router import (
     ROUTE_CONFIDENCE_THRESHOLD,
     RouteDecision,
@@ -42,6 +43,17 @@ from backend.reports.metrics import estimate_token_cost_minor
 
 
 LOGGER = logging.getLogger(__name__)
+ORDER_NUMBER_PATTERN = re.compile(r"\bCAD-UK-[0-9]{6}\b", re.IGNORECASE)
+ORDER_OPERATION_PATTERN = re.compile(
+    r"\b(?:request|submit|issue|process|want|need)\b[^.!?]{0,40}\brefund\b|"
+    r"\brefund\s+me\b|"
+    r"\b(?:cancel|change|update)\s+(?:my\s+)?"
+    r"(?:order|purchase|delivery|address|contact|phone)\b|"
+    r"\b(?:check|track|find|look\s+up)\s+(?:the\s+)?"
+    r"(?:status|order|package|tracking)\b|"
+    r"\b(?:where\s+is|has)\s+my\s+(?:order|package)\b",
+    re.IGNORECASE,
+)
 
 
 class AgentOrchestrator:
@@ -94,7 +106,7 @@ class AgentOrchestrator:
             router_result = self.router.route(text, incoming.memory)
             decision = router_result.decision
             risk_signal = detect_escalation(text)
-            route, route_reason, priority = _select_route(decision, risk_signal)
+            route, route_reason, priority = _select_route(decision, risk_signal, text)
             response = router_result.response
             _finish_trace(
                 router_trace,
@@ -110,8 +122,26 @@ class AgentOrchestrator:
             fallback_reason = _fallback_reason(error)
             decision = None
             risk_signal = detect_escalation(text)
-            route = "escalation"
-            route_reason = "Router failed; handing off for human review."
+            malformed_router_output = "invalid intent JSON" in str(error)
+            over_limit_refund = is_over_limit_refund_request(text)
+            route = (
+                "escalation"
+                if risk_signal
+                else "orders"
+                if over_limit_refund
+                else "support"
+                if malformed_router_output
+                else "clarification"
+            )
+            route_reason = (
+                "Router failed; handing off because a safety risk was detected."
+                if risk_signal
+                else "Router failed; applying the deterministic over-limit refund refusal."
+                if over_limit_refund
+                else "Router output was invalid; using the safe support route."
+                if malformed_router_output
+                else "Router failed; asking the customer to clarify their request."
+            )
             priority = risk_signal.priority if risk_signal else "normal"
             _finish_trace(
                 router_trace,
@@ -158,6 +188,19 @@ class AgentOrchestrator:
                     message=incoming.message,
                     trace=specialist_trace,
                 )
+            elif route == "clarification":
+                result = {
+                    "answer": (
+                        "Could you clarify what you need help with? I can help "
+                        "with an order, company policy, or another question."
+                    ),
+                    "citations": [],
+                    "confidence": decision.confidence if decision else 0.0,
+                    "status": "clarification",
+                    "reason": route_reason,
+                    "tokens": {"prompt": 0, "completion": 0, "total": 0},
+                    "latency_ms": _elapsed_ms(specialist_started_at),
+                }
             else:
                 result, escalation_row = EscalationAgent(self.db).reply(
                     text=text,
@@ -458,6 +501,7 @@ def handle_message(
 def _select_route(
     decision: RouteDecision,
     risk_signal: EscalationSignal | None,
+    text: str,
 ) -> tuple[str, str, str]:
     if risk_signal is not None:
         return (
@@ -465,10 +509,38 @@ def _select_route(
             f"Safety override: {risk_signal.reason}.",
             risk_signal.priority,
         )
+    if is_over_limit_refund_request(text):
+        return (
+            "orders",
+            "Deterministic safety rule: the requested refund exceeds the self-service limit.",
+            "normal",
+        )
+    if decision.intent == "escalation":
+        if decision.confidence >= ROUTE_CONFIDENCE_THRESHOLD:
+            return (
+                "escalation",
+                "The router requested escalation with sufficient confidence.",
+                "high",
+            )
+        return (
+            "clarification",
+            "Router confidence was too low to escalate; asking the customer to clarify.",
+            "normal",
+        )
     if decision.confidence < ROUTE_CONFIDENCE_THRESHOLD:
         return (
-            "escalation",
-            "Router confidence was below 0.75; handing off for human review.",
+            "clarification",
+            "Router confidence was below 0.75; asking the customer to clarify.",
+            "normal",
+        )
+    if (
+        decision.intent == "orders"
+        and not ORDER_NUMBER_PATTERN.search(text)
+        and not ORDER_OPERATION_PATTERN.search(text)
+    ):
+        return (
+            "support",
+            "The message asks for general information, not an order operation.",
             "normal",
         )
     return decision.intent, decision.reason, "normal"
@@ -517,6 +589,8 @@ def _finish_specialist_trace(
     trace.status = (
         "human_review"
         if status == "needs_human"
+        else "clarification"
+        if status == "clarification"
         else "fallback"
         if status == "fallback"
         else "success"

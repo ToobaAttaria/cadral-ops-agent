@@ -158,6 +158,11 @@ flowchart LR
 - Uses a fine-tuned 1B-3B model only for a constrained classification/tone task when validated.
 - Falls back to a Groq or Gemini model or a deterministic rule set on provider failure.
 - Emits an explicit route, confidence, and reason.
+- [LLMClient](../backend/llm/client.py) spaces request starts by provider
+  (one second by default), retries transient failures with bounded exponential
+  backoff, and tries Gemini after Groq retries are exhausted. The same prompt,
+  conversation context, and tool schemas are sent to Gemini; this is an
+  intentional cross-provider data transfer and must be disclosed to users.
 
 ### Support Specialist
 

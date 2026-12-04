@@ -57,6 +57,8 @@ class PhaseSixBOutboxTests(unittest.TestCase):
             groq_api_key="test-only-key",
             llm_api_key="",
             gemini_api_key="",
+            llm_fallback_provider="",
+            llm_min_request_interval_seconds=0.0,
             outbox_max_attempts=3,
             outbox_base_delay_seconds=1.0,
             outbox_max_delay_seconds=30.0,

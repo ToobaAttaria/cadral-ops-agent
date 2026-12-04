@@ -1,8 +1,9 @@
 import json
 import logging
+import threading
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from groq import APIConnectionError, APIStatusError, Groq
@@ -16,6 +17,8 @@ LOGGER = logging.getLogger(__name__)
 MAX_RETRIES = 3
 INITIAL_BACKOFF_SECONDS = 1.0
 MAX_BACKOFF_SECONDS = 10.0
+_REQUEST_THROTTLE_LOCK = threading.Lock()
+_LAST_REQUEST_STARTED: dict[str, float] = {}
 DEFAULT_MODELS = {
     "groq": "llama-3.3-70b-versatile",
     "gemini": "gemini-2.5-flash",
@@ -59,6 +62,32 @@ class LLMResponse:
     tool_calls: list[ToolCall]
     model: str
     provider: str
+
+
+def _throttle_request(provider: str, minimum_interval: float) -> None:
+    if minimum_interval <= 0:
+        return
+    with _REQUEST_THROTTLE_LOCK:
+        now = time.monotonic()
+        last_started = _LAST_REQUEST_STARTED.get(provider)
+        if last_started is not None:
+            delay = minimum_interval - (now - last_started)
+            if delay > 0:
+                time.sleep(delay)
+                now = time.monotonic()
+        _LAST_REQUEST_STARTED[provider] = now
+
+
+def _root_provider_error_type(error: BaseException) -> str:
+    current = error
+    seen: set[int] = set()
+    while id(current) not in seen:
+        seen.add(id(current))
+        cause = current.__cause__ or current.__context__
+        if cause is None:
+            return type(current).__name__
+        current = cause
+    return type(current).__name__
 
 
 class LLMClient:
@@ -147,6 +176,10 @@ class LLMClient:
         started_at = time.perf_counter()
         for attempt in range(self.max_retries + 1):
             try:
+                _throttle_request(
+                    self.provider,
+                    settings.llm_min_request_interval_seconds,
+                )
                 if self.provider == "groq":
                     text, usage, tool_calls = self._generate_groq(
                         messages, tools, tool_choice, temperature, max_tokens
@@ -164,7 +197,31 @@ class LLMClient:
                     provider=self.provider,
                 )
             except _RetryableProviderError as error:
+                provider_error_type = _root_provider_error_type(error)
                 if attempt == self.max_retries:
+                    LOGGER.error(
+                        "%s retries exhausted; underlying provider error type: %s.",
+                        self.provider,
+                        provider_error_type,
+                        extra={
+                            "provider": self.provider,
+                            "provider_error_type": provider_error_type,
+                            "attempts": attempt + 1,
+                        },
+                    )
+                    if (
+                        self.provider == "groq"
+                        and settings.llm_fallback_provider == "gemini"
+                    ):
+                        return self._generate_gemini_fallback(
+                            messages=messages,
+                            tools=tools,
+                            tool_choice=tool_choice,
+                            temperature=temperature,
+                            max_tokens=max_tokens,
+                            groq_error=error,
+                            started_at=started_at,
+                        )
                     self._record_failed_request(
                         messages=messages,
                         tools=tools,
@@ -181,11 +238,18 @@ class LLMClient:
                     MAX_BACKOFF_SECONDS,
                 )
                 LOGGER.warning(
-                    "%s request failed transiently; retry %d/%d in %.1f seconds",
+                    "%s request failed transiently with provider error type %s; "
+                    "retry %d/%d in %.1f seconds",
                     self.provider,
+                    provider_error_type,
                     attempt + 1,
                     self.max_retries,
                     delay,
+                    extra={
+                        "provider": self.provider,
+                        "provider_error_type": provider_error_type,
+                        "attempt": attempt + 1,
+                    },
                 )
                 time.sleep(delay)
             except LLMClientError:
@@ -200,6 +264,68 @@ class LLMClient:
                 raise
 
         raise LLMClientError(f"{self.provider} request failed.")
+
+    def _generate_gemini_fallback(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
+        tool_choice: str | dict[str, Any] | None,
+        temperature: float | None,
+        max_tokens: int | None,
+        groq_error: _RetryableProviderError,
+        started_at: float,
+    ) -> LLMResponse:
+        groq_error_type = _root_provider_error_type(groq_error)
+        LOGGER.warning(
+            "Groq retries exhausted after provider error type %s; "
+            "retrying the request with Gemini.",
+            groq_error_type,
+            extra={
+                "model": DEFAULT_MODELS["gemini"],
+                "provider_error_type": groq_error_type,
+            },
+        )
+        try:
+            fallback_client = LLMClient(
+                provider="gemini",
+                model=DEFAULT_MODELS["gemini"],
+                queue_failed_calls=False,
+                max_retries=self.max_retries,
+            )
+            response = fallback_client.generate(
+                messages,
+                tools=tools,
+                tool_choice=tool_choice,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+            return replace(
+                response,
+                latency_ms=round((time.perf_counter() - started_at) * 1000),
+            )
+        except (LLMClientError, ValueError) as fallback_error:
+            fallback_error_type = _root_provider_error_type(fallback_error)
+            LOGGER.warning(
+                "Gemini fallback failed after Groq retries; underlying provider "
+                "error type: %s.",
+                fallback_error_type,
+                extra={
+                    "error_type": type(fallback_error).__name__,
+                    "provider_error_type": fallback_error_type,
+                },
+            )
+            self._record_failed_request(
+                messages=messages,
+                tools=tools,
+                tool_choice=tool_choice,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                error_type="fallback_exhausted",
+            )
+            raise LLMClientError(
+                "Groq retries were exhausted and the Gemini fallback failed."
+            ) from groq_error
 
     def _record_failed_request(
         self,

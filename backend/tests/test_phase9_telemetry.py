@@ -115,8 +115,33 @@ class PhaseNineTelemetryTests(unittest.TestCase):
 
     def test_unpriced_requests_remain_unavailable_instead_of_costing_zero(self) -> None:
         self.assertIsNone(estimate_token_cost_minor("gemini", 100, 200))
+        with patch.object(
+            settings,
+            "groq_input_price_per_million_usd",
+            Decimal("0"),
+        ), patch.object(
+            settings,
+            "groq_output_price_per_million_usd",
+            Decimal("0"),
+        ):
+            self.assertIsNone(estimate_token_cost_minor("groq", 100, 200))
         self.assertIsNone(estimate_token_cost_minor(None, None, None))
         self.assertEqual(estimate_token_cost_minor("rules", None, None), 0)
+
+    def test_configured_gemini_prices_are_used_for_estimates(self) -> None:
+        with patch.object(
+            settings,
+            "gemini_input_price_per_million_usd",
+            Decimal("1"),
+        ), patch.object(
+            settings,
+            "gemini_output_price_per_million_usd",
+            Decimal("2"),
+        ):
+            self.assertEqual(
+                estimate_token_cost_minor("gemini", 100_000, 200_000),
+                50,
+            )
 
     def test_cost_availability_migration_is_safe_for_existing_rows(self) -> None:
         engine = create_engine("sqlite://")

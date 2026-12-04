@@ -1,6 +1,7 @@
 from decimal import Decimal
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,9 +13,11 @@ class Settings(BaseSettings):
     llm_provider: str = "groq"
     llm_model: str = ""
     llm_timeout_seconds: float = 30.0
+    llm_fallback_provider: Literal["", "gemini"] = "gemini"
+    llm_min_request_interval_seconds: float = Field(default=1.0, ge=0)
     router_mode: Literal["api", "finetuned"] = "api"
     refund_limit_gbp: Decimal = Decimal("100.00")
-    rag_min_score: float = 1.5
+    rag_min_score: float = -7.0
     chroma_path: str = "./chroma_db"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     email_address: str = ""
@@ -24,6 +27,8 @@ class Settings(BaseSettings):
     report_hour_utc: int = 8
     groq_input_price_per_million_usd: Decimal = Decimal("0")
     groq_output_price_per_million_usd: Decimal = Decimal("0")
+    gemini_input_price_per_million_usd: Decimal = Decimal("0")
+    gemini_output_price_per_million_usd: Decimal = Decimal("0")
     slack_webhook_url: str = ""
     outbox_max_attempts: int = 4
     outbox_base_delay_seconds: float = 1.0
