@@ -12,10 +12,17 @@ from backend.db.migrations.phase9_trace_cost_availability import upgrade as upgr
 from backend.db.models import Base
 
 
+def normalize_database_url(database_url: str) -> str:
+    for scheme in ("postgresql://", "postgres://"):
+        if database_url.startswith(scheme):
+            return "postgresql+psycopg2://" + database_url[len(scheme) :]
+    return database_url
+
+
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 
 engine = create_engine(
-    settings.database_url,
+    normalize_database_url(settings.database_url),
     connect_args=connect_args,
     pool_pre_ping=True,
 )

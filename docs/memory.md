@@ -4,6 +4,8 @@ Last updated: 2026-12-04
 
 ## Completed
 
+- Normalized PostgreSQL database URL schemes before SQLAlchemy engine creation: `postgresql://` and `postgres://` now use the installed `psycopg2` dialect while SQLite and already-qualified URLs remain unchanged. Added a unit test for both aliases and unchanged schemes; it uses URL strings only and opens no database connection.
+- Validation from separate empty temporary working directories with `.\.venv\Scripts\python.exe`: all 109 backend tests, 5 fine-tuning tests, and 9 eval tests pass. No live database was contacted, and no `.env` file or secret was read, printed, or logged.
 - Implemented Phase 10A containerization and deployment configuration: added Python 3.12 slim multi-stage backend images (including a root Dockerfile for Hugging Face Spaces), CPU-only dependencies, build-time RAG indexing from tracked `data/`, non-root runtime users, and a standalone Next.js production image. Added Compose services for the API, frontend, outbox worker, report scheduler, and email poller, plus Docker ignore rules excluding secrets, generated indexes/data, model files, and unrelated build inputs.
 - Added PostgreSQL support through `psycopg2-binary`; configured Compose and image defaults to use `ROUTER_MODE=api`, SQLite persistence locally, and a configurable `PORT` defaulting to 7860. Expanded `.env.example`, added `docs/deploy.md` with local Compose, Hugging Face Spaces, Vercel, Supabase, CORS, and cross-site cookie steps, and linked it from the README.
 - Phase 10A validation: all 108 backend, 5 fine-tuning, and 9 eval `unittest` tests pass from separate empty temporary working directories with `.\.venv\Scripts\python.exe`. The standalone frontend production build passed from a temporary source copy that excluded environment files; Compose YAML and required services/environment variables were parsed and checked with PyYAML; `git diff --check` passes. The first attempted runner returned `No module named pytest`; repository tests use `unittest`, and the correct suites passed. Docker, Podman, and Hadolint are not installed, so Docker image builds and `docker compose config` could not be run. No `.env` or secret was read, printed, or logged.
@@ -137,7 +139,7 @@ Last updated: 2026-12-04
 
 - **Current phase:** Phase 10A implementation complete; Docker-daemon and hosted deployment verification remain pending.
 - **Current files:** root and backend Dockerfiles, frontend Dockerfile/configuration, `docker-compose.yml`, `.dockerignore` files, `.env.example`, and deployment documentation.
-- All three Python suites pass (108 backend, 5 fine-tuning, 9 eval); the standalone frontend production build and structural Compose/environment checks pass. Docker, Podman, and Hadolint are unavailable in this environment, so actual image builds and Compose CLI validation remain unverified.
+- All three Python suites pass (109 backend, 5 fine-tuning, 9 eval); the standalone frontend production build and structural Compose/environment checks pass. Docker, Podman, and Hadolint are unavailable in this environment, so actual image builds and Compose CLI validation remain unverified.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
