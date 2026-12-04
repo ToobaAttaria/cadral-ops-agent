@@ -32,7 +32,7 @@ Quick rule: before any task, read context.md + memory.md + the file that matches
 ```
 cadral-ops-agent/
 ├── .github/copilot-instructions.md
-├── docs/            (all md files above)
+├── docs/            (project docs, including STATUS.md audit report)
 ├── backend/         (FastAPI skeleton, db models, seed)
 │   ├── api/         (public chat and protected operator endpoints)
 │   │   ├── auth.py  (Phase 7A login, logout, and current-user routes)
@@ -103,11 +103,11 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [ ] Phase 10: Docker + Deploy + Submission
   - [x] Phase 10A: backend/frontend Dockerfiles, Compose services, environment examples, and deployment documentation
 
-Current phase: Phase 10A (Docker and deployment configuration)
-Currently working on: Added Python 3.12 slim multi-stage backend images, including a root Dockerfile for Hugging Face Spaces; backend images build the CPU RAG index from tracked data and run as a non-root user. Added a standalone Next.js production image, Compose services for API/frontend/outbox/report scheduler/email poller, root/frontend Docker ignore rules, PostgreSQL driver support, API routing defaults, and complete environment/deployment guidance. `ROUTER_MODE=api` is set in deployed image/Compose configuration; local SQLite persistence and PostgreSQL/Supabase `DATABASE_URL` are documented. SQLAlchemy database URLs using `postgresql://` or `postgres://` are normalized to the installed `psycopg2` dialect before engine creation; the normalization unit test uses no real DB. Backend health returns DB connectivity status.
-Last file touched: `docs/context.md`
-Next step: On a Docker-capable machine, build both images, validate the Compose configuration, and smoke-test local Compose; then validate the documented hosted deployment. Do not start Phase 10B or inspect `.env`.
-Blockers / bugs: Docker, Podman, and Hadolint are not installed here, so image builds and daemon-backed Compose validation could not be run. Structural Compose YAML/environment checks and the frontend standalone production build passed. Full backend (109), fine-tuning (5), and eval (9) suites passed from empty temporary working directories using the repository venv. The frontend build ran in an isolated temporary copy with environment files excluded. No live PostgreSQL database was contacted. Production still requires user-provided provider/database credentials, a 32-byte `JWT_SECRET`, operator account variables, and the exact deployed frontend CORS origin; cross-site deployments require HTTPS with `AUTH_COOKIE_SECURE=true` and `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
+Current phase: User-requested assessment Phase 1 (read-only audit) complete; assessment Phase 2 has not started.
+Currently working on: Created `docs/STATUS.md` with requirement-by-requirement evidence. Read `docs/task.md` because no assessment PDF exists under `docs/`. Audited current source, test results, deployment configuration, stored evaluation/fine-tuning reports, and existing worktree changes. No implementation fixes or service startup were performed.
+Last file touched: `docs/STATUS.md`, `docs/context.md`, and `docs/memory.md`
+Next step: Review `docs/STATUS.md`; proceed to Phase 2 fixes one issue at a time only after review. Ask before Docker Compose startup/rebuild because the Compose file starts email/report services. Do not read `.env`.
+Blockers / bugs: The isolated Python 3.12 suite passed 123 tests; frontend lint passed. The pytest run emitted FastAPI `on_event` deprecation warnings. Current audit found low-confidence routes escalate instead of clarifying, fine-tuned routing is reserved, current stored live eval is 75% against an 80% threshold, default Groq cost configuration is zero and Gemini pricing is not configured, automated-email filtering lacks focused tests, and live provider/database/SMTP/Slack/Docker/hosting behavior remains unverified. Existing uncommitted changes were present in `backend/channels/email_poll.py`, `backend/requirements.txt`, `frontend/app/chat/page.tsx`, `frontend/lib/api.ts`, `frontend/next-env.d.ts`, and `frontend/AGENTS.md`; these were preserved. No `.env` values were read. Docker Compose was not started.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

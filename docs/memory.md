@@ -1,8 +1,11 @@
 # Cadral Progress Tracker
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Completed
+
+- Completed the user-requested assessment Phase 1 audit and created `docs/STATUS.md` with PASS/FAIL/MISSING/UNTESTED evidence for the eight assessment areas and the listed lifecycle, routing, cost, email-filter, and UI issues. No assessment PDF exists under `docs/`, so `docs/task.md` and the project summary were used. Preserved all pre-existing worktree changes and did not open `.env`.
+- Verification for the audit: from an isolated working directory using `.venv` Python 3.12.10, in-memory SQLite, and `python -m pytest -p no:cacheprovider`, all 123 backend/fine-tuning/eval tests passed (3 deprecation warnings, including FastAPI `on_event`). `npm run lint` passed in `frontend/`. The live eval, image builds, Docker Compose, and external services were not run; the stored live eval report is 75% against an 80% threshold. Phase 2 has not started.
 
 - Normalized PostgreSQL database URL schemes before SQLAlchemy engine creation: `postgresql://` and `postgres://` now use the installed `psycopg2` dialect while SQLite and already-qualified URLs remain unchanged. Added a unit test for both aliases and unchanged schemes; it uses URL strings only and opens no database connection.
 - Validation from separate empty temporary working directories with `.\.venv\Scripts\python.exe`: all 109 backend tests, 5 fine-tuning tests, and 9 eval tests pass. No live database was contacted, and no `.env` file or secret was read, printed, or logged.
