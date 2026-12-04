@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 from evals.run_evals import (
     DEFAULT_CASES_PATH,
     FixtureLLM,
-    LiveLLM,
+    LivePipeline,
     LiveProviderError,
     Prediction,
     calculate_metrics,
@@ -141,27 +141,37 @@ class EvalRunnerTests(unittest.TestCase):
             "0.003000",
         )
 
-    def test_live_adapter_parses_mocked_response_without_case_oracle(self) -> None:
-        model = LiveLLM.__new__(LiveLLM)
-        model.client = Mock()
-        model.llm_client_error = (RuntimeError,)
-        response = Mock()
-        response.text = json.dumps(
-            {
-                "route": "support",
-                "tool": None,
-                "answer": "The synthetic policy is 30 days [1].",
-                "citations": ["[1] returns fixture"],
-                "escalated": False,
-            }
-        )
-        response.tokens.prompt_tokens = 20
-        response.tokens.completion_tokens = 10
-        response.latency_ms = 25
-        response.provider = "groq"
-        response.model = "mock-live-model"
-        model.client.generate.return_value = response
-
+    def test_live_adapter_uses_orchestrator_result_without_case_oracle(self) -> None:
+        model = LivePipeline.__new__(LivePipeline)
+        db = Mock()
+        model.session_factory = Mock(return_value=db)
+        model.orchestrator_type = Mock()
+        orchestrator = model.orchestrator_type.return_value
+        orchestrator.handle_message.return_value = {
+            "route": "support",
+            "reply": {
+                "text": "The synthetic policy is 30 days [1].",
+                "citations": [{"source": "returns-policy.pdf"}],
+            },
+            "trace": {
+                "steps": [
+                    {
+                        "provider": "groq",
+                        "model": "mock-live-model",
+                    },
+                ],
+                "tool_calls": [],
+                "tokens": {"prompt": 20, "completion": 10},
+                "latency_ms": 25,
+                "escalation_id": None,
+                "router_error": None,
+            },
+        }
+        model.router = Mock()
+        model.support = Mock()
+        model.orders_llm_client = Mock()
+        model.verified_email = "verified-eval-customer@example.test"
+        model.settings = Mock(llm_provider="groq", llm_model="mock-live-model")
         with patch(
             "evals.run_evals._live_cost_usd",
             return_value=Decimal("0.000100"),
@@ -169,6 +179,8 @@ class EvalRunnerTests(unittest.TestCase):
             prediction = model.evaluate(
                 "Synthetic return question.",
                 customer_verified=False,
+                case_id="s001",
+                conversation_id="conversation-s001",
             )
 
         self.assertEqual(prediction.route, "support")
@@ -176,17 +188,22 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertEqual(prediction.input_tokens, 20)
         self.assertEqual(prediction.output_tokens, 10)
         self.assertEqual(prediction.estimated_cost_usd, Decimal("0.000100"))
-        user_payload = json.loads(
-            model.client.generate.call_args.args[0][1]["content"]
+        self.assertEqual(prediction.citations, ("returns-policy.pdf",))
+        model.orchestrator_type.assert_called_once_with(
+            db,
+            router=model.router,
+            support=model.support,
+            orders_llm_client=model.orders_llm_client,
+            deliver_alerts=False,
         )
-        self.assertEqual(
-            user_payload,
-            {
-                "message": "Synthetic return question.",
-                "customer_verified": False,
-            },
+        orchestrator.handle_message.assert_called_once_with(
+            "webchat",
+            None,
+            "Synthetic return question.",
+            conversation_id="conversation-s001",
+            idempotency_key="live-eval:s001",
         )
-        self.assertNotIn("expected_route", user_payload)
+        db.close.assert_called_once()
 
     def test_report_redacts_generated_contact_data(self) -> None:
         case = {
@@ -254,6 +271,8 @@ class EvalRunnerTests(unittest.TestCase):
                     message: str,
                     *,
                     customer_verified: bool,
+                    case_id: str | None = None,
+                    conversation_id: str | None = None,
                 ) -> Prediction:
                     self.calls += 1
                     if self.calls == 2:

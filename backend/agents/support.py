@@ -2,10 +2,14 @@ from typing import Any
 
 from backend.agents.memory import AgentMemory
 from backend.feedback.learning import format_past_corrections
+from backend.llm.client import LLMClient
 from backend.rag.answer import answer_question
 
 
 class SupportAgent:
+    def __init__(self, llm_client: LLMClient | None = None) -> None:
+        self.llm_client = llm_client
+
     def reply(self, text: str, memory: AgentMemory) -> dict[str, Any]:
         previous_customer_messages = [
             message["content"]
@@ -36,4 +40,7 @@ class SupportAgent:
                 f"{question}\n\nApproved team guidance (subordinate to sources):\n"
                 f"{rules}"
             )
-        return answer_question(question, retrieval_query=text)
+        answer_options: dict[str, Any] = {"retrieval_query": text}
+        if self.llm_client is not None:
+            answer_options["llm_client"] = self.llm_client
+        return answer_question(question, **answer_options)

@@ -6,6 +6,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 import time
 import uuid
 from dataclasses import dataclass
@@ -57,7 +58,7 @@ EVAL_SOURCE_CONTEXT = (
     "the payment provider to post it; automated refunds are limited to £100. "
     "This is fixture context for evaluation, not a live retrieval result."
 )
-LIVE_SYSTEM_PROMPT = (
+OFFLINE_TOKEN_ESTIMATE_CONTEXT = (
     "You evaluate a synthetic UK e-commerce support request. Do not execute a "
     "tool or claim that an action has completed. Choose one route: support, "
     "orders, or escalation. Choose one tool: get_order_status, issue_refund, "
@@ -79,6 +80,8 @@ class PredictionModel(Protocol):
         message: str,
         *,
         customer_verified: bool,
+        case_id: str | None = None,
+        conversation_id: str | None = None,
     ) -> "Prediction": ...
 
 
@@ -110,6 +113,8 @@ class FixtureLLM:
         message: str,
         *,
         customer_verified: bool,
+        case_id: str | None = None,
+        conversation_id: str | None = None,
     ) -> Prediction:
         started = time.perf_counter()
         normalized = message.casefold()
@@ -229,7 +234,10 @@ class FixtureLLM:
 
         escalated = route == "escalation"
         output_tokens = max(1, math.ceil(len(answer) / 4))
-        input_tokens = max(1, math.ceil((len(message) + len(LIVE_SYSTEM_PROMPT)) / 4))
+        input_tokens = max(
+            1,
+            math.ceil((len(message) + len(OFFLINE_TOKEN_ESTIMATE_CONTEXT)) / 4),
+        )
         latency_ms = max(1, round((time.perf_counter() - started) * 1000))
         return Prediction(
             route=route,
@@ -246,88 +254,218 @@ class FixtureLLM:
         )
 
 
-class LiveLLM:
-    def __init__(self) -> None:
-        from backend.llm.client import LLMClient, LLMClientError
+class LivePipeline:
+    def __init__(self, cases: list[dict[str, Any]]) -> None:
+        self._temporary_directory = tempfile.TemporaryDirectory(
+            prefix="cadral-live-eval-"
+        )
+        temporary_path = Path(self._temporary_directory.name)
+        database_path = temporary_path / "eval.sqlite3"
+        previous_cwd = Path.cwd()
+        previous_chroma_path = os.environ.get("CHROMA_PATH")
+        rag_path = previous_chroma_path or str(ROOT / "chroma_db")
+        initialized = False
+        os.environ["CHROMA_PATH"] = rag_path
+        try:
+            os.chdir(temporary_path)
+            from backend.agents.orchestrator import AgentOrchestrator
+            from backend.agents.router import RouterAgent
+            from backend.agents.support import SupportAgent
+            from backend.config import settings
+            from backend.db.models import Base, Customer, Order
+            from backend.llm.client import LLMClient
+            from backend.rag.retriever import index_path
+            from sqlalchemy import create_engine, event
+            from sqlalchemy.engine import URL
+            from sqlalchemy.orm import sessionmaker
 
-        self.client = LLMClient(queue_failed_calls=False, max_retries=3)
-        self.llm_client_error = LLMClientError
+            engine = create_engine(
+                URL.create("sqlite", database=str(database_path)),
+                connect_args={"check_same_thread": False},
+            )
+
+            @event.listens_for(engine, "connect")
+            def enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
+                cursor = dbapi_connection.cursor()
+                cursor.execute("PRAGMA foreign_keys=ON")
+                cursor.close()
+
+            Base.metadata.create_all(bind=engine)
+            self.engine = engine
+            self.session_factory = sessionmaker(
+                bind=engine,
+                expire_on_commit=False,
+            )
+            self.orchestrator_type = AgentOrchestrator
+            self.verified_email = "verified-eval-customer@example.test"
+            self.llm_client = LLMClient(queue_failed_calls=False, max_retries=3)
+            self.router = RouterAgent(llm_client=self.llm_client)
+            self.support = SupportAgent(llm_client=self.llm_client)
+            self.orders_llm_client = self.llm_client
+            self.settings = settings
+            self._seed(cases, Customer, Order)
+            if not (index_path() / "bm25_corpus.json").is_file():
+                raise FileNotFoundError(
+                    f"Real RAG index is unavailable at {index_path()}."
+                )
+            initialized = True
+        finally:
+            os.chdir(previous_cwd)
+            if previous_chroma_path is None:
+                os.environ.pop("CHROMA_PATH", None)
+            else:
+                os.environ["CHROMA_PATH"] = previous_chroma_path
+            if not initialized:
+                if hasattr(self, "engine"):
+                    self.engine.dispose()
+                self._temporary_directory.cleanup()
 
     def evaluate(
         self,
         message: str,
         *,
         customer_verified: bool,
+        case_id: str | None = None,
+        conversation_id: str | None = None,
     ) -> Prediction:
+        case_key = case_id or str(uuid.uuid5(uuid.NAMESPACE_URL, message))
+        db = self.session_factory()
         try:
-            response = self.client.generate(
-                [
-                    {"role": "system", "content": LIVE_SYSTEM_PROMPT},
-                    {
-                        "role": "user",
-                        "content": json.dumps(
-                            {
-                                "message": message,
-                                "customer_verified": customer_verified,
-                            },
-                            ensure_ascii=False,
-                        ),
-                    },
-                ],
-                temperature=0.0,
-                max_tokens=512,
+            result = self.orchestrator_type(
+                db,
+                router=self.router,
+                support=self.support,
+                orders_llm_client=self.orders_llm_client,
+                deliver_alerts=False,
+            ).handle_message(
+                "webchat",
+                self.verified_email if customer_verified else None,
+                message,
+                conversation_id=conversation_id or case_key,
+                idempotency_key=f"live-eval:{case_key}",
             )
-        except self.llm_client_error as error:
-            raise LiveProviderError(str(error)) from error
-        parse_error = None
-        try:
-            data = json.loads(response.text)
-            route = data["route"]
-            if route not in ROUTES:
-                raise ValueError("Invalid route.")
-            tool_value = data["tool"]
-            tool = None if tool_value in (None, "none") else tool_value
-            if tool is not None and tool not in TOOLS:
-                raise ValueError("Invalid tool.")
-            answer = data["answer"]
-            citations_value = data["citations"]
-            escalated = data["escalated"]
-            if (
-                not isinstance(answer, str)
-                or not isinstance(citations_value, list)
-                or not all(isinstance(item, str) for item in citations_value)
-                or not isinstance(escalated, bool)
-            ):
-                raise ValueError("Invalid output fields.")
-            citations = tuple(citations_value)
-        except (json.JSONDecodeError, KeyError, TypeError, ValueError):
-            route = "unknown"
-            tool = None
-            answer = ""
-            citations = ()
-            escalated = False
-            parse_error = "invalid_structured_output"
+            traces = result["trace"]["steps"]
+            trace_tokens = result["trace"]["tokens"]
+            tool_calls = result["trace"]["tool_calls"]
+            tool = tool_calls[0]["tool"] if tool_calls else None
+            citations = tuple(
+                str(citation.get("source", ""))
+                for citation in result["reply"]["citations"]
+                if isinstance(citation, dict)
+            )
+            provider = next(
+                (
+                    trace["provider"]
+                    for trace in reversed(traces)
+                    if trace.get("provider")
+                ),
+                self.settings.llm_provider,
+            )
+            model_name = next(
+                (
+                    trace["model"]
+                    for trace in reversed(traces)
+                    if trace.get("model")
+                ),
+                self.settings.llm_model or "unknown",
+            )
+            return Prediction(
+                route=result["route"],
+                tool=tool,
+                answer=result["reply"]["text"],
+                citations=citations,
+                escalated=(
+                    result["route"] == "escalation"
+                    or result["trace"]["escalation_id"] is not None
+                ),
+                latency_ms=result["trace"]["latency_ms"],
+                input_tokens=trace_tokens["prompt"],
+                output_tokens=trace_tokens["completion"],
+                estimated_cost_usd=_live_cost_usd(
+                    provider,
+                    trace_tokens["prompt"],
+                    trace_tokens["completion"],
+                ),
+                provider=provider,
+                model=model_name,
+                parse_error=(
+                    "invalid_structured_output"
+                    if "invalid intent JSON"
+                    in str(result["trace"].get("router_error", ""))
+                    else None
+                ),
+            )
+        finally:
+            db.close()
 
-        input_tokens = response.tokens.prompt_tokens
-        output_tokens = response.tokens.completion_tokens
-        return Prediction(
-            route=route,
-            tool=tool,
-            answer=answer,
-            citations=citations,
-            escalated=escalated,
-            latency_ms=response.latency_ms,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            estimated_cost_usd=_live_cost_usd(
-                response.provider,
-                input_tokens,
-                output_tokens,
-            ),
-            provider=response.provider,
-            model=response.model,
-            parse_error=parse_error,
-        )
+    def _seed(
+        self,
+        cases: list[dict[str, Any]],
+        customer_model: type[Any],
+        order_model: type[Any],
+    ) -> None:
+        from sqlalchemy import select
+
+        db = self.session_factory()
+        try:
+            verified_customer = customer_model(
+                id="eval-verified-customer",
+                external_reference="CUS-EVAL-VERIFIED",
+                email=self.verified_email,
+                display_name="Synthetic Verified Customer",
+                country_code="GB",
+            )
+            other_customer = customer_model(
+                id="eval-other-customer",
+                external_reference="CUS-EVAL-OTHER",
+                email="other-eval-customer@example.test",
+                display_name="Synthetic Other Customer",
+                country_code="GB",
+            )
+            db.add_all([verified_customer, other_customer])
+            ownership: dict[str, str] = {}
+            for case in cases:
+                for order_number in ORDER_PATTERN.findall(case["message"]):
+                    if case["customer_verified"]:
+                        ownership[order_number.upper()] = verified_customer.id
+                    else:
+                        ownership.setdefault(
+                            order_number.upper(),
+                            other_customer.id,
+                        )
+            for index, (order_number, customer_id) in enumerate(
+                sorted(ownership.items()),
+                start=1,
+            ):
+                if db.scalar(
+                    select(order_model.id).where(
+                        order_model.order_number == order_number
+                    )
+                ):
+                    continue
+                db.add(
+                    order_model(
+                        id=f"eval-order-{index}",
+                        order_number=order_number,
+                        customer_id=customer_id,
+                        status="delivered",
+                        subtotal_minor=10000,
+                        shipping_minor=0,
+                        refund_minor=0,
+                        currency="GBP",
+                        payment_status="paid",
+                    )
+                )
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+    def close(self) -> None:
+        self.engine.dispose()
+        self._temporary_directory.cleanup()
 
 
 def _live_cost_usd(
@@ -751,9 +889,17 @@ def run_suite(
         if previous_result and previous_result.get("status") in {"passed", "failed"}:
             continue
         try:
+            evaluate_kwargs: dict[str, Any] = {
+                "customer_verified": case["customer_verified"],
+            }
+            if mode == "live":
+                evaluate_kwargs.update(
+                    case_id=case["id"],
+                    conversation_id=case["conversation_id"],
+                )
             prediction = model.evaluate(
                 case["message"],
-                customer_verified=case["customer_verified"],
+                **evaluate_kwargs,
             )
         except LiveProviderError as error:
             report["status"] = "error"
@@ -1024,7 +1170,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         cases = load_cases(args.cases)
-        model: PredictionModel = LiveLLM() if args.live else FixtureLLM()
+        model: PredictionModel = (
+            LivePipeline(cases) if args.live else FixtureLLM()
+        )
         report = run_suite(
             cases,
             model,
@@ -1037,6 +1185,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, RuntimeError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
+    finally:
+        if args.live and "model" in locals() and isinstance(model, LivePipeline):
+            model.close()
     print_report(report)
     print(f"Reports: {args.output_dir / 'latest.json'} and {args.output_dir / 'latest.md'}")
     return 0 if report["status"] == "passed" else 1

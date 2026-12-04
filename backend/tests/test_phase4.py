@@ -200,6 +200,67 @@ class PhaseFourTests(unittest.TestCase):
             with self.assertRaisesRegex(RouterError, "reserved for Phase 5"):
                 RouterAgent(llm_client=llm).route("Where is my order?", memory)
 
+    def test_api_router_extracts_json_and_retries_once(self):
+        memory = AgentMemory("conversation-1", None, [], {})
+        first_response = LLMResponse(
+            text="I will classify this request now.",
+            tokens=TokenUsage(6, 4, 10),
+            latency_ms=8,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        retry_response = LLMResponse(
+            text=(
+                "Result:\n```json\n"
+                '{"intent":"orders","confidence":0.9,'
+                '"reason":"Order status; braces } { are part of the text."}'
+                "\n```\n"
+            ),
+            tokens=TokenUsage(8, 5, 13),
+            latency_ms=12,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        llm = Mock()
+        llm.generate.side_effect = [first_response, retry_response]
+
+        result = RouterAgent(llm_client=llm).route(
+            "Where is my order?",
+            memory,
+        )
+
+        self.assertEqual(result.decision.intent, "orders")
+        self.assertEqual(result.response.tokens.total_tokens, 23)
+        self.assertEqual(result.response.latency_ms, 20)
+        self.assertEqual(llm.generate.call_count, 2)
+        self.assertEqual(
+            [call.kwargs["max_tokens"] for call in llm.generate.call_args_list],
+            [1024, 1024],
+        )
+
+    def test_api_router_stops_after_one_invalid_output_retry(self):
+        response = LLMResponse(
+            text="No JSON object here.",
+            tokens=TokenUsage(6, 4, 10),
+            latency_ms=8,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        llm = Mock()
+        llm.generate.return_value = response
+        memory = AgentMemory("conversation-1", None, [], {})
+
+        with self.assertRaisesRegex(
+            RouterError,
+            "invalid intent JSON after one retry",
+        ):
+            RouterAgent(llm_client=llm).route("Where is my order?", memory)
+
+        self.assertEqual(llm.generate.call_count, 2)
+
     def test_refund_validation_and_idempotency(self):
         customer, order = self._create_customer_order()
         _, _, trace = self._create_trace_message(customer)

@@ -96,11 +96,11 @@ Overall: Phase 5 implementation assets are complete; user-run GPU training remai
 - [x] Phase 9: Evals + Monitoring
 - [ ] Phase 10: Docker + Deploy + Submission
 
-Current phase: Phase 9 (evals and monitoring) — complete
-Currently working on: Phase 9 adds 60 synthetic cases and an offline/live eval runner with score tables, per-case results, configurable thresholds, atomic reports, live retry/rate limiting/resume, and average/p95 latency and cost reporting. Agent traces persist latency, input/output tokens, and configured estimated cost in USD cents. The offline fixture run is not a live-model quality result; live provider evaluation remains unrun.
-Last file touched: `docs/context.md`
-Next step: Stop at Phase 9; start Phase 10 only when requested.
-Blockers / bugs: No blockers for the Phase 9 offline eval and monitoring deliverables. Live provider evaluation was not run. Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
+Current phase: Phase 9 (evals and monitoring)
+Currently working on: The live eval runner now calls the production AgentOrchestrator, including its router, RAG-backed support agent, orders agent/tools, and escalation agent, with a temporary seeded SQLite database and the configured local RAG index. Router responses allow 1024 output tokens, extract a JSON object from surrounding text, and retry once on invalid structured output. `--offline`, `--resume`, and `--live-delay-seconds` remain available. Full offline eval passes 60/60. The requested live raw-output reproduction and 5-case pilot remain pending because no provider credential is available in the process environment.
+Last file touched: `docs/memory.md`
+Next step: Keep scope in Phase 9. Make the provider credential available through the process environment (do not read `.env`), capture raw output for `s001`, `e045`, and `o041`, then run and review only five live cases before any full 60-case live run.
+Blockers / bugs: Live provider evaluation is blocked by missing provider credentials in the process environment; the safe pre-fix probe returned `LLMClientError: Set GROQ_API_KEY or LLM_API_KEY to use Groq.` No raw model output was available, so the exact provider-side failure mechanism is unconfirmed. Production must provide a 32-byte `JWT_SECRET`, operator account env vars, and the deployed frontend origin. Cross-site deployments require secure cookies with `AUTH_COOKIE_SAMESITE=none`. Phase 5 GPU training and Hugging Face push remain user-run; no large model was run locally. SSE streams the validated/persisted response progressively, not raw provider tokens before citation validation.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

@@ -36,7 +36,7 @@ from backend.feedback.learning import (
     read_approved_prompt_rules,
     retrieve_past_corrections,
 )
-from backend.llm.client import LLMResponse
+from backend.llm.client import LLMClient, LLMResponse
 from backend.outbox import process_outbox_item, send_alert
 from backend.reports.metrics import estimate_token_cost_minor
 
@@ -51,11 +51,15 @@ class AgentOrchestrator:
         *,
         router: RouterAgent | None = None,
         support: SupportAgent | None = None,
+        orders_llm_client: LLMClient | None = None,
+        deliver_alerts: bool = True,
     ) -> None:
         self.db = db
         self.memory_service = SharedMemory(db)
         self.router = router or RouterAgent()
         self.support = support or SupportAgent()
+        self.orders_llm_client = orders_llm_client
+        self.deliver_alerts = deliver_alerts
 
     def handle_message(
         self,
@@ -140,7 +144,10 @@ class AgentOrchestrator:
             if route == "support":
                 result = self.support.reply(text, specialist_memory)
             elif route == "orders":
-                result = OrdersAgent(self.db).reply(
+                result = OrdersAgent(
+                    self.db,
+                    llm_client=self.orders_llm_client,
+                ).reply(
                     text=text,
                     memory=specialist_memory,
                     message=incoming.message,
@@ -194,6 +201,7 @@ class AgentOrchestrator:
                     bind=self.db.get_bind(),
                     expire_on_commit=False,
                 ),
+                deliver=self.deliver_alerts,
             )
             specialist_trace = self._mark_trace_failed(
                 specialist_trace,
@@ -227,7 +235,7 @@ class AgentOrchestrator:
 
         alert_outbox_id = result.pop("alert_outbox_id", None)
         self.db.commit()
-        if isinstance(alert_outbox_id, str):
+        if self.deliver_alerts and isinstance(alert_outbox_id, str):
             factory = sessionmaker(
                 bind=self.db.get_bind(),
                 expire_on_commit=False,
