@@ -29,6 +29,10 @@ Escalations are persisted with a short conversation summary. Trace, tool-call,
 message, and response citation data are stored for replay.
 Refunds update the local database and audit records only; no payment-gateway
 integration is implemented.
+Router and specialist exception fallbacks preserve a safe `fallback_reason`
+with exception type and short message in the orchestration trace. Router causes
+are included only for controlled provider/configuration errors; raw specialist
+exception text is not exposed.
 
 Slack escalation/system-error alerts and retries are implemented through
 `backend.outbox`; run `python -m backend.workers.outbox` once or add `--loop`.

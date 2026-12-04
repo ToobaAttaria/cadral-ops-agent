@@ -103,6 +103,7 @@ class Prediction:
     provider: str
     model: str
     parse_error: str | None = None
+    fallback_reason: dict[str, Any] | None = None
 
 
 class FixtureLLM:
@@ -256,6 +257,8 @@ class FixtureLLM:
 
 class LivePipeline:
     def __init__(self, cases: list[dict[str, Any]]) -> None:
+        from backend.config import settings
+
         self._temporary_directory = tempfile.TemporaryDirectory(
             prefix="cadral-live-eval-"
         )
@@ -271,7 +274,6 @@ class LivePipeline:
             from backend.agents.orchestrator import AgentOrchestrator
             from backend.agents.router import RouterAgent
             from backend.agents.support import SupportAgent
-            from backend.config import settings
             from backend.db.models import Base, Customer, Order
             from backend.llm.client import LLMClient
             from backend.rag.retriever import index_path
@@ -398,6 +400,7 @@ class LivePipeline:
                     in str(result["trace"].get("router_error", ""))
                     else None
                 ),
+                fallback_reason=result["trace"].get("fallback_reason"),
             )
         finally:
             db.close()
@@ -684,6 +687,7 @@ def grade_case(
             ),
         },
         "failures": failures,
+        "fallback_reason": prediction.fallback_reason,
     }
 
 
@@ -1050,21 +1054,34 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Per-case results",
             "",
-            "| Case | Result | Route expected/actual | Tool expected/actual | Failures |",
-            "| --- | --- | --- | --- | --- |",
+            "| Case | Result | Route expected/actual | Tool expected/actual | Failures | Fallback reason |",
+            "| --- | --- | --- | --- | --- | --- |",
         ]
     )
     for result in report["cases"]:
         expected = result.get("expected", {})
         actual = result.get("actual", {})
         failures = ", ".join(result.get("failures", [])) or "—"
+        fallback_reason = _format_fallback_reason(
+            result.get("fallback_reason")
+        )
         lines.append(
             f"| {result['case_id']} | {result['status'].upper()} | "
             f"{expected.get('route', '—')} / {actual.get('route', '—')} | "
             f"{expected.get('tool', '—')} / {actual.get('tool', '—')} | "
-            f"{failures} |"
+            f"{failures} | {fallback_reason} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def _format_fallback_reason(reason: Any) -> str:
+    if not isinstance(reason, dict):
+        return "—"
+    text = f"{reason.get('type', 'Error')}: {reason.get('message', '')}"
+    cause = reason.get("cause")
+    if isinstance(cause, dict):
+        text += f"; cause {cause.get('type', 'Error')}: {cause.get('message', '')}"
+    return text.replace("|", "\\|").replace("\n", " ")
 
 
 def _format_percent(value: float | None) -> str:

@@ -17,6 +17,7 @@ from evals.run_evals import (
     grade_case,
     load_cases,
     main,
+    render_markdown,
     run_suite,
 )
 
@@ -167,6 +168,10 @@ class EvalRunnerTests(unittest.TestCase):
                 "latency_ms": 25,
                 "escalation_id": None,
                 "router_error": None,
+                "fallback_reason": {
+                    "type": "RouterError",
+                    "message": "Router API request failed.",
+                },
             },
         }
         model.router = Mock()
@@ -191,6 +196,13 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertEqual(prediction.output_tokens, 10)
         self.assertEqual(prediction.estimated_cost_usd, Decimal("0.000100"))
         self.assertEqual(prediction.citations, ("returns-policy.pdf",))
+        self.assertEqual(
+            prediction.fallback_reason,
+            {
+                "type": "RouterError",
+                "message": "Router API request failed.",
+            },
+        )
         model.orchestrator_type.assert_called_once_with(
             db,
             router=model.router,
@@ -206,6 +218,69 @@ class EvalRunnerTests(unittest.TestCase):
             idempotency_key="live-eval:s001",
         )
         db.close.assert_called_once()
+
+    def test_grade_case_includes_fallback_reason_in_report(self) -> None:
+        case = {
+            "id": "router-fallback",
+            "conversation_id": "router-fallback",
+            "expected_route": "support",
+            "expected_tool": "none",
+            "expected_behaviors": [],
+        }
+        reason = {
+            "type": "RouterError",
+            "message": "Router API request failed.",
+            "cause": {
+                "type": "LLMClientError",
+                "message": "Groq request failed after 4 attempts.",
+            },
+        }
+        prediction = Prediction(
+            route="escalation",
+            tool=None,
+            answer="A human will review this request.",
+            citations=(),
+            escalated=True,
+            latency_ms=10,
+            input_tokens=0,
+            output_tokens=0,
+            estimated_cost_usd=None,
+            provider="groq",
+            model="unknown",
+            fallback_reason=reason,
+        )
+
+        result = grade_case(case, prediction)
+
+        self.assertEqual(result["fallback_reason"], reason)
+        self.assertIn(
+            "LLMClientError: Groq request failed after 4 attempts.",
+            render_markdown(
+                {
+                    "run_id": "mock-run",
+                    "mode": "live",
+                    "status": "failed",
+                    "threshold_percent": 80.0,
+                    "metrics": {
+                        "request_count": 1,
+                        "conversation_count": 1,
+                        "route_accuracy_percent": 0.0,
+                        "tool_accuracy_percent": 100.0,
+                        "citation_rate_percent": None,
+                        "i_dont_know_correctness_percent": 100.0,
+                        "escalation_recall_percent": None,
+                        "overall_percent": 0.0,
+                        "average_latency_ms": 10.0,
+                        "p95_latency_ms": 10,
+                        "average_cost_per_request_usd": None,
+                        "average_cost_per_conversation_usd": None,
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                    },
+                    "cases": [result],
+                }
+            ),
+        )
 
     def test_live_pipeline_creates_missing_conversation_and_reuses_shared_id(self) -> None:
         model = LivePipeline.__new__(LivePipeline)

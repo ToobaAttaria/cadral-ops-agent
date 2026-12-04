@@ -855,7 +855,12 @@ measure the fixture harness, not live model quality.
 Each live model request records latency, input/output tokens, and estimated
 cost in the case report. Application agent traces persist latency, input/output
 tokens, and configured estimated cost in USD cents. Live tool calls use only
-the temporary evaluation database.
+the temporary evaluation database. Each case report also includes
+`fallback_reason` (`null` when no exception fallback occurred); otherwise it
+contains a safe exception type/message and, for router errors, a safe cause
+summary. Raw specialist exception messages are not emitted. Application
+settings are resolved before the runner switches to its temporary database
+directory, so routing/provider configuration is not replaced by defaults.
 
 ## 14. Daily Report and Notifications
 

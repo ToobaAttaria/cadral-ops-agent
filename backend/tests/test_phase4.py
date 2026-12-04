@@ -782,6 +782,90 @@ class PhaseFourTests(unittest.TestCase):
         )
         self.assertEqual(self.db.scalar(select(Escalation)).reason, "specialist_failure")
 
+    def test_orchestrator_records_safe_router_fallback_reason(self):
+        router = Mock()
+
+        def fail_router(*_args):
+            try:
+                raise LLMClientError(
+                    "Set GROQ_API_KEY or LLM_API_KEY to use Groq."
+                )
+            except LLMClientError as cause:
+                raise RouterError("Router API request failed.") from cause
+
+        router.route.side_effect = fail_router
+        result = AgentOrchestrator(
+            self.db,
+            router=router,
+            deliver_alerts=False,
+        ).handle_message("webchat", None, "Where is my order?")
+
+        self.assertEqual(
+            result["trace"]["fallback_reason"],
+            {
+                "type": "RouterError",
+                "message": "Router API request failed.",
+                "cause": {
+                    "type": "LLMClientError",
+                    "message": "Set GROQ_API_KEY or LLM_API_KEY to use Groq.",
+                },
+            },
+        )
+        router_trace = next(
+            step
+            for step in result["trace"]["steps"]
+            if step["agent"] == "router"
+        )
+        self.assertIn(
+            "RouterError: Router API request failed.",
+            router_trace["reason"],
+        )
+
+    def test_orchestrator_records_specialist_failure_without_raw_message(self):
+        response = LLMResponse(
+            text="",
+            tokens=TokenUsage(5, 2, 7),
+            latency_ms=9,
+            tool_calls=[],
+            model="mock-model",
+            provider="groq",
+        )
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.9,
+                reason="Company policy question",
+            ),
+            response=response,
+        )
+        support = Mock()
+        support.reply.side_effect = RuntimeError("customer secret must not escape")
+
+        result = AgentOrchestrator(
+            self.db,
+            router=router,
+            support=support,
+            deliver_alerts=False,
+        ).handle_message("webchat", None, "What is your return policy?")
+
+        self.assertEqual(
+            result["trace"]["fallback_reason"],
+            {
+                "type": "RuntimeError",
+                "message": "Specialist execution failed.",
+            },
+        )
+        failed_trace = next(
+            step
+            for step in result["trace"]["steps"]
+            if step["status"] == "failed"
+        )
+        self.assertIn(
+            "RuntimeError: Specialist execution failed.",
+            failed_trace["reason"],
+        )
+
     def test_chat_endpoint_passes_idempotency_header_and_returns_result(self):
         expected = {"conversation_id": "conversation-1", "reply": {"text": "Hello"}}
         with patch("backend.api.chat.handle_message", return_value=expected) as handler:

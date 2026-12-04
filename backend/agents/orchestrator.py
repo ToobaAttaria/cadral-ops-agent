@@ -36,7 +36,7 @@ from backend.feedback.learning import (
     read_approved_prompt_rules,
     retrieve_past_corrections,
 )
-from backend.llm.client import LLMClient, LLMResponse
+from backend.llm.client import LLMClient, LLMClientError, LLMResponse
 from backend.outbox import process_outbox_item, send_alert
 from backend.reports.metrics import estimate_token_cost_minor
 
@@ -89,6 +89,7 @@ class AgentOrchestrator:
         router_started_at = time.perf_counter()
         router_result: RouterResult | None = None
         router_error: RouterError | None = None
+        fallback_reason: dict[str, Any] | None = None
         try:
             router_result = self.router.route(text, incoming.memory)
             decision = router_result.decision
@@ -106,6 +107,7 @@ class AgentOrchestrator:
             )
         except RouterError as error:
             router_error = error
+            fallback_reason = _fallback_reason(error)
             decision = None
             risk_signal = detect_escalation(text)
             route = "escalation"
@@ -116,7 +118,10 @@ class AgentOrchestrator:
                 route=route,
                 confidence=0.0,
                 status="fallback",
-                reason=f"{route_reason} {error}",
+                reason=(
+                    f"{route_reason} {fallback_reason['type']}: "
+                    f"{fallback_reason['message']}"
+                ),
                 response=error.response,
                 elapsed_ms=_elapsed_ms(router_started_at),
             )
@@ -177,6 +182,7 @@ class AgentOrchestrator:
             )
         except Exception as error:
             self.db.rollback()
+            fallback_reason = _fallback_reason(error)
             LOGGER.error(
                 "Specialist failed (%s); escalating safely",
                 type(error).__name__,
@@ -206,7 +212,7 @@ class AgentOrchestrator:
             specialist_trace = self._mark_trace_failed(
                 specialist_trace,
                 route=route,
-                error=error,
+                fallback_reason=fallback_reason,
                 started_at=specialist_started_at,
             )
             fallback_trace = self._start_trace(
@@ -279,6 +285,7 @@ class AgentOrchestrator:
                 "latency_ms": _elapsed_ms(total_started_at),
                 "escalation_id": escalation_row.id if escalation_row else None,
                 "router_error": str(router_error) if router_error else None,
+                "fallback_reason": fallback_reason,
             },
         }
 
@@ -314,7 +321,7 @@ class AgentOrchestrator:
         trace: AgentTrace,
         *,
         route: str,
-        error: Exception,
+        fallback_reason: dict[str, Any],
         started_at: float,
     ) -> AgentTrace:
         trace = self.db.get(AgentTrace, trace.id)
@@ -324,7 +331,10 @@ class AgentOrchestrator:
         trace.status = "failed"
         trace.finished_at = utc_now()
         trace.latency_ms = _elapsed_ms(started_at)
-        trace.reason_summary = f"Specialist failed with {type(error).__name__}."
+        trace.reason_summary = (
+            f"Specialist failed; fallback_reason={fallback_reason['type']}: "
+            f"{fallback_reason['message']}"
+        )[:1000]
         self.db.commit()
         return trace
 
@@ -354,6 +364,7 @@ class AgentOrchestrator:
                     "tokens": _sum_tokens(traces),
                     "latency_ms": 0,
                     "escalation_id": None,
+                    "fallback_reason": None,
                 },
             }
         reply_trace = next(
@@ -406,6 +417,7 @@ class AgentOrchestrator:
                 "latency_ms": 0,
                 "escalation_id": escalation.id if escalation else None,
                 "router_error": None,
+                "fallback_reason": None,
             },
         }
 
@@ -581,3 +593,25 @@ def _sum_tokens(traces: list[AgentTrace]) -> dict[str, int]:
 
 def _elapsed_ms(started_at: float) -> int:
     return round((time.perf_counter() - started_at) * 1000)
+
+
+def _fallback_reason(error: Exception) -> dict[str, Any]:
+    reason: dict[str, Any] = {
+        "type": type(error).__name__,
+        "message": _safe_exception_message(error),
+    }
+    if isinstance(error, RouterError) and error.__cause__ is not None:
+        cause = error.__cause__
+        reason["cause"] = {
+            "type": type(cause).__name__,
+            "message": _safe_exception_message(cause),
+        }
+    return reason
+
+
+def _safe_exception_message(error: BaseException) -> str:
+    if isinstance(error, (RouterError, LLMClientError)):
+        return str(error)[:200]
+    if isinstance(error, ValueError):
+        return "Invalid router configuration or response."
+    return "Specialist execution failed."

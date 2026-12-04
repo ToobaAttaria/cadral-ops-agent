@@ -4,6 +4,9 @@ Last updated: 2026-12-04
 
 ## Completed
 
+- Fixed live eval settings being first imported only after `LivePipeline` changed into its temporary DB directory. Since `Settings` uses a relative `.env` path, that caused the live pipeline to resolve routing/provider settings from the temporary directory rather than the invoking working directory. The configured singleton is now loaded before that directory change. `RouterAgent` reads `settings.router_mode` from that singleton; `LivePipeline` already passes its shared `LLMClient` into the router, support agent, and orders agent.
+- Added safe `fallback_reason` type/message details to both router and specialist fallback traces and to each eval report case; router causes include only controlled safe summaries, and raw specialist exception messages are suppressed. Markdown reports now show the reason. The pre-fix mocked error showed the trace only contained `Router API request failed.` while its chained cause was `LLMClientError: Set GROQ_API_KEY or LLM_API_KEY to use Groq.` The new mocked regression tests initially failed with `KeyError: 'fallback_reason'`.
+- Validation from empty temporary working directories with `.\.venv\Scripts\python.exe`: all 108 backend tests, all 5 fine-tuning tests, and all 9 eval tests pass. `git diff --check` passes. The live provider was not called; no `.env` or secret was read, printed, or logged.
 - Fixed `LivePipeline.evaluate` passing a nonexistent case conversation ID into `AgentOrchestrator`. It now lets the orchestrator create a conversation on the first turn and remembers the returned ID by case conversation key, so later turns sharing that key reuse it. The mocked regression first reproduced `LookupError: Conversation was not found.` and passes after the fix.
 - Added `--limit N` to run a prefix of the JSONL cases in either offline or live mode; values below one fail clearly. Updated the eval instructions to describe real live agent/tool execution against the temporary database and document `--limit`.
 - Validation from empty temporary working directories with `.\.venv\Scripts\python.exe`: all 106 backend tests, all 5 fine-tuning tests, and all 8 eval tests pass. `python -m evals.run_evals --offline` passes 60/60; `--offline --limit 5` reports exactly the first five cases. `git diff --check` passes. No `.env` or secret was read, printed, or logged; no live provider call was made.
@@ -130,8 +133,8 @@ Last updated: 2026-12-04
 ## In Progress
 
 - **Current phase:** Phase 9 complete (evals and monitoring)
-- **Current files:** `evals/cases.jsonl`, `evals/run_evals.py`, eval tests/reports, trace cost telemetry and migration, conversation trace UI, and Phase 9 documentation.
-- Phase 9 validation passes: 104 backend tests, 5 fine-tuning tests, 6 eval-runner tests, frontend lint/build, and the 60-case offline eval. Live provider evaluation remains intentionally unrun.
+- **Current files:** `backend/agents/orchestrator.py`, `evals/run_evals.py`, their tests, and Phase 9 docs.
+- Current regression suites pass: 108 backend tests, 5 fine-tuning tests, and 9 eval tests from empty temporary working directories. Offline eval previously passed 60/60; this task did not call a live provider.
 - Phase 5 assets are complete, but GPU training/evaluation and the Hub push remain user-run steps; no large model was downloaded or run locally.
 
 ## Next
