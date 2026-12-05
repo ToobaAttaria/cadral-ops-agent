@@ -276,7 +276,9 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
       isSentReply
         ? completed.action === "edited"
           ? "Correction saved as feedback; the original sent reply was not changed."
-          : "Rejection saved as feedback; no additional reply was sent."
+          : completed.action === "approved"
+            ? "Approval recorded as feedback; the original sent reply was not changed."
+            : "Rejection saved as feedback; no additional reply was sent."
         : completed.action === "rejected"
           ? "Reply rejected; nothing was sent."
           : deliveryStatus === "sent"

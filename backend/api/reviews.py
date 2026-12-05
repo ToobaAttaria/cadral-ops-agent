@@ -123,7 +123,8 @@ def _review_message(
         raise HTTPException(status_code=409, detail="This reply has already been reviewed.")
 
     sent_feedback_only = (
-        message.delivery_status == "sent" and action in {"edited", "rejected"}
+        message.delivery_status == "sent"
+        and action in {"approved", "edited", "rejected"}
     )
     if message.delivery_status != "pending" and not sent_feedback_only:
         raise HTTPException(status_code=409, detail="This reply is not awaiting review.")

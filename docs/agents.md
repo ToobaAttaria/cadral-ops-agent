@@ -709,9 +709,9 @@ Base and fine-tuned models are compared on the same held-out test set for accura
 - Edits retain the customer question through the source message, route through
   the existing specialist trace, and original/corrected text through the
   existing feedback row.
-- Already-sent replies can be edited or rejected as feedback only. A sent edit
-  requires a reason; the customer-visible message remains unchanged and is not
-  re-delivered.
+- Already-sent replies can be approved, edited, or rejected as feedback only.
+  A sent edit requires a reason; the customer-visible message remains unchanged
+  and is not re-delivered.
 - Approvals are positive examples. Rejections are injected only as
   de-identified "avoid this" notes when a reviewer reason exists.
 - Runtime examples use reviewed support/orders feedback, including fallback

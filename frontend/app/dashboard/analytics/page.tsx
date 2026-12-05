@@ -25,6 +25,9 @@ import {
 type ChartPoint = AnalyticsTimeseries["items"][number] & {
   web_volume: number;
   email_volume: number;
+  response_average_plot_ms: number;
+  response_p95_plot_ms: number;
+  cost_per_conversation_plot_usd: number | null;
 };
 
 function rangeForDays(days: number): { from: string; to: string } {
@@ -34,6 +37,36 @@ function rangeForDays(days: number): { from: string; to: string } {
   return {
     from: start.toISOString().slice(0, 10),
     to
+  };
+}
+
+function dateRange(from: string, to: string): string[] {
+  if (!from || !to || from > to) return [];
+  const current = new Date(`${from}T00:00:00.000Z`);
+  const end = new Date(`${to}T00:00:00.000Z`);
+  const days: string[] = [];
+  while (current <= end) {
+    days.push(current.toISOString().slice(0, 10));
+    current.setUTCDate(current.getUTCDate() + 1);
+  }
+  return days;
+}
+
+function emptyDay(date: string): AnalyticsTimeseries["items"][number] {
+  return {
+    date,
+    accuracy_percent: null,
+    accuracy_status: "not enough feedback yet",
+    feedback_count: 0,
+    auto_resolution_percent: null,
+    auto_resolution_status: "no_conversations",
+    conversation_count: 0,
+    conversation_volume_by_channel: [],
+    total_token_cost_usd: null,
+    cost_per_conversation_usd: null,
+    token_cost_status: "not available (no token usage recorded)",
+    average_response_time_ms: null,
+    p95_response_time_ms: null
   };
 }
 
@@ -130,7 +163,7 @@ function ChartCard({
 }
 
 export default function AnalyticsPage() {
-  const [initialRange] = useState(() => rangeForDays(30));
+  const [initialRange] = useState(() => rangeForDays(7));
   const [fromDate, setFromDate] = useState(initialRange.from);
   const [toDate, setToDate] = useState(initialRange.to);
   const [reloadId, setReloadId] = useState(0);
@@ -174,22 +207,37 @@ export default function AnalyticsPage() {
   }, [fromDate, isRangeValid, reloadId, toDate]);
 
   const chartRows = useMemo<ChartPoint[]>(
-    () =>
-      (timeseries?.items ?? []).map((point) => ({
-        ...point,
-        web_volume:
-          point.conversation_volume_by_channel.find(
-            (channel) => channel.channel === "web"
-          )?.count ?? 0,
-        email_volume:
-          point.conversation_volume_by_channel.find(
-            (channel) => channel.channel === "email"
-          )?.count ?? 0
-      })),
-    [timeseries]
+    () => {
+      const pointsByDate = new Map(
+        (timeseries?.items ?? []).map((point) => [point.date, point])
+      );
+      return dateRange(fromDate, toDate).map((date) => {
+        const point = pointsByDate.get(date) ?? emptyDay(date);
+        const noTokenUsage = point.token_cost_status.includes(
+          "no token usage recorded"
+        );
+        return {
+          ...point,
+          web_volume:
+            point.conversation_volume_by_channel.find(
+              (channel) => channel.channel === "web"
+            )?.count ?? 0,
+          email_volume:
+            point.conversation_volume_by_channel.find(
+              (channel) => channel.channel === "email"
+            )?.count ?? 0,
+          response_average_plot_ms: point.average_response_time_ms ?? 0,
+          response_p95_plot_ms: point.p95_response_time_ms ?? 0,
+          cost_per_conversation_plot_usd:
+            point.cost_per_conversation_usd ?? (noTokenUsage ? 0 : null)
+        };
+      });
+    },
+    [fromDate, timeseries, toDate]
   );
 
   const hasAccuracy = chartRows.some((point) => point.accuracy_percent !== null);
+  const hasAccuracyReviews = chartRows.some((point) => point.feedback_count > 0);
   const hasCost = chartRows.some(
     (point) => point.cost_per_conversation_usd !== null
   );
@@ -197,6 +245,11 @@ export default function AnalyticsPage() {
     (point) => point.average_response_time_ms !== null
   );
   const xAxisInterval = Math.max(0, Math.ceil(chartRows.length / 7) - 1);
+  const accuracyEmptyMessage = hasAccuracy
+    ? undefined
+    : hasAccuracyReviews
+      ? "No daily points: at least five reviewed replies are needed on a day."
+      : "No reviewed replies in this date range.";
   const hasAnyData =
     summary !== null &&
     (summary.conversation_count > 0 ||
@@ -348,7 +401,7 @@ export default function AnalyticsPage() {
                 value={formatUsd(summary.total_token_cost_usd)}
               />
               <KpiCard
-                detail={`${summary.feedback_count} reviewed replies`}
+                detail="Approved / reviewed; edits and rejections count as not approved."
                 label="AI accuracy"
                 value={
                   summary.ai_accuracy_percent === null
@@ -403,11 +456,7 @@ export default function AnalyticsPage() {
               </ChartCard>
 
               <ChartCard
-                emptyMessage={
-                  hasAccuracy
-                    ? undefined
-                    : "Not enough feedback yet to chart accuracy."
-                }
+                emptyMessage={accuracyEmptyMessage}
                 title="AI accuracy over time"
               >
                 <ResponsiveContainer height="100%" width="100%">
@@ -415,10 +464,16 @@ export default function AnalyticsPage() {
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                     <XAxis
                       dataKey="date"
+                      height={42}
                       interval={xAxisInterval}
+                      label={{ value: "Date", position: "insideBottom", offset: -4 }}
                       tickFormatter={formatDay}
                     />
-                    <YAxis domain={[0, 100]} tickFormatter={(value: number) => `${value}%`} />
+                    <YAxis
+                      domain={[0, 100]}
+                      label={{ value: "Accuracy", angle: -90, position: "insideLeft" }}
+                      tickFormatter={(value: number) => `${value}%`}
+                    />
                     <Tooltip
                       labelFormatter={(value) => formatDay(String(value))}
                       formatter={(value) => [
@@ -429,7 +484,7 @@ export default function AnalyticsPage() {
                     <Line
                       connectNulls={false}
                       dataKey="accuracy_percent"
-                      dot={false}
+                      dot={{ r: 4 }}
                       name="Accuracy"
                       stroke="#0891b2"
                       strokeWidth={2}
@@ -439,17 +494,31 @@ export default function AnalyticsPage() {
                 </ResponsiveContainer>
               </ChartCard>
 
-              <ChartCard title="Conversation volume by channel">
+              <ChartCard
+                detail="Missing dates are shown as zero conversations."
+                title="Conversation volume by channel"
+              >
                 <ResponsiveContainer height="100%" width="100%">
                   <BarChart data={chartRows}>
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                     <XAxis
                       dataKey="date"
+                      height={42}
                       interval={xAxisInterval}
+                      label={{ value: "Date", position: "insideBottom", offset: -4 }}
                       tickFormatter={formatDay}
                     />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip labelFormatter={(value) => formatDay(String(value))} />
+                    <YAxis
+                      allowDecimals={false}
+                      label={{ value: "Conversations", angle: -90, position: "insideLeft" }}
+                    />
+                    <Tooltip
+                      labelFormatter={(value) => formatDay(String(value))}
+                      formatter={(value, name) => [
+                        `${Number(value)} conversations`,
+                        String(name)
+                      ]}
+                    />
                     <Legend />
                     <Bar dataKey="web_volume" fill="#2563eb" name="Web" />
                     <Bar dataKey="email_volume" fill="#0891b2" name="Email" />
@@ -463,6 +532,7 @@ export default function AnalyticsPage() {
                     ? undefined
                     : "Cost is unavailable until token pricing is configured and usage is recorded."
                 }
+                detail="No-token-usage days show $0; unknown pricing stays unavailable."
                 title="Cost per conversation"
               >
                 <ResponsiveContainer height="100%" width="100%">
@@ -470,21 +540,32 @@ export default function AnalyticsPage() {
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                     <XAxis
                       dataKey="date"
+                      height={42}
                       interval={xAxisInterval}
+                      label={{ value: "Date", position: "insideBottom", offset: -4 }}
                       tickFormatter={formatDay}
                     />
-                    <YAxis tickFormatter={(value: number) => `$${value}`} />
+                    <YAxis
+                      label={{
+                        value: "USD per conversation",
+                        angle: -90,
+                        position: "insideLeft"
+                      }}
+                      tickFormatter={(value: number) => formatUsd(value)}
+                    />
                     <Tooltip
                       labelFormatter={(value) => formatDay(String(value))}
                       formatter={(value) => [
-                        value === null ? "—" : formatUsd(Number(value)),
+                        value === null
+                          ? "Unavailable"
+                          : formatUsd(Number(value)),
                         "Per conversation"
                       ]}
                     />
                     <Line
                       connectNulls={false}
-                      dataKey="cost_per_conversation_usd"
-                      dot={false}
+                      dataKey="cost_per_conversation_plot_usd"
+                      dot={{ r: 4 }}
                       name="USD"
                       stroke="#7c3aed"
                       strokeWidth={2}
@@ -500,6 +581,7 @@ export default function AnalyticsPage() {
                     ? undefined
                     : "No completed response traces in this date range."
                 }
+                detail="Days without completed traces are plotted at 0 ms."
                 title="Response time"
               >
                 <ResponsiveContainer height="100%" width="100%">
@@ -507,10 +589,19 @@ export default function AnalyticsPage() {
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                     <XAxis
                       dataKey="date"
+                      height={42}
                       interval={xAxisInterval}
+                      label={{ value: "Date", position: "insideBottom", offset: -4 }}
                       tickFormatter={formatDay}
                     />
-                    <YAxis tickFormatter={(value: number) => formatMilliseconds(value)} />
+                    <YAxis
+                      label={{
+                        value: "Response time",
+                        angle: -90,
+                        position: "insideLeft"
+                      }}
+                      tickFormatter={(value: number) => formatMilliseconds(value)}
+                    />
                     <Tooltip
                       labelFormatter={(value) => formatDay(String(value))}
                       formatter={(value, name) => [
@@ -521,8 +612,8 @@ export default function AnalyticsPage() {
                     <Legend />
                     <Line
                       connectNulls={false}
-                      dataKey="average_response_time_ms"
-                      dot={false}
+                      dataKey="response_average_plot_ms"
+                      dot={{ r: 4 }}
                       name="Average"
                       stroke="#059669"
                       strokeWidth={2}
@@ -530,8 +621,8 @@ export default function AnalyticsPage() {
                     />
                     <Line
                       connectNulls={false}
-                      dataKey="p95_response_time_ms"
-                      dot={false}
+                      dataKey="response_p95_plot_ms"
+                      dot={{ r: 4 }}
                       name="P95"
                       stroke="#d97706"
                       strokeWidth={2}

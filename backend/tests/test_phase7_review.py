@@ -621,6 +621,53 @@ class PhaseSevenReviewTests(unittest.TestCase):
         self.assertEqual(assistant_message["content"], reply.content)
         self.assertEqual(assistant_message["review_action"], "edited")
 
+    def test_sent_reply_approval_records_feedback_without_resending_reply(self):
+        conversation, reply = self._add_pending_reply(
+            "message-sent-approve",
+            channel="email",
+        )
+        trace = self._add_trace(
+            conversation,
+            reply,
+            route="support",
+            specialist="support",
+            status="success",
+            reason="Answered from policy.",
+        )
+        reply.delivery_status = "sent"
+        conversation.status = "resolved"
+        self.db.commit()
+
+        with (
+            patch("backend.api.reviews.enqueue_outbox") as enqueue,
+            patch("backend.api.reviews.build_reply_payload") as build_payload,
+        ):
+            response = self.client.post(
+                f"/api/v1/messages/{reply.id}/approve",
+                json={"reason": "Accurate and grounded."},
+                headers=self._headers(self.agent),
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["delivery_status"], "sent")
+        self.db.refresh(reply)
+        self.db.refresh(conversation)
+        self.assertEqual(reply.content, "I need a human to review this.")
+        self.assertEqual(reply.delivery_status, "sent")
+        self.assertEqual(conversation.status, "resolved")
+
+        feedback = self.db.scalar(
+            select(Feedback).where(Feedback.message_id == reply.id)
+        )
+        self.assertEqual(feedback.action, "approved")
+        self.assertEqual(feedback.agent_trace_id, trace.id)
+        self.assertEqual(feedback.original_text, reply.content)
+        self.assertEqual(feedback.final_text, reply.content)
+        self.assertEqual(feedback.reason, "Accurate and grounded.")
+        enqueue.assert_not_called()
+        build_payload.assert_not_called()
+        self.assertIsNone(self.db.scalar(select(Outbox)))
+
     def test_sent_reply_rejection_records_feedback_without_resending(self):
         conversation, reply = self._add_pending_reply(
             "message-sent-reject",
