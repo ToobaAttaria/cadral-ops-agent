@@ -54,8 +54,9 @@ export function FeedbackLearningCard() {
         <div>
           <h2 className="text-base font-bold text-ink">Feedback learning</h2>
           <p className="mt-1 text-sm text-muted">
-            Reviewed examples are de-identified and retrieved only for similar
-            specialist requests.
+            De-identified examples are retrieved for similar Support and Orders
+            requests; Escalation reviews are excluded. The learn job creates
+            review-only rule suggestions and does not add examples to this pool.
           </p>
         </div>
         {error ? (

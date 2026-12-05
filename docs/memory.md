@@ -324,3 +324,21 @@ latency improvement.
   changed or run. Documentation diff check is the applicable validation.
 - Committed locally as `4e2bd79` (`docs: add assessment evidence and demo
   details`) with the required co-author trailer. No push was made.
+
+## Feedback pool investigation
+
+- Read-only aggregate queries on the running app found three `edited` and one
+  `rejected` feedback rows. All four trace to route/specialist `escalation`,
+  status `human_review`, and `is_usable_for_training=false`.
+- `count_learning_examples` and `retrieve_past_corrections` scope prompt
+  examples to `support` and `orders`; therefore the observed zero pool is
+  expected for these four Escalation reviews. Training eligibility is a
+  separate count requiring explicit eligibility and a successful trace.
+- `python -m backend.feedback.learn` is separate: it considers de-identified
+  edited/rejected notes across routes and only writes reviewable suggestions
+  when normalized guidance repeats at least twice. It does not populate the
+  example pool or activate rules.
+- Clarified the Analytics card, added a regression test for the exact
+  escalation-only stats case, and documented the learn command. Validation:
+  focused feedback tests passed (10); frontend lint and production build
+  passed. No live rows were updated; no push.

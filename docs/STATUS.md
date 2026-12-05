@@ -88,7 +88,7 @@ checks; they do not imply that untested external services have been verified.
 | Base-versus-fine-tuned accuracy and latency comparison | PASS | [results.md](../finetune/results.md), [colab.json](../finetune/results/colab.json), and [api.json](../finetune/results/api.json) record 140-sample results: base 72.1% / 148.7 ms, fine-tuned 98.6% / 196.2 ms, API 87.9% / 1511.7 ms. These stored results were not reproduced during this audit. |
 | Fine-tuning/API cost comparison | PARTIAL | [WRITEUP.md](./WRITEUP.md) labels zero cost as a free-compute assumption and states that paid-equivalent training/serving costs are unavailable; no paid cost is invented. |
 | Edited/rejected replies are stored as feedback | PASS | Review endpoints in [reviews.py](../backend/api/reviews.py) persist the original reply, edit/rejection, reviewer, and reason. Phase 7 review tests passed. |
-| Feedback influences future answers | PARTIAL | Unit tests cover route-matched, de-identified feedback examples, but live Analytics showed **3 edited, 0 rejected, 0 examples in the retrieval pool, 0 training-eligible reviews, and no learn run**. Reject-to-future-answer behavior could not be verified in the running app. |
+| Feedback influences future answers | PARTIAL | Unit tests cover route-matched, de-identified feedback examples. A subsequent read-only aggregate found **3 edited and 1 rejected**; all four are linked to `escalation` traces with `human_review` status. Retrieval intentionally supports only Support/Orders, so the **0-example pool is expected** for these records, not evidence that the learning job failed. All four are not training eligible. |
 | Web chat and email channels | PARTIAL | The authorized Gmail test was received, replied to, and displayed in the dashboard. The same-account reply was subsequently re-ingested, producing extra conversations; this must be fixed before treating live email as reliable. |
 | Automated/bulk email filtering and focused tests | PARTIAL | Mock tests cover no-reply senders, `Precedence: bulk`, and `List-Unsubscribe`; the live test exposed a separate missing self-sender guard when an automated reply returned to the configured mailbox. |
 | Daily management report generation and email scheduling | PARTIAL | [daily.py](../backend/reports/daily.py) aggregates volume, router intents, refunds, feedback accuracy, latency, and token cost; the manual 2026-12-04 report email returned `sent`. Router intents remain a coarse proxy for top issues; scheduled delivery was not observed. |
@@ -202,6 +202,13 @@ were backed up before `latest.*` was overwritten:
   Therefore live reject-to-future-answer behavior remains unverified.
 - Invalid-LLM-credential testing was skipped because a failed email pipeline
   can create a Slack/outbox alert and alter the shared test mailbox state.
+- A subsequent read-only aggregate of the current review records found three
+  edits and one rejection. All four link to `escalation` specialist traces
+  with `human_review` status and `is_usable_for_training=false`. Prompt
+  retrieval is intentionally limited to Support and Orders, so these rows do
+  not count toward its example pool; the zero is expected for this route mix.
+  The rule-learning CLI is separate and only suggests rules from repeated
+  de-identified reviewer notes.
 
 ## Runtime latency evidence
 

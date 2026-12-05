@@ -245,6 +245,47 @@ class PhaseEightFeedbackTests(unittest.TestCase):
             },
         )
 
+    def test_escalation_reviews_are_not_counted_as_retrieval_examples(self) -> None:
+        for index in range(1, 4):
+            self._add_review(
+                index,
+                action="edited",
+                route="escalation",
+                trace_status="human_review",
+            )
+        self._add_review(
+            4,
+            action="rejected",
+            route="escalation",
+            final=None,
+            reason="Use a human handoff for this request.",
+            trace_status="human_review",
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            suggested_path = Path(directory) / "suggested_rules.md"
+            with patch("backend.api.feedback.SUGGESTED_RULES_PATH", suggested_path):
+                response = self.client.get(
+                    "/api/v1/feedback/stats",
+                    headers=self._headers(self.admin),
+                )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["counts"],
+            {"approved": 0, "edited": 3, "rejected": 1, "total": 4},
+        )
+        self.assertEqual(response.json()["learning_examples_in_use"], 0)
+        self.assertEqual(response.json()["training_eligible_count"], 0)
+        self.assertEqual(
+            retrieve_past_corrections(
+                self.db,
+                route="escalation",
+                message="Please get a person to help me.",
+            ),
+            [],
+        )
+
     def test_feedback_eligibility_requires_owner_or_admin(self) -> None:
         admin_review = self._add_review(1)
         agent_review = self._add_review(2, reviewer_id=self.agent.id)

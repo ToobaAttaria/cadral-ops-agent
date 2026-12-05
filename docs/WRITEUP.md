@@ -247,7 +247,31 @@ The demo is served from the author's laptop through ngrok. It works only while
 the laptop, containers, internet connection, and tunnel are running; it is not
 an always-on hosted deployment.
 
-Live Analytics showed three edited reviews but zero examples in the retrieval
-pool, zero training-eligible reviews, no rejected reviews, and no learning run.
-Unit coverage does not establish that the live feedback pipeline is learning;
-live reject-to-future-answer behavior remains unverified.
+The current read-only feedback aggregate contains three edited and one rejected
+review. All four are linked to `escalation` specialist traces with
+`human_review` status, while prompt-example retrieval is intentionally scoped
+to Support and Orders. Therefore the zero-example retrieval pool is expected
+for this set of reviews, not evidence of a failed learn job. None is marked
+training-eligible. Unit tests verify route-matched examples for supported
+routes; they do not prove that this live set changes a future answer.
+
+The rule-learning command is separate from the prompt-example pool. From the
+repository root, run it against the configured application database:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.feedback.learn
+```
+
+In the running Compose backend, use:
+
+```powershell
+docker compose exec -T backend python -m backend.feedback.learn
+```
+
+The command examines up to 500 edited/rejected records from the previous 90
+days across all routes, de-identifies reviewer notes, and writes suggestions
+only when the same normalized note appears at least twice. `--days N` changes
+the lookback (1–365). It writes `data/feedback/suggested_rules.md`, updates the
+last-run marker, and does not change the retrieval pool or activate a prompt
+rule. An administrator must review suggestions and explicitly copy approved
+bullets into `data/feedback/approved_rules.md`.
