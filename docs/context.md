@@ -68,6 +68,7 @@ cadral-ops-agent/
 │   ├── app/         (chat, login, conversations, analytics charts)
 │   ├── components/  (role-aware dashboard navigation)
 │   ├── lib/         (credentialed API client)
+│   ├── tests/       (Node regression tests for chat message handling)
 │   ├── Dockerfile   (standalone Next.js production image)
 │   └── .dockerignore
 ├── finetune/        (dataset, Colab notebook, benchmark, comparison)
@@ -104,10 +105,10 @@ Overall: Phase 5 implementation assets are complete. The user reports that GPU t
   - [x] Phase 10A: backend/frontend Dockerfiles, Compose services, environment examples, and deployment documentation
 
 Current phase: The user's targeted reliability, delivery, analytics, learning, and UI fixes are implemented and validated. Fine-tuned routing remains outside scope.
-Currently working on: Added the autouse network-isolation pytest fixture before the full suite; repaired contextual order refunds and fail-closed out-of-scope answers; reduced provider retry/timeout defaults and cached the RAG retriever; made reviewed fallback-trace feedback available to de-identified examples; queued web replies until client acknowledgement and withheld review drafts; implemented Analytics auto-resolution as the percentage of all conversations with a sent/queued AI reply and no escalation, human review, rejection, or failed trace/tool/delivery/conversation status; and completed the requested chat, dashboard, date, and home-page UI changes. The metric is documented as an operational proxy, not customer-confirmed resolution. Updated related API, architecture, design, database, agent, assessment, and write-up docs. This follow-up's full pytest, lint, and build passed. No Docker command, commit, or push.
-Last file touched: `backend/api/analytics.py`, `backend/tests/test_phase7_analytics.py`, `frontend/app/dashboard/analytics/page.tsx`, `frontend/lib/api.ts`, and the related analytics/write-up documentation.
-Next step: Preserve the explicit operational-proxy definition and keep the result null only when the selected range contains no conversations. Do not rebuild/restart Docker, run a live eval, commit, or push without authorization. No customer-confirmation mechanism exists; do not describe the percentage as customer-confirmed.
-Blockers / bugs: The user's reported 21 s average / 152 s p95 was not reproduced in the three local traces (8.7 s average / 18.1 s p95); the measured warm retriever construction improved from 119–156 ms to about 0.07 ms, but no end-to-end provider before/after measurement was made. Containers are reported running by the user; this task did not inspect or interact with Docker. The private adapter was not accessed, and all unrelated eval backups and generated `frontend/AGENTS.md` remain untouched.
+Currently working on: Fixed duplicate web-chat assistant bubbles when SSE completion remaps a temporary message ID after queued-reply polling has already inserted the server message ID; polling upserts and SSE completion now deduplicate by ID. Verified refund implementation requires delivered status and enforces ownership, limits, and remaining balance, but does not check whether an item was returned; documented this limitation in the write-up. Added a Node regression test and test script. Frontend test, lint, and production build pass. No Docker command, commit, or push.
+Last file touched: `frontend/app/chat/page.tsx`, `frontend/lib/chat-messages.ts`, `frontend/tests/chat-messages.test.mjs`, `frontend/package.json`, and `docs/WRITEUP.md`.
+Next step: On the running web chat, send a question expected to receive a single assistant response and confirm it appears once; no rebuild/restart is authorized. Do not run a live eval, Docker command, commit, or push without authorization.
+Blockers / bugs: Browser-level manual validation was not run. Delivered-order refunds do not verify item return; this behavior is now documented. The user's reported 21 s average / 152 s p95 was not reproduced in the three local traces (8.7 s average / 18.1 s p95); warm retriever construction improved from 119–156 ms to about 0.07 ms, but no end-to-end provider before/after measurement was made. Containers are reported running by the user; this task did not inspect or interact with Docker. The private adapter was not accessed, and all unrelated eval backups and generated `frontend/AGENTS.md` remain untouched.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:

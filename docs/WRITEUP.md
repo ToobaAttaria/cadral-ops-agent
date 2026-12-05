@@ -21,6 +21,13 @@ reply does not enter the numerator. This is an operational proxy based on
 recorded system events, **not customer-confirmed resolution**. The system does
 not currently ask customers to confirm that their issue is resolved.
 
+## Refund limitation
+
+The refund tool verifies customer ownership, requires the order status to be
+`delivered`, and enforces currency, per-refund limit, remaining-balance, and
+idempotency checks. It does **not** verify that the item was returned before
+recording a refund. Delivered status is not proof of a returned item.
+
 SQLite is used for local operation; PostgreSQL/Supabase is configured for a
 hosted deployment. Email, Slack, and failed-work delivery use the outbox. The
 live evaluation runner is separate from the app deployment and creates its own

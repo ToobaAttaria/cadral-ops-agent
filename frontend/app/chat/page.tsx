@@ -7,6 +7,7 @@ import {
   getQueuedWebReplies,
   streamChatMessage
 } from "@/lib/api";
+import { deduplicateMessagesById } from "@/lib/chat-messages";
 
 type ChatMessage = {
   id: string;
@@ -72,11 +73,13 @@ export default function ChatPage() {
               citations: reply.citations,
               deliveryStatus: "queued"
             };
-            return existing
-              ? current.map((message) =>
-                  message.id === reply.id ? delivered : message
-                )
-              : [...current, delivered];
+            return deduplicateMessagesById(
+              existing
+                ? current.map((message) =>
+                    message.id === reply.id ? delivered : message
+                  )
+                : [...current, delivered]
+            );
           });
           await acknowledgeWebReply(conversationId, reply.id);
           setMessages((current) =>
@@ -156,23 +159,25 @@ export default function ChatPage() {
       );
       setConversationId(completion.conversation_id);
       setMessages((current) =>
-        current.map((message) =>
-          message.id === assistantId
-            ? {
-                ...message,
-                id: completion.message_id,
-                text:
-                  completion.status === "pending_review"
-                    ? "Your reply is awaiting a support review."
-                    : message.text,
-                citations: completion.citations,
-                deliveryStatus:
-                  completion.status === "pending_review"
-                    ? "pending_review"
-                    : "queued",
-                isStreaming: false
-              }
-            : message
+        deduplicateMessagesById(
+          current.map((message) =>
+            message.id === assistantId
+              ? {
+                  ...message,
+                  id: completion.message_id,
+                  text:
+                    completion.status === "pending_review"
+                      ? "Your reply is awaiting a support review."
+                      : message.text,
+                  citations: completion.citations,
+                  deliveryStatus:
+                    completion.status === "pending_review"
+                      ? "pending_review"
+                      : "queued",
+                  isStreaming: false
+                }
+              : message
+          )
         )
       );
       if (completion.status !== "pending_review") {

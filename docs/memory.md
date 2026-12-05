@@ -4,6 +4,7 @@ Last updated: 2026-12-05
 
 ## Completed
 
+- Fixed the duplicate web-chat assistant reply caused by overlapping SSE completion and queued-reply polling. When polling inserts a server-ID message before SSE remaps the temporary streamed-message ID, the state updates now deduplicate by message ID while retaining the first (streamed) message. Added a focused Node regression test and `npm test` script. Confirmed in `backend/agents/tools.py` that refunds require customer ownership and `delivered` status and enforce currency, per-refund limit, remaining balance, and idempotency, but do not require proof of return; documented that limitation in `docs/WRITEUP.md`. Validation: frontend test passed, ESLint passed, and Next.js production build passed. No Docker, commit, or push.
 - Implemented the requested assessment auto-resolution percentage. The denominator is all conversations created in the selected range; the numerator requires a sent/queued assistant reply and no escalation, any feedback-based human review (including approval/edit/rejection), failed agent trace, failed tool call, failed reply delivery, or failed conversation status. The API returns `null` only for an empty range (`no_conversations`); otherwise it reports the computed percentage including 0.0%. Added Analytics helper text and updated API/architecture/design/database/agent/status documentation. `docs/WRITEUP.md` explicitly says this operational proxy is not customer-confirmed resolution. Added tests covering each exclusion. Full pytest passed: 157 tests and 33 subtests; frontend lint/build passed. No commit/push/Docker/live eval.
 - Completed the user's eight requested reliability/chat items. Added root autouse pytest network isolation that blocks external DNS/network and allows loopback connections only to sockets bound by tests; fixed contextual order/refund follow-ups and unrelated-question refusal; reduced provider timeout/retry defaults and cached the RAG retriever; enabled reviewed fallback-trace examples with PII redaction; made web reply delivery queued until client acknowledgement and withheld both `pending_review` and `needs_human` drafts; changed auto-resolution to `null`/`not_tracked` because customer-confirmed outcomes are absent; and updated UK dates, message/status styling, new-chat, remembered email, citation chips, and home links. Added focused regression coverage and updated the API, architecture, agent, design, database, and status docs. Full pytest: 156 passed, 33 subtests passed; frontend lint and production build passed. Only warning was a third-party Starlette/AnyIO deprecation. No live eval, Docker command, commit, push, or secret read occurred.
 - Resumed the stalled request by checking `git status`, staged and unstaged diffs, and recent commits. There are no staged or tracked modifications to resume; the branch is `main` and already ahead of `origin/main` by four commits. Preserved the untracked eval backup snapshots and generated `frontend/AGENTS.md`; did not modify code or results and did not run a live eval or Docker command, commit, or push. No incomplete implementation was evident; the next action remains to let the user's existing Docker build continue without interacting with Docker.
@@ -162,16 +163,16 @@ Last updated: 2026-12-05
 
 ## In Progress
 
-- **Current phase:** The requested reliability/chat remediation and the auto-resolution definition follow-up are complete. The current branch remains `main`; no commit or push was made.
-- **Current files:** Root network-blocking fixture and its tests; order/refund routing and tests; RAG refusal/cache, provider timeout/retry configuration, feedback example retrieval/privacy, chat/review delivery, analytics, frontend customer/dashboard pages, API typings, and directly related docs. Existing eval backups and generated `frontend/AGENTS.md` were preserved.
-- The full `.venv` suite passed (157 tests and 33 subtests); frontend lint and production build passed. One Starlette/AnyIO deprecation warning remains.
-- Manual browser validation could not be run because no browser client was connected. Use the exact manual steps in the task response against the user's running services.
+- **Current phase:** The requested reliability/chat remediation, auto-resolution definition, and duplicate chat reply fix are complete. The current branch remains `main`; no commit or push was made.
+- **Current files:** This follow-up changed the chat message state handling, added `frontend/lib/chat-messages.ts` and `frontend/tests/chat-messages.test.mjs`, added the frontend Node test script, and documented the return-verification limitation in `docs/WRITEUP.md`. Existing eval backups and generated `frontend/AGENTS.md` were preserved.
+- `npm test` passed (1 regression test); `npm run lint` passed; `npm run build` passed. The full `.venv` suite passed previously (157 tests and 33 subtests); one Starlette/AnyIO deprecation warning remains there.
+- Manual browser validation was not run. Test the running web chat by sending one question and confirming the assistant response appears once.
 - The private adapter remains untouched and unsupported by `ROUTER_MODE=finetuned`; provider prices remain unconfigured and are reported unavailable.
 - No live evaluation, Docker startup/rebuild, email/Slack service call, commit, or push was performed. The user reports the containers are running; do not alter them without approval.
 
 ## Next
 
-1. Follow the task's manual smoke-test steps on the running containers without rebuilding or restarting Docker.
+1. Manually confirm the duplicate-reply fix in the user's running web chat without rebuilding or restarting Docker.
 2. Keep the auto-resolution helper and write-up aligned with the defined operational proxy; never label it customer-confirmed resolution.
 3. Keep `ROUTER_MODE=api`; do not access/download/integrate the private adapter without authorization.
 4. Ask before another live evaluation because it calls providers and overwrites `evals/results/latest.*`; never change eval cases, expected outcomes, or thresholds.
@@ -180,6 +181,7 @@ Last updated: 2026-12-05
 ## Known Bugs
 
 - Customer-confirmed resolution/closure is not stored. The implemented auto-resolution percentage is an operational proxy based on AI reply, escalation, review, rejection, and failure records; it does not prove that the customer considers the issue resolved.
+- Refunds on delivered orders do not verify that the item was returned; this is documented as a limitation in `docs/WRITEUP.md`.
 - The user-reported 21 s average/152 s p95 response latency was not reproduced in the three local traces (8.7 s average/18.1 s p95). Warm retriever construction was measured at 119–156 ms before caching and about 0.07 ms after; no end-to-end provider before/after measurement was made.
 - Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
 - The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live Gemini API call was made.
