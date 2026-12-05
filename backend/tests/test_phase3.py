@@ -115,6 +115,52 @@ class PhaseThreeTests(unittest.TestCase):
         self.assertIn("below RAG_MIN_SCORE=-7.0000", result["reason"])
         self.llm.generate.assert_not_called()
 
+    def test_capital_of_france_returns_unknown_without_calling_llm(self):
+        self.chunk["score"] = -9.0854
+        retriever = FakeRetriever([self.chunk])
+        with patch.object(settings, "rag_min_score", -7.0):
+            result = answer_question(
+                "What is the capital of France?",
+                retriever=retriever,
+                llm_client=self.llm,
+            )
+
+        self.assertEqual(retriever.query, "What is the capital of France?")
+        self.assertEqual(result["answer"], "I don't know")
+        self.assertEqual(result["citations"], [])
+        self.assertEqual(result["status"], "fallback")
+        self.assertIn("below RAG_MIN_SCORE=-7.0000", result["reason"])
+        self.llm.generate.assert_not_called()
+
+    def test_default_retriever_is_reused_for_the_same_index(self):
+        from backend.rag import answer as answer_module
+
+        answer_module._cached_retriever.cache_clear()
+        retriever = object()
+        with (
+            patch(
+                "backend.rag.answer.index_path",
+                return_value=Path("synthetic-index"),
+            ),
+            patch(
+                "backend.rag.answer.HybridRetriever",
+                return_value=retriever,
+            ) as retriever_factory,
+        ):
+            try:
+                first = answer_module._default_retriever()
+                second = answer_module._default_retriever()
+            finally:
+                answer_module._cached_retriever.cache_clear()
+
+        self.assertIs(first, second)
+        retriever_factory.assert_called_once_with(Path("synthetic-index"))
+
+    def test_default_provider_timeout_is_bounded_to_fifteen_seconds(self):
+        from backend.config import Settings
+
+        self.assertEqual(Settings(_env_file=None).llm_timeout_seconds, 15.0)
+
     def test_retrieval_query_can_exclude_memory_context(self):
         retriever = FakeRetriever([self.chunk])
         with patch.object(settings, "rag_min_score", 0.0):
@@ -342,7 +388,6 @@ class PhaseThreeTests(unittest.TestCase):
             side_effect=[
                 transient,
                 transient,
-                transient,
                 ("ok", TokenUsage(2, 1, 3), []),
             ]
         )
@@ -354,8 +399,8 @@ class PhaseThreeTests(unittest.TestCase):
             result = client.generate([{"role": "user", "content": "hello"}])
 
         self.assertEqual(result.text, "ok")
-        self.assertEqual(operation.call_count, 4)
-        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1.0, 2.0, 4.0])
+        self.assertEqual(operation.call_count, MAX_RETRIES + 1)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1.0, 2.0])
 
     def test_llm_client_throttles_provider_request_starts(self):
         client = object.__new__(LLMClient)
@@ -455,10 +500,13 @@ class PhaseThreeTests(unittest.TestCase):
             patch.object(settings, "llm_fallback_provider", ""),
             patch.object(settings, "llm_min_request_interval_seconds", 0.0),
         ):
-            with self.assertRaisesRegex(LLMClientError, "after 4 attempts"):
+            with self.assertRaisesRegex(
+                LLMClientError,
+                f"after {MAX_RETRIES + 1} attempts",
+            ):
                 client.generate([{"role": "user", "content": "hello"}])
 
-        self.assertEqual(operation.call_count, 4)
+        self.assertEqual(operation.call_count, MAX_RETRIES + 1)
 
     def test_exhausted_retry_logs_root_provider_error_type_without_message(self):
         class ProviderRateLimit(RuntimeError):

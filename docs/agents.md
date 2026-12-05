@@ -45,12 +45,16 @@ arguments; successful retry output is stored for review and is not automatically
 sent to a customer. Phase 7 adds operator authentication, public web streaming,
 the live Conversations workspace, paginated trace visibility, and human
 approve/edit/reject actions. Replies needing review stay pending until an
-operator acts; approved email replies enter the outbox and rejected replies are
-never sent.
+operator acts; approved email replies enter the outbox, while approved web
+replies are queued until the customer's browser confirms receipt. Rejected
+replies are never sent, and review drafts are withheld from public chat responses.
 Phase 7D exposes admin-only UTC date-range analytics backed by the existing
 trace, feedback, conversation, escalation, and refund records. Token pricing,
 feedback accuracy, and response-time calculations share helpers with the daily
-management report.
+management report. Auto-resolution counts the share of all conversations with
+a sent/queued AI reply and no escalation, human review, rejection, or failed
+trace/tool/delivery, or a conversation marked failed. It is an operational proxy, not
+customer-confirmed resolution.
 
 Phase 8 derives route and customer-message context from each feedback row's
 existing assistant message and specialist trace; no database migration is
@@ -66,8 +70,9 @@ authority for facts.
 from the previous 90 days into `data/feedback/suggested_rules.md`. Suggestions
 are not runtime input. Only administrator-approved bullet rules placed in
 `data/feedback/approved_rules.md` are loaded, with a ten-rule/400-token cap and
-system policies taking precedence. The dataset exporter requires the existing
-`is_usable_for_training` flag and a successful trace; it produces the router
+system policies taking precedence. Prompt examples can include human-reviewed
+fallback traces; the dataset exporter separately requires the existing
+`is_usable_for_training` flag and a successful trace. It produces the router
 `text`/`label` format and edited-reply chat `messages` records. Rejected replies
 are not used as preferred SFT responses.
 
@@ -706,8 +711,8 @@ Base and fine-tuned models are compared on the same held-out test set for accura
   existing feedback row.
 - Approvals are positive examples. Rejections are injected only as
   de-identified "avoid this" notes when a reviewer reason exists.
-- Runtime examples are chosen only from successful support/orders traces and
-  are bounded to three per prompt and 850 estimated tokens.
+- Runtime examples use reviewed support/orders feedback, including fallback
+  traces, and are bounded to three per prompt and 850 estimated tokens.
 - `backend.feedback.learn` is deterministic and does not call an LLM. It writes
   suggestions with an evidence count and timestamp; an administrator must
   explicitly copy approved rules into the separate runtime file.

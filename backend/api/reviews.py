@@ -159,7 +159,7 @@ def _review_message(
             email_payload["idempotency_key"] = email_idempotency_key
             delivery_status = "queued"
         elif message.channel in {"web", "webchat"}:
-            delivery_status = "sent"
+            delivery_status = "queued"
         else:
             raise HTTPException(
                 status_code=409,

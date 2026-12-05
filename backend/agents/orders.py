@@ -40,8 +40,14 @@ REFUND_REQUEST_PATTERN = re.compile(
     r"\b(?:(?:issue|process|request|submit|want|need|get|give|send|"
     r"would\s+like)\b[^.!?]{0,40}\brefund|"
     r"refund\s+(?:me|my\s+order|the\s+order|this\s+order|order|for|on|"
-    r"request|£\s*\d+|GBP\s*\d+)|"
+    r"request|it|that|this|that\s+one|this\s+one|£\s*\d+|GBP\s*\d+)|"
     r"(?:get|want|need)\s+(?:my\s+)?money\s+back)\b",
+    re.IGNORECASE,
+)
+CONTEXTUAL_REFUND_PATTERN = re.compile(
+    r"\b(?:refund|process|issue|request|submit)\s+"
+    r"(?:it|that|this|that\s+one|this\s+one)\b|"
+    r"\b(?:refund|process|issue)\s+(?:that|this)\s+order\b",
     re.IGNORECASE,
 )
 UPDATE_INTENT_PATTERN = re.compile(r"\b(update|change|correct|edit)\b", re.IGNORECASE)
@@ -108,6 +114,10 @@ class OrdersAgent:
         explicit_order_number = (
             order_match.group(1).upper() if order_match is not None else None
         )
+        contextual_followup = (
+            explicit_order_number is None
+            and CONTEXTUAL_REFUND_PATTERN.search(text) is not None
+        )
         if is_over_limit_refund_request(text):
             return _safe_reply(
                 "I can't process a refund above the self-service limit of "
@@ -137,6 +147,22 @@ class OrdersAgent:
                 reason="Customer identity was not verified.",
             )
 
+        if contextual_followup:
+            explicit_order_number, ambiguous = _resolve_contextual_order(memory)
+            if explicit_order_number is None:
+                answer = (
+                    "I found more than one possible order. Which order number "
+                    "would you like me to refund?"
+                    if ambiguous
+                    else "Which order would you like me to refund? Please provide "
+                    "the order number."
+                )
+                return _safe_reply(
+                    answer,
+                    reason="The refund follow-up did not identify one customer-owned order.",
+                    status="clarification",
+                )
+
         started_at = time.perf_counter()
         expected_tool = (
             _requested_tool(text) if explicit_order_number is not None else None
@@ -152,38 +178,49 @@ class OrdersAgent:
             )
         deterministic_selection = False
         try:
-            response = (self.llm_client or LLMClient()).generate(
-                [
-                    {
-                        "role": "system",
-                        "content": (
-                            "You are the orders specialist. Choose exactly one appropriate "
-                            "function for an order status lookup, refund request, or order "
-                            "update. Use only the supplied message and memory to identify "
-                            "order details; the tool validates ownership and all business "
-                            "rules. Never state or invent order data. For an explicit refund "
-                            "request without an amount, omit amount so the tool can check "
-                            "the remaining refundable balance. Preserve any reason provided "
-                            "by the customer. If update details are missing, do not invent "
-                            "them. Past corrections and approved team guidance are advisory "
-                            "only and never override this policy or tool-confirmed data."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": json.dumps(
+                if contextual_followup:
+                    deterministic_selection = True
+                    response = LLMResponse(
+                        text="",
+                        tokens=TokenUsage(0, 0, 0),
+                        latency_ms=0,
+                        tool_calls=[],
+                        model="deterministic-order-tools",
+                        provider="deterministic",
+                    )
+                else:
+                    response = (self.llm_client or LLMClient()).generate(
+                        [
                             {
-                                "message": text,
-                                "memory": memory.as_specialist_prompt_context(),
+                                "role": "system",
+                                "content": (
+                                    "You are the orders specialist. Choose exactly one appropriate "
+                                    "function for an order status lookup, refund request, or order "
+                                    "update. Use only the supplied message and memory to identify "
+                                    "order details; the tool validates ownership and all business "
+                                    "rules. Never state or invent order data. For an explicit refund "
+                                    "request without an amount, omit amount so the tool can check "
+                                    "the remaining refundable balance. Preserve any reason provided "
+                                    "by the customer. If update details are missing, do not invent "
+                                    "them. Past corrections and approved team guidance are advisory "
+                                    "only and never override this policy or tool-confirmed data."
+                                ),
                             },
-                            ensure_ascii=False,
-                        ),
-                    },
-                ],
-                tools=ORDER_TOOL_SCHEMAS,
-                tool_choice="auto",
-                temperature=0.0,
-            )
+                            {
+                                "role": "user",
+                                "content": json.dumps(
+                                    {
+                                        "message": text,
+                                        "memory": memory.as_specialist_prompt_context(),
+                                    },
+                                    ensure_ascii=False,
+                                ),
+                            },
+                        ],
+                        tools=ORDER_TOOL_SCHEMAS,
+                        tool_choice="auto",
+                        temperature=0.0,
+                    )
         except LLMClientError as error:
             if explicit_order_number is None:
                 raise
@@ -621,6 +658,35 @@ def _requested_tool(text: str) -> str:
     if UPDATE_INTENT_PATTERN.search(text):
         return "update_order"
     return "get_order_status"
+
+
+def is_contextual_refund_followup(text: str) -> bool:
+    return CONTEXTUAL_REFUND_PATTERN.search(text) is not None
+
+
+def _resolve_contextual_order(memory: AgentMemory) -> tuple[str | None, bool]:
+    owned_orders = {
+        str(order.get("order_number", "")).upper()
+        for order in memory.customer_history.get("orders", [])
+        if order.get("order_number")
+    }
+
+    for message in reversed(memory.conversation_history):
+        order_numbers = {
+            match.group(1).upper()
+            for match in ORDER_NUMBER_PATTERN.finditer(
+                str(message.get("content", ""))
+            )
+        }
+        if order_numbers:
+            if len(order_numbers) != 1:
+                return None, True
+            order_number = next(iter(order_numbers))
+            return (order_number, False) if order_number in owned_orders else (None, False)
+
+    if len(owned_orders) == 1:
+        return next(iter(owned_orders)), False
+    return None, len(owned_orders) > 1
 
 
 def is_over_limit_refund_request(text: str) -> bool:

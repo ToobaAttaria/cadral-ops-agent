@@ -6,7 +6,7 @@ from typing import Literal, TypedDict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.auth import require_roles
@@ -18,6 +18,7 @@ from backend.db.models import (
     Feedback,
     Message,
     Refund,
+    ToolCall,
 )
 from backend.reports.metrics import (
     FEEDBACK_ACTIONS,
@@ -39,12 +40,12 @@ MAXIMUM_RANGE_DAYS = 366
 
 
 class ConversationMetric(TypedDict):
-    id: str
     channel: str
-    status: str
     created_at: datetime
-    has_human_review: bool
+    has_ai_reply: bool
     has_escalation: bool
+    has_human_review: bool
+    has_failure: bool
 
 
 class PeriodData(TypedDict):
@@ -66,6 +67,7 @@ class AnalyticsSummaryResponse(BaseModel):
     to_date: date
     conversation_count: int
     auto_resolution_percent: float | None
+    auto_resolution_status: str
     average_response_time_ms: float | None
     p95_response_time_ms: float | None
     cost_per_conversation_usd: float | None
@@ -88,6 +90,7 @@ class AnalyticsTimeseriesPoint(BaseModel):
     accuracy_status: str
     feedback_count: int
     auto_resolution_percent: float | None
+    auto_resolution_status: str
     conversation_count: int
     conversation_volume_by_channel: list[ChannelVolume]
     total_token_cost_usd: float | None
@@ -113,15 +116,9 @@ def get_analytics_summary(
     start_at, end_at = _date_range_bounds(from_date, to_date)
     data = _load_period_data(db, start_at, end_at)
     conversation_count = len(data["conversations"])
-    resolved_without_human = sum(
-        1
-        for conversation in data["conversations"]
-        if conversation["status"] == "resolved"
-        and not conversation["has_human_review"]
-        and not conversation["has_escalation"]
+    auto_resolved_count = sum(
+        _is_auto_resolved(conversation) for conversation in data["conversations"]
     )
-    auto_resolution = _percentage(resolved_without_human, conversation_count)
-
     channel_counts: dict[str, int] = defaultdict(int)
     for conversation in data["conversations"]:
         channel_counts[_public_channel(conversation["channel"])] += 1
@@ -151,7 +148,12 @@ def get_analytics_summary(
         from_date=from_date,
         to_date=to_date,
         conversation_count=conversation_count,
-        auto_resolution_percent=_as_float(auto_resolution),
+        auto_resolution_percent=_as_float(
+            _percentage(auto_resolved_count, conversation_count)
+        ),
+        auto_resolution_status=(
+            "available" if conversation_count else "no_conversations"
+        ),
         average_response_time_ms=_seconds_to_ms(average_seconds),
         p95_response_time_ms=_seconds_to_ms(p95_seconds),
         cost_per_conversation_usd=_cost_per_conversation(token_cost, conversation_count),
@@ -196,16 +198,12 @@ def get_analytics_timeseries(
     while current_day <= to_date:
         day_conversations = conversations_by_day[current_day]
         count = len(day_conversations)
-        automatically_resolved = sum(
-            1
-            for conversation in day_conversations
-            if conversation["status"] == "resolved"
-            and not conversation["has_human_review"]
-            and not conversation["has_escalation"]
-        )
         by_channel: dict[str, int] = defaultdict(int)
         for conversation in day_conversations:
             by_channel[_public_channel(conversation["channel"])] += 1
+        auto_resolved_count = sum(
+            _is_auto_resolved(conversation) for conversation in day_conversations
+        )
 
         feedback_counts = data["feedback_by_day"].get(current_day, {})
         accuracy = feedback_accuracy_percent(
@@ -225,7 +223,10 @@ def get_analytics_timeseries(
                 accuracy_percent=_as_float(accuracy),
                 accuracy_status=_accuracy_status(accuracy),
                 feedback_count=sum(feedback_counts.values()),
-                auto_resolution_percent=_percentage(automatically_resolved, count),
+                auto_resolution_percent=_as_float(
+                    _percentage(auto_resolved_count, count)
+                ),
+                auto_resolution_status="available" if count else "no_conversations",
                 conversation_count=count,
                 conversation_volume_by_channel=[
                     ChannelVolume(channel=channel, count=channel_count)
@@ -275,25 +276,58 @@ def _load_period_data(
     start_at: datetime,
     end_at: datetime,
 ) -> PeriodData:
+    has_ai_reply = exists(
+        select(Message.id).where(
+            Message.conversation_id == Conversation.id,
+            Message.role == "assistant",
+            Message.delivery_status.in_(("queued", "sent")),
+        )
+    ).correlate(Conversation)
+    has_escalation = or_(
+        Conversation.status == "escalated",
+        exists(
+            select(Escalation.id).where(Escalation.conversation_id == Conversation.id)
+        ).correlate(Conversation),
+    )
     has_human_review = exists(
         select(Feedback.id)
         .join(Message, Feedback.message_id == Message.id)
+        .where(Message.conversation_id == Conversation.id)
+    ).correlate(Conversation)
+    has_failed_tool = exists(
+        select(ToolCall.id)
+        .join(AgentTrace, ToolCall.agent_trace_id == AgentTrace.id)
         .where(
-            Message.conversation_id == Conversation.id,
-            Feedback.action.in_(("edited", "rejected")),
+            AgentTrace.conversation_id == Conversation.id,
+            ToolCall.status == "failed",
         )
     ).correlate(Conversation)
-    has_escalation = exists(
-        select(Escalation.id).where(Escalation.conversation_id == Conversation.id)
+    has_failed_trace = exists(
+        select(AgentTrace.id).where(
+            AgentTrace.conversation_id == Conversation.id,
+            AgentTrace.status == "failed",
+        )
+    ).correlate(Conversation)
+    has_failed_reply = exists(
+        select(Message.id).where(
+            Message.conversation_id == Conversation.id,
+            Message.role == "assistant",
+            Message.delivery_status == "failed",
+        )
     ).correlate(Conversation)
     conversation_rows = db.execute(
         select(
-            Conversation.id,
             Conversation.channel,
-            Conversation.status,
             Conversation.created_at,
-            has_human_review.label("has_human_review"),
+            has_ai_reply.label("has_ai_reply"),
             has_escalation.label("has_escalation"),
+            has_human_review.label("has_human_review"),
+            or_(
+                Conversation.status == "failed",
+                has_failed_tool,
+                has_failed_trace,
+                has_failed_reply,
+            ).label("has_failure"),
         ).where(
             Conversation.created_at >= start_at,
             Conversation.created_at < end_at,
@@ -301,12 +335,12 @@ def _load_period_data(
     ).all()
     conversations: list[ConversationMetric] = [
         {
-            "id": row.id,
             "channel": row.channel,
-            "status": row.status,
             "created_at": row.created_at,
-            "has_human_review": bool(row.has_human_review),
+            "has_ai_reply": bool(row.has_ai_reply),
             "has_escalation": bool(row.has_escalation),
+            "has_human_review": bool(row.has_human_review),
+            "has_failure": bool(row.has_failure),
         }
         for row in conversation_rows
     ]
@@ -410,6 +444,15 @@ def _percentage(numerator: int, denominator: int) -> Decimal | None:
         return None
     return (Decimal(numerator) / Decimal(denominator) * Decimal(100)).quantize(
         Decimal("0.1")
+    )
+
+
+def _is_auto_resolved(conversation: ConversationMetric) -> bool:
+    return (
+        conversation["has_ai_reply"]
+        and not conversation["has_escalation"]
+        and not conversation["has_human_review"]
+        and not conversation["has_failure"]
     )
 
 

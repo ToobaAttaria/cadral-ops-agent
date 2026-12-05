@@ -1,23 +1,113 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { ChatStreamCompletion, streamChatMessage } from "@/lib/api";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  acknowledgeWebReply,
+  ChatStreamCompletion,
+  getQueuedWebReplies,
+  streamChatMessage
+} from "@/lib/api";
 
 type ChatMessage = {
   id: string;
   sender: "customer" | "assistant";
   text: string;
   citations: ChatStreamCompletion["citations"];
+  deliveryStatus?: "queued" | "sent" | "pending_review";
   isStreaming?: boolean;
 };
+
+const EMAIL_STORAGE_KEY = "cadral-customer-email";
+const EMAIL_STORAGE_EVENT = "cadral-customer-email-change";
+
+function getSavedEmail(): string {
+  return window.localStorage.getItem(EMAIL_STORAGE_KEY) ?? "";
+}
+
+function subscribeToSavedEmail(onStoreChange: () => void): () => void {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(EMAIL_STORAGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(EMAIL_STORAGE_EVENT, onStoreChange);
+  };
+}
+
+function deliveryStatusStyle(status: ChatMessage["deliveryStatus"]): string {
+  if (status === "sent") return "bg-emerald-50 text-emerald-700";
+  return "bg-amber-50 text-amber-800";
+}
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string>();
   const [text, setText] = useState("");
-  const [email, setEmail] = useState("");
+  const email = useSyncExternalStore(
+    subscribeToSavedEmail,
+    getSavedEmail,
+    () => ""
+  );
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const [deliveryError, setDeliveryError] = useState("");
+
+  useEffect(() => {
+    if (!conversationId) return;
+    let active = true;
+    let isPolling = false;
+
+    const pollQueuedReplies = async () => {
+      if (isPolling) return;
+      isPolling = true;
+      try {
+        const { items } = await getQueuedWebReplies(conversationId);
+        for (const reply of items) {
+          if (!active) return;
+          setMessages((current) => {
+            const existing = current.some((message) => message.id === reply.id);
+            const delivered: ChatMessage = {
+              id: reply.id,
+              sender: "assistant",
+              text: reply.text,
+              citations: reply.citations,
+              deliveryStatus: "queued"
+            };
+            return existing
+              ? current.map((message) =>
+                  message.id === reply.id ? delivered : message
+                )
+              : [...current, delivered];
+          });
+          await acknowledgeWebReply(conversationId, reply.id);
+          setMessages((current) =>
+            current.map((message) =>
+              message.id === reply.id
+                ? { ...message, deliveryStatus: "sent" }
+                : message
+            )
+          );
+        }
+        if (active) setDeliveryError("");
+      } catch (pollError) {
+        if (active) {
+          setDeliveryError(
+            pollError instanceof Error
+              ? pollError.message
+              : "An approved reply could not be confirmed."
+          );
+        }
+      } finally {
+        isPolling = false;
+      }
+    };
+
+    void pollQueuedReplies();
+    const timer = window.setInterval(() => void pollQueuedReplies(), 3000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [conversationId]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,12 +161,42 @@ export default function ChatPage() {
             ? {
                 ...message,
                 id: completion.message_id,
+                text:
+                  completion.status === "pending_review"
+                    ? "Your reply is awaiting a support review."
+                    : message.text,
                 citations: completion.citations,
+                deliveryStatus:
+                  completion.status === "pending_review"
+                    ? "pending_review"
+                    : "queued",
                 isStreaming: false
               }
             : message
         )
       );
+      if (completion.status !== "pending_review") {
+        try {
+          await acknowledgeWebReply(
+            completion.conversation_id,
+            completion.message_id
+          );
+          setMessages((current) =>
+            current.map((message) =>
+              message.id === completion.message_id
+                ? { ...message, deliveryStatus: "sent" }
+                : message
+            )
+          );
+          setDeliveryError("");
+        } catch (acknowledgementError) {
+          setDeliveryError(
+            acknowledgementError instanceof Error
+              ? acknowledgementError.message
+              : "The reply was shown, but delivery could not be confirmed."
+          );
+        }
+      }
     } catch (sendError) {
       setMessages((current) =>
         current.filter((message) => message.id !== assistantId)
@@ -94,13 +214,31 @@ export default function ChatPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col bg-canvas px-4 py-6 sm:px-6">
       <header className="border-b border-line pb-5">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">
-          Northfield Home &amp; Living
-        </p>
-        <h1 className="mt-2 text-2xl font-bold text-ink">Customer support</h1>
-        <p className="mt-1 text-sm text-muted">
-          Ask a question and our assistant will reply.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">
+              Northfield Home &amp; Living
+            </p>
+            <h1 className="mt-2 text-2xl font-bold text-ink">Customer support</h1>
+            <p className="mt-1 text-sm text-muted">
+              Ask a question and our assistant will reply.
+            </p>
+          </div>
+          <button
+            className="min-h-10 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-slate-50"
+            type="button"
+            disabled={isSending}
+            onClick={() => {
+              setMessages([]);
+              setConversationId(undefined);
+              setText("");
+              setError("");
+              setDeliveryError("");
+            }}
+          >
+            New chat
+          </button>
+        </div>
       </header>
 
       <section
@@ -121,6 +259,17 @@ export default function ChatPage() {
               <p className="mb-2 text-xs font-bold capitalize text-secondary">
                 {message.sender === "customer" ? "You" : "Cadral assistant"}
               </p>
+              {message.deliveryStatus ? (
+                <span
+                  className={`mb-2 inline-flex rounded-full px-2 py-1 text-[11px] font-semibold ${deliveryStatusStyle(
+                    message.deliveryStatus
+                  )}`}
+                >
+                  {message.deliveryStatus === "pending_review"
+                    ? "Pending review"
+                    : message.deliveryStatus}
+                </span>
+              ) : null}
               <p className="whitespace-pre-wrap break-words leading-6 text-ink">
                 {message.text ||
                   (message.isStreaming ? "Thinking…" : "No reply text.")}
@@ -132,16 +281,38 @@ export default function ChatPage() {
                 </span>
               ) : null}
               {message.citations.length ? (
-                <ul className="mt-3 space-y-1 border-t border-line pt-3 text-xs text-muted">
-                  {message.citations.map((citation, index) => (
-                    <li key={citation.id ?? `${citation.source}-${index}`}>
-                      Source: {citation.source}
-                      {citation.page !== null && citation.page !== undefined
-                        ? ` · page ${citation.page}`
-                        : ""}
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="mb-2 text-xs font-semibold text-secondary">
+                    Sources
+                  </p>
+                  <ul className="flex flex-wrap gap-2">
+                    {message.citations.map((citation, index) => {
+                      const label = `${citation.source}${
+                        citation.page !== null && citation.page !== undefined
+                          ? ` · page ${citation.page}`
+                          : ""
+                      }`;
+                      return (
+                        <li key={citation.id ?? `${citation.source}-${index}`}>
+                          {/^https?:\/\//i.test(citation.source) ? (
+                            <a
+                              className="inline-flex max-w-full rounded-full border border-line bg-slate-50 px-3 py-1 text-xs text-primary underline"
+                              href={citation.source}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              {label}
+                            </a>
+                          ) : (
+                            <span className="inline-flex max-w-full rounded-full border border-line bg-slate-50 px-3 py-1 text-xs text-secondary">
+                              {label}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               ) : null}
             </article>
           ))
@@ -160,6 +331,14 @@ export default function ChatPage() {
           {error}
         </p>
       ) : null}
+      {deliveryError ? (
+        <p
+          className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          role="status"
+        >
+          Delivery confirmation is pending. This chat will retry automatically.
+        </p>
+      ) : null}
 
       <form
         className="sticky bottom-0 border-t border-line bg-canvas py-4"
@@ -171,7 +350,15 @@ export default function ChatPage() {
           placeholder="Your email (used at checkout)"
           maxLength={255}
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (value) {
+              window.localStorage.setItem(EMAIL_STORAGE_KEY, value);
+            } else {
+              window.localStorage.removeItem(EMAIL_STORAGE_KEY);
+            }
+            window.dispatchEvent(new Event(EMAIL_STORAGE_EVENT));
+          }}
           disabled={isSending}
         />
         <label className="sr-only" htmlFor="chat-message">

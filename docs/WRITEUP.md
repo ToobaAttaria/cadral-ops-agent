@@ -9,6 +9,18 @@ reranker, and citation validation. Orders uses server-side tools and ownership
 and refund-policy checks. Risk signals create a human handoff. The Next.js
 dashboard supports operator roles, review actions, traces, and analytics.
 
+## Auto-resolution metric
+
+The Analytics auto-resolution percentage is the share of conversations in the
+selected period that have a sent or queued AI reply and no recorded escalation,
+human review, rejection, failed agent trace, tool call, reply delivery, or
+conversation marked failed.
+Human review includes approval and edit feedback. The denominator is all
+conversations created in the selected period; a conversation without an AI
+reply does not enter the numerator. This is an operational proxy based on
+recorded system events, **not customer-confirmed resolution**. The system does
+not currently ask customers to confirm that their issue is resolved.
+
 SQLite is used for local operation; PostgreSQL/Supabase is configured for a
 hosted deployment. Email, Slack, and failed-work delivery use the outbox. The
 live evaluation runner is separate from the app deployment and creates its own

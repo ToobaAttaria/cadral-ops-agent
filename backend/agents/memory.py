@@ -243,8 +243,8 @@ class SharedMemory:
             delivery_status=(
                 "pending"
                 if conversation.channel == "email"
-                or status in {"needs_human", "pending_review"}
-                else "sent"
+                or status in {"pending_review", "needs_human"}
+                else "queued"
             ),
             created_at=utc_now(),
         )

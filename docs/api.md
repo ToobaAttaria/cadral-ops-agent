@@ -204,6 +204,9 @@ Response `200`:
 The response is completed synchronously. Invalid input returns `422`, an
 unknown conversation returns `404`, identity/channel conflicts return `409`,
 and database persistence failures return `503`.
+Replies created for web chat remain `queued` until the browser confirms receipt
+with the acknowledgement endpoint below. If a reply requires human review, the
+response contains a generic pending-review notice rather than the private draft.
 
 Auth: none. This is the public customer chat route; deployments should apply
 appropriate abuse controls.
@@ -230,6 +233,40 @@ data: {"conversation_id":"conv_01...","message_id":"msg_02...","status":"success
 The stream closes after `done`. Input, conversation, or provider failures return
 the same HTTP error statuses as `POST /chat` before streaming starts. Clients
 can reconcile a dropped stream through `GET /api/v1/conversations/{id}`.
+Replies requiring human review emit no `token` event and expose no draft text or
+citations; their completion status is `pending_review`.
+
+### `GET /api/v1/chat/{conversation_id}/replies`
+
+Public web-chat delivery endpoint. The unguessable conversation ID is a
+capability; this endpoint returns only queued assistant replies for that web
+conversation, not its message history.
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "assistant-message-id",
+      "text": "The approved final reply.",
+      "status": "queued",
+      "citations": []
+    }
+  ]
+}
+```
+
+Pending-review drafts are not queued or returned. Unknown and non-web
+conversations return `404`.
+
+### `POST /api/v1/chat/{conversation_id}/replies/{message_id}/ack`
+
+Public, idempotent acknowledgement that the web client received a queued reply.
+The message must belong to the specified web conversation. A successful first
+acknowledgement changes `delivery_status` to `sent`; repeats return `sent` with
+`"idempotent": true`. A message not queued for web delivery returns `409`, and a
+message from another conversation returns `404`.
 
 ## 5. Conversations
 
@@ -363,7 +400,8 @@ Response `200`:
 }
 ```
 
-Web replies are marked sent; email replies are queued through the existing
+Web replies are queued until the customer's browser acknowledges receipt through
+the public web-reply endpoint; email replies are queued through the existing
 outbox and delivered asynchronously. Repeating the same action returns the
 existing feedback record without another queue operation.
 
@@ -486,10 +524,11 @@ Response `200`:
 }
 ```
 
-The learning pool includes successful support/orders traces with a human
-approval or edit, and rejected replies only when a reason was recorded.
-Examples are de-identified, selected by BM25 similarity, and capped at three
-and 850 estimated tokens per specialist prompt. Training exports require
+The prompt-example pool includes route-matched reviewed approvals and edits even
+when the original agent trace ended in a fallback or failure, plus rejected
+replies only when a reason was recorded. Examples are de-identified, selected
+by BM25 similarity, and capped at three and 850 estimated tokens per specialist
+prompt. Training exports remain separately restricted to successful traces and
 `is_usable_for_training=true`.
 
 Auth: bearer/session. Roles: admin.
@@ -530,6 +569,7 @@ Response `200`:
   "to_date": "2026-12-07",
   "conversation_count": 184,
   "auto_resolution_percent": 72.4,
+  "auto_resolution_status": "available",
   "average_response_time_ms": 1450.0,
   "p95_response_time_ms": 4200.0,
   "cost_per_conversation_usd": 0.0008,
@@ -551,8 +591,14 @@ Response `200`:
 ```
 
 Both dates are inclusive and use UTC day boundaries. The maximum range is 366
-days. Auto-resolution is the share of conversations created in the range that
-are currently resolved and have no edited/rejected feedback or escalation.
+days. Auto-resolution is the percentage of all conversations created in the
+range that have a sent or queued assistant reply and no escalation, human
+review, rejection, failed agent trace, tool call, reply delivery, or a
+conversation marked failed. Human review includes approvals and edits; rejection is called out
+because it explicitly disqualifies a conversation. A range with conversations and no
+qualifying replies reports `0.0%`; an empty range reports `null` and status
+`"no_conversations"`. This is an operational proxy, not customer-confirmed
+resolution.
 Accuracy is the share of approved replies out of approved, edited, and rejected
 feedback. It is returned as `null` with `"ai_accuracy_status":
 "not enough feedback yet"` until at least five feedback records are available.
@@ -588,6 +634,7 @@ Response `200`:
       "accuracy_status": "available",
       "feedback_count": 17,
       "auto_resolution_percent": 72.4,
+      "auto_resolution_status": "available",
       "conversation_count": 25,
       "conversation_volume_by_channel": [
         {"channel": "web", "count": 18},
@@ -605,8 +652,10 @@ Response `200`:
 
 Each UTC date in the requested range appears, including dates with no data.
 Accuracy is `null` with `"not enough feedback yet"` below five feedback records
-for that date; costs are `null` when token usage is missing or unpriced, and
-response times are `null` when no completed traces are available.
+for that date. Auto-resolution follows the definition above and is `null` with
+`"no_conversations"` on empty days; costs are `null` when token usage is missing
+or unpriced, and response times are `null` when no completed traces are
+available.
 
 Auth: bearer/session. Roles: admin.
 

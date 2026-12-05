@@ -145,12 +145,19 @@ flowchart LR
   inclusive UTC date ranges and existing conversation, trace, feedback,
   escalation, and refund data. Shared report helpers keep accuracy,
   response-time, and token-cost calculations consistent with daily reports.
+- Auto-resolution is the share of all conversations with a sent/queued AI
+  reply and no escalation, human review, rejection, or failed trace/tool/
+  delivery, or conversation marked failed. It is an operational proxy, not
+  customer-confirmed resolution.
 - Email replies awaiting review persist their recipient and threading metadata
   before inbound mail is marked read. Approval enqueues delivery through the
-  existing outbox; web approval marks the reply sent. Phase 7C adds this
-  nullable message metadata column through a backward-compatible migration.
+  existing outbox. Web replies remain queued until the client acknowledges
+  receipt; review-pending drafts are withheld from public responses and streams.
+  Phase 7C adds nullable email metadata through a backward-compatible migration.
 - SSE emits only after the normal response passes existing validation and is
-  persisted, then sends the saved text as incremental token events.
+  persisted, then sends the saved text as incremental token events. The public
+  reply queue and acknowledgement use the conversation ID as a capability and
+  only expose queued web replies.
 
 ### Router
 
@@ -196,8 +203,10 @@ flowchart LR
 ### Dashboard
 
 - Next.js authenticated UI for admin and agent roles.
-- Public `/chat` submits `channel="web"` requests and renders SSE token events
-  plus persisted citations without requiring operator login.
+- Public `/chat` submits `channel="web"` requests, renders SSE token events
+  plus persisted citations, polls for approved replies, and acknowledges
+  receipt without requiring operator login. The customer email is remembered
+  in that browser's local storage.
 - Protected Conversations workspace filters/paginates the inbox and polls the
   list and selected message history every five seconds.
 - Each assistant reply displays its trace; pending replies offer approve, edit,
@@ -206,7 +215,8 @@ flowchart LR
 - Agent trace, retrieved chunks, tool calls, model, cost, and latency.
 - Approve/edit/reject feedback controls.
 - Administrator analytics date filters, KPI cards, and charts for accuracy,
-  channel volume, cost per conversation, response time, auto-resolution,
+  channel volume, cost per conversation, response time, auto-resolution
+  availability,
   escalations, and refunds.
 - The Analytics feedback-learning card shows review counts, the eligible
   de-identified example pool, per-prompt cap, and last learn run.

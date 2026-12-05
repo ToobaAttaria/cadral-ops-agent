@@ -92,6 +92,9 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
         status: str,
         created_at: datetime,
         response_seconds: int,
+        ai_reply: bool = True,
+        reply_delivery_status: str = "sent",
+        trace_status: str = "success",
     ) -> tuple[Conversation, Message, AgentTrace]:
         conversation = Conversation(
             id=f"conversation-{suffix}",
@@ -117,7 +120,7 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
             router_agent="analytics-test-router",
             route="support",
             specialist="support",
-            status="success",
+            status=trace_status,
             provider="groq",
             input_tokens=1000,
             output_tokens=100,
@@ -126,6 +129,18 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
             created_at=created_at,
         )
         self.db.add_all([conversation, message, trace])
+        if ai_reply:
+            self.db.add(
+                Message(
+                    id=f"assistant-message-{suffix}",
+                    conversation_id=conversation.id,
+                    role="assistant",
+                    content="Seeded assistant reply",
+                    channel=channel,
+                    delivery_status=reply_delivery_status,
+                    created_at=created_at + timedelta(seconds=response_seconds),
+                )
+            )
         self.db.flush()
         return conversation, message, trace
 
@@ -250,6 +265,7 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
         result = response.json()
         self.assertEqual(result["conversation_count"], 4)
         self.assertEqual(result["auto_resolution_percent"], 25.0)
+        self.assertEqual(result["auto_resolution_status"], "available")
         self.assertEqual(result["average_response_time_ms"], 4000.0)
         self.assertEqual(result["p95_response_time_ms"], 10000.0)
         self.assertEqual(result["total_token_cost_usd"], 0.0048)
@@ -326,7 +342,8 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
         points = series.json()["items"]
         self.assertEqual(len(points), 2)
         self.assertEqual(points[0]["conversation_count"], 1)
-        self.assertEqual(points[0]["auto_resolution_percent"], 100.0)
+        self.assertEqual(points[0]["auto_resolution_percent"], 0.0)
+        self.assertEqual(points[0]["auto_resolution_status"], "available")
         self.assertEqual(points[0]["accuracy_percent"], 100.0)
         self.assertEqual(points[0]["average_response_time_ms"], 4000.0)
         self.assertIsNone(points[1]["accuracy_percent"])
@@ -347,14 +364,139 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
         result = summary.json()
         self.assertEqual(result["conversation_count"], 0)
         self.assertIsNone(result["auto_resolution_percent"])
+        self.assertEqual(result["auto_resolution_status"], "no_conversations")
         self.assertIsNone(result["average_response_time_ms"])
         self.assertIsNone(result["p95_response_time_ms"])
         self.assertIsNone(result["total_token_cost_usd"])
         self.assertEqual(result["ai_accuracy_status"], "not enough feedback yet")
         self.assertEqual(series.status_code, 200, series.text)
         self.assertEqual([point["conversation_count"] for point in series.json()["items"]], [0, 0])
+        self.assertEqual(
+            [point["auto_resolution_status"] for point in series.json()["items"]],
+            ["no_conversations", "no_conversations"],
+        )
         self.assertIsNone(series.json()["items"][0]["total_token_cost_usd"])
 
+    def test_auto_resolution_excludes_review_escalation_and_failures(self):
+        self._add_conversation(
+            "auto-eligible",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+        )
+        self._add_conversation(
+            "auto-no-reply",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+            ai_reply=False,
+        )
+        _, approved_message, _ = self._add_conversation(
+            "auto-approved",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+        )
+        _, rejected_message, _ = self._add_conversation(
+            "auto-rejected",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+        )
+        escalated, _, _ = self._add_conversation(
+            "auto-escalated",
+            channel="web",
+            status="escalated",
+            created_at=DAY_START,
+            response_seconds=1,
+        )
+        self._add_conversation(
+            "auto-failed-trace",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+            trace_status="failed",
+        )
+        self._add_conversation(
+            "auto-failed-reply",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+            reply_delivery_status="failed",
+        )
+        self._add_conversation(
+            "auto-failed-conversation",
+            channel="web",
+            status="failed",
+            created_at=DAY_START,
+            response_seconds=1,
+        )
+        _, _, failed_tool_trace = self._add_conversation(
+            "auto-failed-tool",
+            channel="web",
+            status="open",
+            created_at=DAY_START,
+            response_seconds=1,
+        )
+        self.db.add_all(
+            [
+                Feedback(
+                    id="auto-approved-feedback",
+                    message_id=approved_message.id,
+                    reviewer_id=self.admin.id,
+                    action="approved",
+                    original_text="Reviewed reply",
+                    final_text="Reviewed reply",
+                    created_at=DAY_START,
+                ),
+                Feedback(
+                    id="auto-rejected-feedback",
+                    message_id=rejected_message.id,
+                    reviewer_id=self.admin.id,
+                    action="rejected",
+                    original_text="Rejected reply",
+                    final_text=None,
+                    created_at=DAY_START,
+                ),
+                Escalation(
+                    id="auto-escalation-record",
+                    conversation_id=escalated.id,
+                    customer_id=None,
+                    reason="requested_human",
+                    summary="Seeded escalation",
+                    status="open",
+                    created_at=DAY_START,
+                ),
+                ToolCall(
+                    id="auto-failed-tool-call",
+                    agent_trace_id=failed_tool_trace.id,
+                    tool_name="get_order_status",
+                    request_hash="b" * 64,
+                    idempotency_key="auto-failed-tool-key",
+                    arguments_json="{}",
+                    status="failed",
+                    started_at=DAY_START,
+                ),
+            ]
+        )
+        self.db.commit()
+
+        response = self.client.get(
+            "/api/v1/analytics/summary",
+            params={"from": "2026-12-01", "to": "2026-12-01"},
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual(result["conversation_count"], 9)
+        self.assertEqual(result["auto_resolution_percent"], 11.1)
+        self.assertEqual(result["auto_resolution_status"], "available")
     def test_admin_role_required_and_invalid_date_range_rejected(self):
         self.current_user = self.agent
         forbidden = self.client.get(

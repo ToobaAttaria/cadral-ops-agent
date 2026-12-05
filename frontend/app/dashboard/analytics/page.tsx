@@ -286,9 +286,13 @@ export default function AnalyticsPage() {
           <>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <KpiCard
-                detail={`${summary.conversation_count} conversations`}
+                detail="Share of all conversations with a sent/queued AI reply and no escalation, human review, rejection, failed trace/tool/reply delivery, or failed conversation status. Operational proxy, not customer-confirmed resolution."
                 label="Auto-resolution"
-                value={formatPercent(summary.auto_resolution_percent)}
+                value={
+                  summary.auto_resolution_status === "no_conversations"
+                    ? "No conversations"
+                    : formatPercent(summary.auto_resolution_percent)
+                }
               />
               <KpiCard
                 label="Average response time"

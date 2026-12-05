@@ -14,7 +14,7 @@ from backend.config import settings
 
 
 LOGGER = logging.getLogger(__name__)
-MAX_RETRIES = 3
+MAX_RETRIES = 2
 INITIAL_BACKOFF_SECONDS = 1.0
 MAX_BACKOFF_SECONDS = 10.0
 _REQUEST_THROTTLE_LOCK = threading.Lock()

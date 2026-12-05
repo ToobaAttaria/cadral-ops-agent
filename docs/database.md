@@ -469,7 +469,10 @@ Examples:
 - `output_tokens`;
 - `estimated_cost_minor`;
 - `accuracy_percent`;
-- `auto_resolution_percent`;
+- `auto_resolution_percent` (share of conversations with a sent/queued AI reply
+  and no escalation, human review, rejection, or failed trace/tool/delivery, or
+  a conversation marked failed; an operational proxy, not a customer-confirmed
+  outcome);
 - `refund_count`;
 - `refund_amount_minor`.
 

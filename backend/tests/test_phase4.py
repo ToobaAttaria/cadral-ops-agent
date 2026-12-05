@@ -1,6 +1,6 @@
 import unittest
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import StringIO
 from unittest.mock import Mock, patch
@@ -482,6 +482,149 @@ class PhaseFourTests(unittest.TestCase):
             llm.generate.call_args.kwargs["tool_choice"],
             "auto",
         )
+
+    def test_refund_followup_uses_last_order_from_conversation(self):
+        customer, first_order = self._create_customer_order()
+        second_order = Order(
+            id="order-2",
+            order_number="CAD-UK-100002",
+            customer_id=customer.id,
+            status="delivered",
+            subtotal_minor=3000,
+            shipping_minor=500,
+            refund_minor=0,
+            currency="GBP",
+            payment_status="paid",
+            created_at=datetime.now(timezone.utc) + timedelta(seconds=1),
+        )
+        conversation = Conversation(
+            id="conversation-followup",
+            customer_id=customer.id,
+            channel="webchat",
+            status="open",
+        )
+        prior_messages = [
+            Message(
+                id="prior-customer",
+                conversation_id=conversation.id,
+                role="customer",
+                content="Can you check order CAD-UK-100002?",
+                channel="webchat",
+                delivery_status="sent",
+                created_at=datetime.now(timezone.utc) - timedelta(seconds=2),
+            ),
+            Message(
+                id="prior-assistant",
+                conversation_id=conversation.id,
+                role="assistant",
+                content="Order CAD-UK-100002 is delivered.",
+                channel="webchat",
+                delivery_status="sent",
+                created_at=datetime.now(timezone.utc) - timedelta(seconds=1),
+            ),
+        ]
+        self.db.add_all([second_order, conversation, *prior_messages])
+        self.db.commit()
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.95,
+                reason="The router misclassified the follow-up.",
+            ),
+            response=LLMResponse(
+                text="",
+                tokens=TokenUsage(0, 0, 0),
+                latency_ms=1,
+                tool_calls=[],
+                model="mock-router",
+                provider="mock",
+            ),
+        )
+        orders_llm = Mock()
+
+        with patch.object(settings, "refund_limit_gbp", Decimal("100.00")):
+            result = AgentOrchestrator(
+                self.db,
+                router=router,
+                orders_llm_client=orders_llm,
+                deliver_alerts=False,
+            ).handle_message(
+                "webchat",
+                customer.email,
+                "Please refund it.",
+                conversation_id=conversation.id,
+            )
+
+        self.assertEqual(result["route"], "orders")
+        self.assertIn("CAD-UK-100002", result["reply"]["text"])
+        self.assertEqual(
+            result["trace"]["tool_calls"][0]["arguments"]["order_number"],
+            "CAD-UK-100002",
+        )
+        self.assertEqual(self.db.get(Order, second_order.id).refund_minor, 3500)
+        self.assertEqual(self.db.get(Order, first_order.id).refund_minor, 0)
+        orders_llm.generate.assert_not_called()
+
+    def test_ambiguous_refund_followup_asks_which_order(self):
+        customer, _ = self._create_customer_order()
+        self.db.add(
+            Order(
+                id="order-2",
+                order_number="CAD-UK-100002",
+                customer_id=customer.id,
+                status="delivered",
+                subtotal_minor=3000,
+                shipping_minor=500,
+                refund_minor=0,
+                currency="GBP",
+                payment_status="paid",
+                created_at=datetime.now(timezone.utc) + timedelta(seconds=1),
+            )
+        )
+        conversation = Conversation(
+            id="conversation-ambiguous",
+            customer_id=customer.id,
+            channel="webchat",
+            status="open",
+        )
+        self.db.add(conversation)
+        self.db.commit()
+        router = Mock()
+        router.route.return_value = RouterResult(
+            decision=RouteDecision(
+                intent="support",
+                confidence=0.95,
+                reason="The router misclassified the follow-up.",
+            ),
+            response=LLMResponse(
+                text="",
+                tokens=TokenUsage(0, 0, 0),
+                latency_ms=1,
+                tool_calls=[],
+                model="mock-router",
+                provider="mock",
+            ),
+        )
+        orders_llm = Mock()
+
+        result = AgentOrchestrator(
+            self.db,
+            router=router,
+            orders_llm_client=orders_llm,
+            deliver_alerts=False,
+        ).handle_message(
+            "webchat",
+            customer.email,
+            "Please refund it.",
+            conversation_id=conversation.id,
+        )
+
+        self.assertEqual(result["route"], "orders")
+        self.assertEqual(result["reply"]["status"], "clarification")
+        self.assertIn("Which order number", result["reply"]["text"])
+        self.assertEqual(result["trace"]["tool_calls"], [])
+        orders_llm.generate.assert_not_called()
 
     def test_order_request_patterns_match_eval_intents(self):
         cases = (

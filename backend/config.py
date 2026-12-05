@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     llm_provider: str = "groq"
     llm_model: str = ""
-    llm_timeout_seconds: float = 30.0
+    llm_timeout_seconds: float = 15.0
     llm_fallback_provider: Literal["", "gemini"] = "gemini"
     llm_min_request_interval_seconds: float = Field(default=1.0, ge=0)
     router_mode: Literal["api", "finetuned"] = "api"

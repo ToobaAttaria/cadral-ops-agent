@@ -148,7 +148,6 @@ def retrieve_past_corrections(
         db,
         actions=REVIEW_ACTIONS,
         routes=(route,),
-        successful_trace_only=True,
         limit=MAX_CANDIDATES,
     )
     query_tokens = _tokens(redact_personal_data(message))
@@ -299,7 +298,6 @@ def count_learning_examples(db: Session) -> int:
         .join(Message, AgentTrace.message_id == Message.id)
         .where(
             AgentTrace.route.in_(SPECIALIST_ROUTES),
-            AgentTrace.status == "success",
             Message.role == "customer",
             valid_example,
         )

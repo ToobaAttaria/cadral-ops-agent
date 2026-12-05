@@ -243,7 +243,10 @@ Use a consistent card grid.
 
 Minimum cards:
 
-- auto-resolution rate;
+- auto-resolution rate, defined as conversations with a sent/queued AI reply,
+  no escalation, human review or rejection, no failed trace/tool/delivery, and
+  no conversation marked failed. Label it as an operational proxy, not
+  customer-confirmed resolution;
 - average response time;
 - p95 response time;
 - cost per conversation;

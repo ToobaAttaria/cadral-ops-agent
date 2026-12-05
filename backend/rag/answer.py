@@ -1,12 +1,14 @@
 import logging
 import re
 import time
+from functools import lru_cache
 from math import exp
+from pathlib import Path
 from typing import Any, Callable
 
 from backend.config import settings
 from backend.llm.client import LLMClient, LLMResponse
-from backend.rag.retriever import HybridRetriever
+from backend.rag.retriever import HybridRetriever, index_path
 
 
 UNKNOWN_ANSWER = "I don't know"
@@ -16,6 +18,15 @@ CITATION_GROUP_PATTERN = re.compile(
     r"|【(\s*\d+(?:\s*[,;，；]\s*\d+)*\s*)】"
     r"|［(\s*\d+(?:\s*[,;，；]\s*\d+)*\s*)］"
 )
+
+
+@lru_cache(maxsize=2)
+def _cached_retriever(path: str) -> HybridRetriever:
+    return HybridRetriever(Path(path))
+
+
+def _default_retriever() -> HybridRetriever:
+    return _cached_retriever(str(index_path()))
 
 
 def answer_question(
@@ -33,7 +44,7 @@ def answer_question(
     search_query = retrieval_query if retrieval_query is not None else question
     if not search_query.strip():
         raise ValueError("Retrieval query must not be empty.")
-    chunks = (retriever or HybridRetriever()).retrieve(search_query)
+    chunks = (retriever or _default_retriever()).retrieve(search_query)
     _debug_retrieval(chunks, debug_callback)
     if not chunks:
         reason = "No chunks were retrieved."

@@ -16,7 +16,11 @@ from backend.agents.memory import (
     IncomingMessage,
     SharedMemory,
 )
-from backend.agents.orders import OrdersAgent, is_over_limit_refund_request
+from backend.agents.orders import (
+    OrdersAgent,
+    is_contextual_refund_followup,
+    is_over_limit_refund_request,
+)
 from backend.agents.router import (
     ROUTE_CONFIDENCE_THRESHOLD,
     RouteDecision,
@@ -106,7 +110,11 @@ class AgentOrchestrator:
             router_result = self.router.route(text, incoming.memory)
             decision = router_result.decision
             risk_signal = detect_escalation(text)
-            route, route_reason, priority = _select_route(decision, risk_signal, text)
+            route, route_reason, priority = _select_route(
+                decision,
+                risk_signal,
+                text,
+            )
             response = router_result.response
             _finish_trace(
                 router_trace,
@@ -124,11 +132,12 @@ class AgentOrchestrator:
             risk_signal = detect_escalation(text)
             malformed_router_output = "invalid intent JSON" in str(error)
             over_limit_refund = is_over_limit_refund_request(text)
+            contextual_refund = is_contextual_refund_followup(text)
             route = (
                 "escalation"
                 if risk_signal
                 else "orders"
-                if over_limit_refund
+                if over_limit_refund or contextual_refund
                 else "support"
                 if malformed_router_output
                 else "clarification"
@@ -138,6 +147,8 @@ class AgentOrchestrator:
                 if risk_signal
                 else "Router failed; applying the deterministic over-limit refund refusal."
                 if over_limit_refund
+                else "Router failed; applying the deterministic refund follow-up route."
+                if contextual_refund
                 else "Router output was invalid; using the safe support route."
                 if malformed_router_output
                 else "Router failed; asking the customer to clarify their request."
@@ -513,6 +524,12 @@ def _select_route(
         return (
             "orders",
             "Deterministic safety rule: the requested refund exceeds the self-service limit.",
+            "normal",
+        )
+    if is_contextual_refund_followup(text):
+        return (
+            "orders",
+            "Deterministic order follow-up route; resolving the referenced customer order.",
             "normal",
         )
     if decision.intent == "escalation":

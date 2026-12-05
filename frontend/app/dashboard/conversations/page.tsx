@@ -39,7 +39,20 @@ function statusStyle(status: string): string {
 function formatTime(value: string | null): string {
   if (!value) return "Time unavailable";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? "Time unavailable"
+    : date.toLocaleString("en-GB", { timeZone: "Europe/London" });
+}
+
+function messageStatusStyle(status: string): string {
+  if (status === "sent") return "bg-emerald-50 text-emerald-700";
+  if (status === "failed" || status === "rejected") {
+    return "bg-red-50 text-red-700";
+  }
+  if (status === "pending" || status === "queued") {
+    return "bg-amber-50 text-amber-800";
+  }
+  return "bg-slate-100 text-slate-700";
 }
 
 function ConversationRow({
@@ -246,12 +259,20 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
   };
 
   if (completed) {
+    const deliveryStatus =
+      message.status === "pending" ? completed.delivery_status : message.status;
     const outcome =
-      completed.delivery_status === "queued"
-        ? "Email reply queued."
-        : completed.delivery_status === "sent"
-          ? "Reply approved and marked sent."
-          : "Reply rejected; nothing was sent.";
+      completed.action === "rejected"
+        ? "Reply rejected; nothing was sent."
+        : deliveryStatus === "sent"
+          ? message.channel === "email"
+            ? "Email delivery confirmed."
+            : "Customer receipt confirmed."
+          : deliveryStatus === "queued"
+            ? message.channel === "email"
+              ? "Email reply queued."
+              : "Web reply queued; awaiting customer receipt."
+            : "Reply delivery status is pending.";
     return (
       <div className="mt-3 text-xs text-emerald-700">
         <p className="font-semibold" role="status">
@@ -668,8 +689,12 @@ export default function ConversationsPage() {
                     <p className="whitespace-pre-wrap break-words leading-6 text-ink">
                       {message.content}
                     </p>
-                    <p className="mt-2 text-[11px] capitalize text-muted">
-                      {message.status.replaceAll("_", " ")}
+                    <p
+                      className={`mt-2 inline-flex rounded-full px-2 py-1 text-[11px] font-semibold capitalize ${messageStatusStyle(
+                        message.delivery_status
+                      )}`}
+                    >
+                      {message.delivery_status.replaceAll("_", " ")}
                     </p>
                     {message.sender === "assistant" ? (
                       <>

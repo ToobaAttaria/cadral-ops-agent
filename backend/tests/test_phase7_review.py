@@ -11,6 +11,12 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.agents.memory import SharedMemory
+from backend.api.chat import (
+    ChatRequest,
+    _stream_reply,
+    post_chat,
+    router as chat_router,
+)
 from backend.api.conversations import router as conversations_router
 from backend.api.reviews import router as reviews_router
 from backend.auth import JWT_ALGORITHM, JWT_ISSUER, get_current_user
@@ -58,6 +64,7 @@ class PhaseSevenReviewTests(unittest.TestCase):
         self.addCleanup(self.settings_patch.stop)
 
         self.app = FastAPI()
+        self.app.include_router(chat_router)
         self.app.include_router(conversations_router)
         self.app.include_router(reviews_router)
 
@@ -335,6 +342,19 @@ class PhaseSevenReviewTests(unittest.TestCase):
 
     def test_web_approval_is_idempotent_and_records_feedback(self):
         conversation, reply = self._add_pending_reply("message-approve")
+        _, other_reply = self._add_pending_reply("message-other")
+
+        self.assertEqual(
+            self.client.get(
+                f"/api/v1/chat/{conversation.id}/replies"
+            ).json()["items"],
+            [],
+        )
+        self.client.post(
+            f"/api/v1/messages/{other_reply.id}/approve",
+            json={"reason": "Grounded response."},
+            headers=self._headers(self.agent),
+        )
 
         first = self.client.post(
             f"/api/v1/messages/{reply.id}/approve",
@@ -353,9 +373,10 @@ class PhaseSevenReviewTests(unittest.TestCase):
         self.assertTrue(second.json()["idempotent"])
         self.assertEqual(first.json()["feedback_id"], second.json()["feedback_id"])
         self.assertEqual(first.json()["reviewer_name"], "Agent")
+        self.assertEqual(first.json()["delivery_status"], "queued")
         self.db.refresh(reply)
         self.db.refresh(conversation)
-        self.assertEqual(reply.delivery_status, "sent")
+        self.assertEqual(reply.delivery_status, "queued")
         self.assertEqual(conversation.status, "open")
         feedback = self.db.scalar(select(Feedback).where(Feedback.message_id == reply.id))
         self.assertEqual(feedback.action, "approved")
@@ -363,8 +384,36 @@ class PhaseSevenReviewTests(unittest.TestCase):
         self.assertEqual(feedback.original_text, "I need a human to review this.")
         self.assertEqual(feedback.final_text, feedback.original_text)
 
+        queued = self.client.get(f"/api/v1/chat/{conversation.id}/replies")
+        self.assertEqual(queued.status_code, 200)
+        self.assertEqual(
+            [(item["id"], item["text"]) for item in queued.json()["items"]],
+            [(reply.id, feedback.final_text)],
+        )
+        wrong_conversation_ack = self.client.post(
+            f"/api/v1/chat/{conversation.id}/replies/{other_reply.id}/ack"
+        )
+        self.assertEqual(wrong_conversation_ack.status_code, 404)
+        self.db.refresh(other_reply)
+        self.assertEqual(other_reply.delivery_status, "queued")
+        acknowledged = self.client.post(
+            f"/api/v1/chat/{conversation.id}/replies/{reply.id}/ack"
+        )
+        repeated_acknowledgement = self.client.post(
+            f"/api/v1/chat/{conversation.id}/replies/{reply.id}/ack"
+        )
+        self.assertEqual(acknowledged.json()["delivery_status"], "sent")
+        self.assertFalse(acknowledged.json()["idempotent"])
+        self.assertTrue(repeated_acknowledgement.json()["idempotent"])
+        self.db.refresh(reply)
+        self.assertEqual(reply.delivery_status, "sent")
+        self.assertEqual(
+            self.client.get(f"/api/v1/chat/{conversation.id}/replies").json()["items"],
+            [],
+        )
+
     def test_edit_preserves_original_and_final_text(self):
-        reply = self._add_pending_reply("message-edit")[1]
+        conversation, reply = self._add_pending_reply("message-edit")
 
         response = self.client.post(
             f"/api/v1/messages/{reply.id}/edit",
@@ -375,7 +424,16 @@ class PhaseSevenReviewTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.db.refresh(reply)
         self.assertEqual(reply.content, "A corrected, source-grounded reply.")
-        self.assertEqual(reply.delivery_status, "sent")
+        self.assertEqual(reply.delivery_status, "queued")
+        queued = self.client.get(f"/api/v1/chat/{conversation.id}/replies")
+        self.assertEqual(
+            queued.json()["items"][0]["text"],
+            "A corrected, source-grounded reply.",
+        )
+        acknowledged = self.client.post(
+            f"/api/v1/chat/{conversation.id}/replies/{reply.id}/ack"
+        )
+        self.assertEqual(acknowledged.json()["delivery_status"], "sent")
         feedback = self.db.scalar(select(Feedback).where(Feedback.message_id == reply.id))
         self.assertEqual(feedback.action, "edited")
         self.assertEqual(feedback.original_text, "I need a human to review this.")
@@ -528,6 +586,48 @@ class PhaseSevenReviewTests(unittest.TestCase):
         )
 
         self.assertEqual(assistant.delivery_status, "pending")
+
+    def test_human_review_drafts_are_not_streamed_to_customer(self):
+        for status in ("pending_review", "needs_human"):
+            with self.subTest(status=status):
+                events = "".join(
+                    _stream_reply(
+                        {
+                            "conversation_id": "conversation-pending",
+                            "message_id": "reply-pending",
+                            "reply": {
+                                "text": "Draft content that must not be sent.",
+                                "status": status,
+                                "citations": [],
+                            },
+                        }
+                    )
+                )
+
+                self.assertNotIn("Draft content that must not be sent.", events)
+                self.assertNotIn("event: token", events)
+                self.assertIn('"status":"pending_review"', events)
+
+    def test_human_review_draft_is_not_returned_by_chat_api(self):
+        draft = "Draft content that must not be sent."
+        result = {
+            "conversation_id": "conversation-pending",
+            "message_id": "reply-pending",
+            "reply": {
+                "text": draft,
+                "status": "needs_human",
+                "citations": [{"source": "internal"}],
+            },
+        }
+        with patch("backend.api.chat.handle_message", return_value=result):
+            response = post_chat(
+                ChatRequest(channel="web", text="A customer question."),
+                db=self.db,
+            )
+
+        self.assertNotIn(draft, response["reply"]["text"])
+        self.assertEqual(response["reply"]["status"], "pending_review")
+        self.assertEqual(response["reply"]["citations"], [])
 
     def test_email_review_context_migration_is_backward_compatible(self):
         legacy_engine = create_engine("sqlite://")

@@ -127,6 +127,7 @@ export type AnalyticsSummary = {
   to_date: string;
   conversation_count: number;
   auto_resolution_percent: number | null;
+  auto_resolution_status: "available" | "no_conversations";
   average_response_time_ms: number | null;
   p95_response_time_ms: number | null;
   cost_per_conversation_usd: number | null;
@@ -149,6 +150,7 @@ export type AnalyticsTimeseriesPoint = {
   accuracy_status: string;
   feedback_count: number;
   auto_resolution_percent: number | null;
+  auto_resolution_status: "available" | "no_conversations";
   conversation_count: number;
   conversation_volume_by_channel: AnalyticsChannelVolume[];
   total_token_cost_usd: number | null;
@@ -203,6 +205,13 @@ export type ChatStreamCompletion = {
     page?: number | string | null;
     snippet?: string;
   }>;
+};
+
+export type QueuedWebReply = {
+  id: string;
+  text: string;
+  status: "queued";
+  citations: ChatStreamCompletion["citations"];
 };
 
 type LoginResponse = {
@@ -435,4 +444,22 @@ export async function streamChatMessage(
     throw new Error("The chat stream ended before the assistant completed.");
   }
   return completion;
+}
+
+export function getQueuedWebReplies(
+  conversationId: string
+): Promise<{ items: QueuedWebReply[] }> {
+  return request<{ items: QueuedWebReply[] }>(
+    `/api/v1/chat/${encodeURIComponent(conversationId)}/replies`
+  );
+}
+
+export function acknowledgeWebReply(
+  conversationId: string,
+  messageId: string
+): Promise<{ message_id: string; delivery_status: "sent"; idempotent: boolean }> {
+  return request(
+    `/api/v1/chat/${encodeURIComponent(conversationId)}/replies/${encodeURIComponent(messageId)}/ack`,
+    { method: "POST" }
+  );
 }

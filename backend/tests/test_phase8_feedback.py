@@ -239,7 +239,7 @@ class PhaseEightFeedbackTests(unittest.TestCase):
                     "total": 4,
                 },
                 "training_eligible_count": 2,
-                "learning_examples_in_use": 3,
+                "learning_examples_in_use": 4,
                 "max_examples_per_prompt": 3,
                 "last_learn_run": "2026-12-01T10:00:00+00:00",
             },
@@ -348,15 +348,21 @@ class PhaseEightFeedbackTests(unittest.TestCase):
         question = "How do I return an item?"
         self._add_review(
             1,
-            question=question,
+            question=(
+                "Hi Alex Example, contact alex@example.co.uk. "
+                "How do I return an item?"
+            ),
             original="Contact support to start a return [1].",
             final="Use the online returns form; support can help [1].",
+            trace_status="fallback",
         )
         examples = retrieve_past_corrections(
             self.db,
             route="support",
             message=question,
         )
+        self.assertNotIn("Alex Example", json.dumps(examples))
+        self.assertNotIn("alex@example.co.uk", json.dumps(examples))
         memory = AgentMemory(
             conversation_id="new-conversation",
             customer_id=None,
