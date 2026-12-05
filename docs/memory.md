@@ -311,3 +311,14 @@ latency improvement.
   reranker models, one ngrok tunnel on port 3000, and operator password
   rotation through the startup seeder. These follow-up doc updates are being
   committed separately; no deployment or tunnel was started.
+
+## README and write-up refresh
+
+- Updated `README.md` and `docs/WRITEUP.md` with the current 88.3% live eval
+  result and citation rate, all eight assessment requirement areas mapped to
+  components and evidence from `docs/STATUS.md`/tests/eval, and the known
+  limitations. Added the user-reported author-tested manual scenarios dated
+  2026-12-05, the provided live demo URL, the video placeholder, and the
+  statement that login details are sent privately to reviewers.
+- No code, eval data/cases, Docker, deployment, or live external service was
+  changed or run. Documentation diff check is the applicable validation.

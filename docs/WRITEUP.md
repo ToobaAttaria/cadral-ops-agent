@@ -14,6 +14,45 @@ persisted messages or statuses change. The agent pipeline completes and stores
 the assistant reply before the snapshot is emitted; provider token generation
 is not streamed.
 
+## Assessment requirements
+
+| Requirement | How it is implemented (file or component) | Evidence | Known limitation |
+|---|---|---|---|
+| **1. Multi-agent:** route support, order operations, and risky conversations to specialist agents with shared memory and safe human handoff. | [Router, orchestrator, memory, and specialists](../backend/agents/) | [STATUS.md](./STATUS.md) records the agent, memory, safety, and ownership tests; the [latest eval](../evals/results/latest.md) reports 98.3% route accuracy, 100% tool accuracy, and 100% escalation recall. | The latest run's `o044` failed after provider errors diverted the expected Orders route. Refunds update the demo database, not a payment gateway, and delivered-order refunds do not verify item return. |
+| **2. Advanced RAG:** search a multi-format company knowledge base with hybrid retrieval, reranking, citations, and refusal when evidence is insufficient. | [Ingestion and retrieval](../backend/rag/) use BM25, ChromaDB, reciprocal-rank fusion, a cross-encoder reranker, and citation validation. | [STATUS.md](./STATUS.md) counts 28 source files across Markdown, PDF, HTML, and CSV and records hybrid-search/reranking tests. The [latest eval](../evals/results/latest.md) reports a 68.8% citation rate. | Citations were missing in five cases after provider retries and fallback failed; another case fell below the RAG cutoff. The evaluation does not establish a citation in every answer. |
+| **3. Fine-tuning:** compare a fine-tuned small model against base/API alternatives and report cost and latency assumptions. | Offline training and benchmark artifacts are in [finetune/](../finetune/) and [results.md](../finetune/results.md); the live router remains API-backed. | [STATUS.md](./STATUS.md) records stored 140-example comparisons: base 72.1%, LoRA 98.6%, and API 87.9%, with benchmark latencies. | The adapter is **not integrated into the live app**. The stored benchmark was not reproduced in this audit, and actual paid-equivalent training/serving costs are unavailable. |
+| **4. Self-improving loop:** preserve human review and use privacy-reduced feedback to improve similar future answers. | [Review API](../backend/api/reviews.py) stores decisions; [feedback components](../backend/feedback/) de-identify and retrieve examples and prepare admin-reviewed rules/exports. | [STATUS.md](./STATUS.md) records review and de-identification tests. Live Analytics recorded three edited reviews but zero retrieval-pool examples, zero eligible reviews, and no learning run. | Live feedback influence is unverified; rejected feedback was not present in the observed runtime data. |
+| **5. Automation:** support email, persistent delivery/retries, escalation alerts, and scheduled management reports. | [Email poller](../backend/channels/email_poll.py), [outbox](../backend/outbox.py), [worker](../backend/workers/outbox.py), and [daily report](../backend/reports/daily.py). | [STATUS.md](./STATUS.md) records the test email/reply, report delivery, one successful Slack alert, and mock email-filter tests. | The poller can re-read its own reply when sender and recipient are the same mailbox. The invalid-LLM-key path was not tested; no absolute no-loss guarantee is claimed. |
+| **6. Dashboard:** provide role-aware operations, live conversation visibility, reply review, analytics, and useful traces. | [Dashboard pages](../frontend/app/dashboard/), [review endpoints](../backend/api/reviews.py), and conversation trace APIs. | [STATUS.md](./STATUS.md) records authentication/review tests and a live conversation visible over SSE; the latest eval and analytics evidence are linked there. | Updates are persisted snapshots after pipeline completion, not token-by-token generation. “Top issues” are router-category counts, and auto-resolution is an operational proxy, not customer-confirmed resolution. |
+| **7. Evals and monitoring:** run a synthetic evaluation suite and record outcomes, latency, tokens, and cost. | [Eval runner](../evals/run_evals.py), [cases](../evals/cases.jsonl), and per-request agent traces. | The [latest report](../evals/results/latest.md) covers 60 synthetic cases and reports 88.3% overall, 68.8% citations, and average/p95 latency. [STATUS.md](./STATUS.md) records telemetry tests. | The latest eval has seven failures; provider cost is unavailable because prices are not configured. The latency reduction was not established by a comparable before/after sample. |
+| **8. Deployment:** run the API, frontend, worker, scheduler, and poller in Docker Compose and provide a single-origin demo path. | [Compose services](../docker-compose.yml), [frontend proxy](../frontend/next.config.js), and [deployment guide](./deploy.md). | [STATUS.md](./STATUS.md) records all five local Compose services running, a healthy backend, successful proxied health check, and disabled API docs. Proxy tests cover streaming and queued replies. | This is a laptop-hosted ngrok demo, not always-on hosting; it is reachable only while the laptop, containers, and tunnel remain running. Public-tunnel checks are separate from automated tests. |
+
+## Manual testing
+
+**Author-tested manually** through the running Docker app on its public ngrok
+link on **2026-12-05**. These are hands-on checks, not automated test results:
+
+- Order status, refund, refund limit, and follow-up request “refund it”.
+- Company-policy question with a citation and an unrelated question answered
+  with “I don't know”.
+- Angry-customer escalation and Slack alert.
+- Dashboard edit, approve, and reject actions, plus admin-versus-agent menus.
+- Email channel using the test mailbox and the daily report email.
+- Access from a phone.
+
+The email self-reprocessing behavior in Known limitations was observed during
+the separate authorized same-mailbox test; manual channel testing does not
+remove that limitation.
+
+## Demo links and access
+
+Live demo: [Cadral customer operations demo](https://drench-sizzling-skid.ngrok-free.dev).
+
+Demo video: _Add the video link when available._
+
+Demo login details are sent privately to reviewers and are not published in
+this repository.
+
 ## Auto-resolution metric
 
 The Analytics auto-resolution percentage is the share of conversations in the
@@ -150,7 +189,7 @@ The RAG cutoff (`RAG_MIN_SCORE`, currently defaulting to -7.0) was changed from
 1.5 after inspecting evaluation failures and retrieval scores. The current
 score is therefore a post-tuning result, not an untouched holdout measurement.
 
-## Latest live evaluation and runtime limitations
+## Known limitations
 
 The latest authorized live run (`02a8f2da-53eb-470c-ab55-c0e7133f4e52`) scored
 **88.3%** across 60 synthetic cases, above the unchanged **80%** threshold.
@@ -182,14 +221,31 @@ database and synthetic fixtures make the live eval safer than production chat,
 but it still incurs external model requests and overwrites the default latest
 report files.
 
-The router and specialist calls run sequentially. Database traces for 21
-completed replies measured 20.40 s average and 84.265 s p95 before the image
-rebuild; Analytics later showed 19.71 s average and 84.27 s p95. These were not
-the same controlled sample, so no latency improvement is claimed. Recent
-email traces measured router steps at 0.751–1.367 s and Support steps at
-18.423–20.474 s. The persisted trace combines retrieval/reranking and
-generation, and does not separately time retries or provider fallback, so the
-specific contribution of those substeps is unknown.
+The dashboard reports saved conversation snapshots after pipeline completion,
+not token-by-token provider streaming. Top issues are coarse router-category
+counts, not extracted topics. Auto-resolution is an operational proxy, not
+customer-confirmed resolution. The fine-tuned model is not integrated into the
+live app.
+
+The average reply time is about 20 seconds and p95 about 84 seconds. Database
+traces for 21 completed replies measured 20.40 s average and 84.265 s p95
+before the image rebuild; Analytics later showed 19.71 s average and 84.27 s
+p95 on a non-comparable sample. **No latency reduction is claimed.** Two
+greater-than-80-second support traces ended in a low-rerank fallback without
+an LLM call. Recent email traces measured router steps at 0.751–1.367 s and
+Support steps at 18.423–20.474 s. Persisted traces do not separately time
+retrieval, reranking, retries, or fallback waits, so their exact contributions
+are unknown.
+
+The email poller can re-read its own automated reply if the sender and
+recipient are the same mailbox; this created extra conversations in the
+authorized test. Live feedback learning also remains unverified: three edited
+reviews were visible, but the retrieval pool and training-eligible count were
+zero and no learn run was recorded.
+
+The demo is served from the author's laptop through ngrok. It works only while
+the laptop, containers, internet connection, and tunnel are running; it is not
+an always-on hosted deployment.
 
 Live Analytics showed three edited reviews but zero examples in the retrieval
 pool, zero training-eligible reviews, no rejected reviews, and no learning run.

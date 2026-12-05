@@ -205,11 +205,12 @@ replacing those files. Back them up first if you need to preserve the current
 reports. `--live` makes real model-provider requests; it is not the offline
 command above.
 
-The latest authorized live evaluation scored **93.3% (56/60)** against an
-80% threshold. Four cases failed; see the [latest report](./evals/results/latest.md)
-for case-level results and [STATUS.md](./docs/STATUS.md) for the recorded
-causes. Provider cost was unavailable because live provider prices were not
-configured.
+The latest authorized live evaluation scored **88.3% (53/60)** against an
+80% threshold, with a **68.8% citation rate**. Seven cases failed, mostly
+because provider retries and fallback failed; see the
+[latest report](./evals/results/latest.md) and [STATUS.md](./docs/STATUS.md)
+for case-level results and causes. Provider cost was unavailable because live
+provider prices were not configured.
 
 The RAG cutoff (`RAG_MIN_SCORE`, currently defaulting to -7.0) was changed from
 1.5 after inspecting evaluation failures and retrieval scores. The current
@@ -225,6 +226,12 @@ score is therefore a post-tuning result, not an untouched holdout measurement.
   results. The adapter is not active in the application.
 - [Assessment status](./docs/STATUS.md) — requirement-by-requirement evidence.
 
-Live demo: _Add the demo link when available._
+Live demo: [Cadral customer operations demo](https://drench-sizzling-skid.ngrok-free.dev).
+The demo runs from the author's laptop through ngrok and is available only
+while that computer and the app are running. Demo login details are sent
+privately to reviewers; they are not included in this repository.
 
 Demo video: _Add the video link when available._
+
+See the [technical write-up](./docs/WRITEUP.md) for the assessment
+requirements table, author-tested manual scenarios, and known limitations.
