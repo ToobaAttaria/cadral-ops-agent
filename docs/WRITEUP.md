@@ -150,16 +150,28 @@ The RAG cutoff (`RAG_MIN_SCORE`, currently defaulting to -7.0) was changed from
 1.5 after inspecting evaluation failures and retrieval scores. The current
 score is therefore a post-tuning result, not an untouched holdout measurement.
 
-## Evaluation score and scaling limits
+## Latest live evaluation and runtime limitations
 
-The latest authorized live run (`92073806-9cfc-4b89-8070-4c26245b424e`) scored
-**93.3%** over 60 synthetic cases, above the unchanged **80%** threshold.
-Route accuracy was 98.3%, tool accuracy 100.0%, citation rate 87.5%, “I don't
-know” correctness 98.3%, and escalation recall 100.0%. Average/p95 request
-latency was 7,330.25/16,621 ms. Average cost is unavailable because live
-provider prices are not configured. Four cases failed; see [STATUS.md](./STATUS.md)
-for each case and its recorded cause. The reports were backed up and
-SHA-256-verified before the run.
+The latest authorized live run (`02a8f2da-53eb-470c-ab55-c0e7133f4e52`) scored
+**88.3%** across 60 synthetic cases, above the unchanged **80%** threshold.
+Route accuracy was 98.3%, tool accuracy 100.0%, citation rate 68.8%, “I don't
+know” correctness 100.0%, and escalation recall 100.0%. Average/p95 request
+latency was 6,754/17,444 ms. Seven cases failed: five citation cases because
+Groq retries and Gemini fallback both failed with provider HTTP errors; one
+invalid router JSON case whose relevant passage scored below the configured
+RAG cutoff; and one Orders case diverted by the provider failure. No citation
+prompt defect was evidenced, so no prompt change or second eval was made.
+Average cost is unavailable because live provider prices are not configured.
+See [STATUS.md](./STATUS.md) for case-level evidence.
+
+The authorized Compose rebuild/restart left all five services running, with
+the backend healthcheck healthy; the other services do not define Docker
+healthchecks. A single test Slack alert and the manual daily report were
+delivered. The controlled Gmail test produced a dashboard-visible reply, but
+because the test mailbox was both sender and recipient, the poller re-ingested
+the automated reply and created extra conversations. This self-sender loop
+remains an email reliability defect. A test with invalid LLM credentials was
+not run because of possible alert/outbox side effects.
 
 Current limits include process-local rather than distributed throttling, a
 single configured fallback provider, local CPU embedding/reranking resource
@@ -170,10 +182,16 @@ database and synthetic fixtures make the live eval safer than production chat,
 but it still incurs external model requests and overwrites the default latest
 report files.
 
-The router and specialist calls run sequentially. The saved live evaluation
-reports 7.33 s average and 16.62 s p95; the user's later Analytics observation
-of 20 s average and 84 s p95 has not been independently reproduced. Per-step
-latency is recorded in traces and shown in the Conversations view. The retry
-and fallback path can extend tail latency, but no fresh live measurement or
-before/after performance claim was made because live evaluation was not
-authorized.
+The router and specialist calls run sequentially. Database traces for 21
+completed replies measured 20.40 s average and 84.265 s p95 before the image
+rebuild; Analytics later showed 19.71 s average and 84.27 s p95. These were not
+the same controlled sample, so no latency improvement is claimed. Recent
+email traces measured router steps at 0.751–1.367 s and Support steps at
+18.423–20.474 s. The persisted trace combines retrieval/reranking and
+generation, and does not separately time retries or provider fallback, so the
+specific contribution of those substeps is unknown.
+
+Live Analytics showed three edited reviews but zero examples in the retrieval
+pool, zero training-eligible reviews, no rejected reviews, and no learning run.
+Unit coverage does not establish that the live feedback pipeline is learning;
+live reject-to-future-answer behavior remains unverified.

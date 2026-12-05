@@ -164,26 +164,26 @@ Last updated: 2026-12-05
 
 ## In Progress
 
-- **Current phase:** Targeted chat reliability fixes, the analytics definition, and single-tunnel API proxy are implemented and validated. The current branch remains `main`; no commit or push was made.
-- **Current files:** The current follow-up changed the frontend API proxy configuration/client, added the SSE proxy route and integration test, disabled public API docs, updated Compose/Docker build/runtime settings, and refreshed deployment documentation. Existing eval backups and generated `frontend/AGENTS.md` were preserved.
+- **Current phase:** Authorized runtime checks are complete; final docs and local commit are in progress. The current branch remains `main`; do not push.
+- **Current files:** Runtime evidence and limitations are updated in `docs/STATUS.md`, `docs/WRITEUP.md`, and this log. `backend/Dockerfile` preloads embedding/reranker caches. The current eval result is in `evals/results/latest.*`. Existing eval backups and generated `frontend/AGENTS.md` are preserved and excluded from the commit.
 - `npm test` passed (2 tests); `npm run lint` passed; `npm run build` passed. The targeted backend suite passed (65 tests and 22 subtests); one Starlette/AnyIO deprecation warning remains.
-- Docker runtime validation was not run. The user's running containers still use the old image until an explicitly authorized rebuild/restart.
+- The authorized local Docker Compose rebuild/restart completed; all five services are running and the backend healthcheck is healthy. The other four services have no healthchecks. The public deployment was not tested.
 - The private adapter remains untouched and unsupported by `ROUTER_MODE=finetuned`; provider prices remain unconfigured and are reported unavailable.
-- No live evaluation, Docker startup/rebuild, email/Slack service call, commit, or push was performed. The user reports the containers are running; do not alter them without approval.
+- One authorized 60-case live eval scored 88.3% (68.8% citation rate, seven failures). One test Gmail message, one manual report email, and one Slack alert were sent. The Gmail reply was visible in the dashboard but the same-account reply was re-ingested, creating extra conversations. A second eval and invalid-key test were not run.
 
 ## Next
 
-1. Ask before rebuilding/restarting Docker to activate the tested proxy in the user's running containers.
-2. Keep the auto-resolution helper and write-up aligned with the defined operational proxy; never label it customer-confirmed resolution.
-3. Keep `ROUTER_MODE=api`; do not access/download/integrate the private adapter without authorization.
-4. Ask before another live evaluation because it calls providers and overwrites `evals/results/latest.*`; never change eval cases, expected outcomes, or thresholds.
-5. Ask before live email/Slack checks, deployment, commit, or push.
+1. Make the authorized local commit after checking the final diff; do not push.
+2. Before another same-account Gmail test, fix and test the poller's self-sender exclusion.
+3. Investigate why three edited reviews are not appearing in the live feedback retrieval pool and verify reject learning safely.
+4. Keep `ROUTER_MODE=api`; do not access/download/integrate the private adapter without authorization.
+5. Ask before another live evaluation, mailbox/Slack action, public deployment, or push.
 
 ## Known Bugs
 
 - Customer-confirmed resolution/closure is not stored. The implemented auto-resolution percentage is an operational proxy based on AI reply, escalation, review, rejection, and failure records; it does not prove that the customer considers the issue resolved.
 - Refunds on delivered orders do not verify that the item was returned; this is documented as a limitation in `docs/WRITEUP.md`.
-- The user-reported 21 s average/152 s p95 response latency was not reproduced in the three local traces (8.7 s average/18.1 s p95). Warm retriever construction was measured at 119–156 ms before caching and about 0.07 ms after; no end-to-end provider before/after measurement was made.
+- Runtime traces for 21 replies measured 20.40 s average / 84.265 s p95 before the image rebuild. Later Analytics showed 19.71 s / 84.27 s on a non-comparable sample; no latency improvement is claimed. Recent email router steps were 0.751–1.367 s and Support steps 18.423–20.474 s; retrieval/rerank, generation, retries, and fallback are not separately timed in persisted traces.
 - Two existing URLs in `data/web_urls.txt` returned HTTP 404; three pages were saved successfully and the failed URLs were reported.
 - The optional `google-generativeai` package emits a deprecation warning on import; its function-schema conversion was tested, but no live Gemini API call was made.
 - One local demo `app.db` test run recorded a £38.97 refund for `CAD-UK-100002`; this database-side action does not call a payment gateway. The four repeatable scenario checks used a disposable database clone that was removed after testing.
@@ -191,9 +191,9 @@ Last updated: 2026-12-05
 - SQLAlchemy creates `app.db` from the default SQLite URL.
 - The selected provider quota and reranker model must be verified against the local/free-tier environment.
 - PostgreSQL/Supabase and hosted deployment are configured and documented but have not been exercised against a live database or hosting provider.
-- Docker, Podman, and Hadolint were unavailable for Phase 10A; actual container builds and daemon-backed Compose validation remain pending.
+- Local Docker Compose was rebuilt/restarted for the authorized runtime check. Hosted deployment and public tunnel remain unverified.
 - The seed script drops and recreates the schema; use it only with a disposable demo database.
-- Gmail polling has only been verified with mocked IMAP/SMTP; no live account test has been performed.
+- The authorized test Gmail message was polled and replied to, but same-mailbox send/receive caused the poller to re-ingest its own automated reply; self-sender exclusion is a known reliability bug.
 - Phase 7A-7D dashboard features are implemented. Cross-site browser deployments need HTTPS and `AUTH_COOKIE_SAMESITE=none`; frontend routing guards are for UX, while backend APIs must apply role dependencies.
 - Phase 7B's SSE progressively sends validated persisted reply text after generation; it does not expose raw provider tokens before citation validation.
 - The Colab/Kaggle training/evaluation and Hugging Face adapter push are not yet executed; the notebooks read `HF_TOKEN` from their respective secret stores and do not print it.
@@ -255,19 +255,53 @@ Validation:
   Python 3.13 environment could not import its standard-library `tempfile`;
   the project virtual environment completed the suite successfully.
 
-No live evaluation, Docker build/start, deployment, mailbox/Slack call, commit,
-or push was performed. Untracked eval backups and `frontend/AGENTS.md` were
-left untouched. The current running containers/public demo were not verified.
+At this point in the audit, no live evaluation, Docker build/start,
+deployment, mailbox/Slack call, commit, or push had been performed. Subsequent
+authorized runtime checks are recorded below. Untracked eval backups and
+`frontend/AGENTS.md` were left untouched.
 
 Current files: assessment evidence in `docs/STATUS.md` and `docs/WRITEUP.md`;
 analytics and conversation SSE backend/API tests; same-origin proxy route and
 tests; dashboard, analytics, chat, and theme UI; project context and this
 memory log.
 
-Next: Ask before rebuilding/restarting containers, deploying, running a live
-evaluation, sending real email/Slack, committing, or pushing. Remaining
-limitations include the saved evaluation's 87.5% citation rate, snapshot-only
-dashboard updates (no provider-token streaming), router categories as a proxy
-for top issues, unverified mobile rendering, and no independently measured
-latency reduction. The later user-reported 20 s average / 84 s p95 was not
-reproduced; step latency is available in conversation traces.
+Next: Complete the authorized local commit, then report results. Do not push.
+Remaining limitations include the latest evaluation's 68.8% citation rate,
+snapshot-only dashboard updates (no provider-token streaming), router
+categories as a proxy for top issues, unverified mobile rendering, email
+self-reprocessing, an empty live feedback retrieval pool, and no measured
+latency improvement.
+
+## Authorized runtime checks
+
+- The user authorized a local Docker Compose rebuild/restart, exactly one live
+  evaluation, one test Gmail message, one manual daily report email, and one
+  Slack test alert. No Docker deploy, push, or extra live eval was performed.
+- Compose recreated all five services. Final status showed the backend
+  healthy; frontend, poller, scheduler, and worker were running, with no
+  healthchecks configured for those four. The frontend root and proxied
+  `/health` returned 200; `/docs` and `/openapi.json` returned 404.
+- Live eval `02a8f2da-53eb-470c-ab55-c0e7133f4e52`: 60 cases, 88.3% overall
+  against the unchanged 80% threshold, 68.8% citations, 6.754 s average and
+  17.444 s p95. Seven failures are listed in `docs/STATUS.md`; the five
+  citation failures and `o044` were associated with exhausted Groq retries
+  and failed Gemini fallback. No citation prompt defect was indicated, so no
+  prompt change or second eval was made.
+- The test email was replied to and visible in the dashboard, but Gmail
+  returned the automated response to the same configured mailbox and the
+  poller re-ingested it, generating extra conversations. The poller was
+  paused, matching test-thread messages were marked read (not deleted), then
+  resumed. The manual report for 2026-12-04 returned `sent`; one Slack alert
+  delivered on the first attempt. The invalid-LLM-key test was skipped due to
+  possible outbox/alert side effects.
+- Baseline database traces (21 replies): 20.40 s average / 84.265 s p95.
+  Later Analytics: 19.71 s / 84.27 s on a non-comparable sample; no
+  performance improvement is claimed. Recent email traces show router
+  0.751–1.367 s and Support 18.423–20.474 s; retrieval/rerank, generation,
+  retry, and fallback timings are not separately persisted.
+- Analytics showed three edited reviews, no rejected reviews, zero feedback
+  examples in the retrieval pool, zero training-eligible reviews, and no
+  learning run. Live reject-to-future-answer behavior remains unverified.
+- `docs/STATUS.md` and `docs/WRITEUP.md` now contain the runtime evidence and
+  limitations. Timestamped eval backups and `frontend/AGENTS.md` remain
+  untouched and must not be included in the commit.

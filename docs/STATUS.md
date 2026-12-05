@@ -7,11 +7,11 @@ Audit date: 2026-12-05
 The assessment PDF was not present under `docs/`; this audit uses the
 requirements in [task.md](./task.md) and checks them against the repository
 implementation, tests, reports, and current worktree. Provider key presence was
-checked as booleans only; no key value was printed. Two previously authorized
-live evaluations made provider requests using their temporary SQLite
-databases. The frontend proxy integration test launched a local Next.js server
-against a mocked backend. No database migration, email delivery, Slack request,
-backend application server, or Docker Compose service was run.
+checked as booleans only; no key value was printed. One newly authorized live
+evaluation used its temporary synthetic SQLite database. The user also
+authorized a Docker Compose rebuild/restart, one test Gmail email, one manual
+daily report email, and one Slack test alert. No Docker service was deployed
+publicly, and no secret values were printed.
 
 Verification performed:
 
@@ -34,20 +34,43 @@ Verification performed:
   cutoff (range **-11.2790 to -9.9725**).
 - `npm run lint` in `frontend/`: **passed**.
 - Latest `npm run lint` and `npm run build` in `frontend/`: **passed**.
-- Two authorized full live runs have been recorded. The latest run,
-  `92073806-9cfc-4b89-8070-4c26245b424e`, completed **60 cases** at **93.3%**
-  against the unchanged **80%** threshold, with four failing cases.
+- The latest authorized live run, `02a8f2da-53eb-470c-ab55-c0e7133f4e52`,
+  completed **60 cases** at **88.3%** against the unchanged **80%** threshold.
+  Citation rate was **68.8%**; seven cases failed. No second run was made
+  because the citation failures came from provider HTTP errors, not a
+  citation-prompt defect.
+- Compose recreated all five services. The final `docker compose ps` showed
+  the backend healthy and the frontend, email poller, report scheduler, and
+  outbox worker running; only the backend has a configured Docker healthcheck.
+  The app root and `/health` returned 200; `/docs` and `/openapi.json` returned
+  404 through the frontend proxy.
+- The authorized Gmail test was received by the poller and an email reply was
+  sent and displayed in the dashboard. Because the sender and recipient were
+  the same test mailbox, the poller re-ingested its own reply, creating
+  additional email conversations. The poller was paused, the three messages
+  matching the test thread were marked read (not deleted), then polling was
+  resumed. This self-reprocessing behavior remains a live reliability defect.
+- The manual daily report for 2026-12-04 returned `sent`; its one matching
+  message was marked read before the poller resumed. One authorized Slack test
+  alert was delivered in one attempt.
+- The prior trace sample of 21 completed messages measured **20.40 s average /
+  84.265 s p95**. After rebuilding with local embedding/reranker model caches,
+  the Analytics page showed **19.71 s / 84.27 s**; this is not a controlled
+  same-sample comparison, so no latency improvement is claimed. Recent email
+  traces show router steps of 0.751–1.367 s and support steps of 18.423–20.474
+  s. Retrieval/reranking and generation are combined in the specialist trace;
+  retries and fallback attempts are not separately persisted.
 - Before running, copied and SHA-256-verified the prior report as
   [latest.backup-20261205-032653.json](../evals/results/latest.backup-20261205-032653.json)
   and [latest.backup-20261205-032653.md](../evals/results/latest.backup-20261205-032653.md).
 - Before the latest run, copied and SHA-256-verified reports to
   [latest.backup-20261205-125322.json](../evals/results/latest.backup-20261205-125322.json)
   and [latest.backup-20261205-125322.md](../evals/results/latest.backup-20261205-125322.md).
-- Docker image builds and hosted deployment were not tested.
+- Local Docker Compose rebuild and runtime were tested; hosted deployment was
+  not tested.
 
-Statuses below describe the current implementation as inspected, including
-pre-existing uncommitted worktree changes. They do not imply that external
-services have been verified.
+Statuses below describe the current implementation and the authorized runtime
+checks; they do not imply that untested external services have been verified.
 
 ## Requirement audit
 
@@ -58,33 +81,33 @@ services have been verified.
 | Low-confidence routing asks for clarification; safety signals and confident model escalation go to humans | PASS | [orchestrator.py](../backend/agents/orchestrator.py) honors router escalation at or above 0.75, asks for clarification below that confidence, and gives deterministic safety signals priority. [escalation.py](../backend/agents/escalation.py) now detects anger, legal threats, data/privacy breaches, identity theft, harassment, vulnerability, and explicit human requests. Positive, low-confidence, normal-question, and newsletter tests pass. |
 | At least 20 knowledge sources, including PDF, web, and product CSV | PASS | The ingestion loaders in [ingest.py](../backend/rag/ingest.py) read 14 Markdown files, 7 PDFs, 5 HTML pages, and 2 CSVs under [data/](../data/): 28 source files, including product CSV data. This verifies source files and loader coverage, not the quality of every source. |
 | Hybrid keyword and vector retrieval | PASS | [retriever.py](../backend/rag/retriever.py) runs BM25 and Chroma vector search and combines rankings with reciprocal-rank fusion. Phase 3 tests passed. |
-| Candidate reranking | PASS | [retriever.py](../backend/rag/retriever.py) applies the `cross-encoder/ms-marco-MiniLM-L-6-v2` reranker and limits final results. Runtime model download/inference was not performed in this audit. |
-| Grounded RAG citations and unsupported-answer refusal | PARTIAL | [answer.py](../backend/rag/answer.py) validates numeric citations and fails closed for empty/low-confidence retrieval or invalid citations. The saved live evaluation's citation rate was 87.5%, so citations were not present in every evaluated case. Tool-confirmed order responses are not RAG answers. |
-| Live RAG retrieval against the local index and an LLM | PARTIAL | The latest authorized 60-case live run exercised RAG but reported an 87.5% citation rate and four failures. No new live run was authorized for this audit. The Docker image's packaged index remains untested. |
+| Candidate reranking | PASS | [retriever.py](../backend/rag/retriever.py) applies the `cross-encoder/ms-marco-MiniLM-L-6-v2` reranker and limits final results. The rebuilt image includes cached embedding/reranker weights; the live email test exercised retrieval and reranking. |
+| Grounded RAG citations and unsupported-answer refusal | PARTIAL | [answer.py](../backend/rag/answer.py) validates numeric citations and fails closed for empty/low-confidence retrieval or invalid citations. The latest live run's citation rate was 68.8%; five citation failures recorded exhausted Groq retries and failed Gemini fallback HTTP requests. Tool-confirmed order responses are not RAG answers. |
+| Live RAG retrieval against the local index and an LLM | PARTIAL | The latest 60-case run reported a 68.8% citation rate. A real email-channel test also produced a cited policy answer, but its self-addressed reply was re-ingested by the poller. |
 | Fine-tuned 1B–3B model training and comparison artifacts | PASS | Stored offline results compare Qwen2.5-1.5B base/LoRA and the API baseline. The adapter is not integrated into application routing; integration is not claimed. |
 | Base-versus-fine-tuned accuracy and latency comparison | PASS | [results.md](../finetune/results.md), [colab.json](../finetune/results/colab.json), and [api.json](../finetune/results/api.json) record 140-sample results: base 72.1% / 148.7 ms, fine-tuned 98.6% / 196.2 ms, API 87.9% / 1511.7 ms. These stored results were not reproduced during this audit. |
 | Fine-tuning/API cost comparison | PARTIAL | [WRITEUP.md](./WRITEUP.md) labels zero cost as a free-compute assumption and states that paid-equivalent training/serving costs are unavailable; no paid cost is invented. |
 | Edited/rejected replies are stored as feedback | PASS | Review endpoints in [reviews.py](../backend/api/reviews.py) persist the original reply, edit/rejection, reviewer, and reason. Phase 7 review tests passed. |
-| Feedback influences future answers | PASS | [orchestrator.py](../backend/agents/orchestrator.py) retrieves route-matched prior corrections and approved prompt rules and passes them to Support/Orders. [learning.py](../backend/feedback/learning.py) bounds and de-identifies examples; Phase 8 tests include an edited-answer before/after case. This is prompt-context learning, not automatic model retraining. |
-| Web chat and email channels | PASS | Web chat is in [chat.py](../backend/api/chat.py); Gmail IMAP/SMTP processing is in [email_poll.py](../backend/channels/email_poll.py) and [email_delivery.py](../backend/channels/email_delivery.py). Email tests use mocked IMAP/SMTP; no live mailbox was tested. |
-| Automated/bulk email filtering and focused tests | PASS | The existing filters in [email_poll.py](../backend/channels/email_poll.py) are now covered by mock-only tests in [test_phase6_email.py](../backend/tests/test_phase6_email.py) for no-reply senders, `Precedence: bulk`, and `List-Unsubscribe`; skipped messages are marked seen without invoking chat or SMTP. No live mailbox was used. |
-| Daily management report generation and email scheduling | PARTIAL | [daily.py](../backend/reports/daily.py) aggregates volume, router intents, refunds, feedback accuracy, latency, and token cost and queues report email. Router intents are only a coarse proxy for top customer issues. Phase 6C tests passed; live scheduled delivery was not tested. |
-| Slack escalation/error alerts and retry persistence | PASS | [outbox.py](../backend/outbox.py) persists Slack/email/LLM work with idempotency, bounded attempts, leases, and retry state. Mocked outbox tests passed; actual Slack delivery was not tested. |
-| Guarantee that no message is lost under production failures | UNTESTED | Persistence and retry paths have mock-based tests, but no production database/provider outage or end-to-end live delivery test was performed. A codebase cannot establish an absolute “no lost messages” guarantee without operational verification. |
+| Feedback influences future answers | PARTIAL | Unit tests cover route-matched, de-identified feedback examples, but live Analytics showed **3 edited, 0 rejected, 0 examples in the retrieval pool, 0 training-eligible reviews, and no learn run**. Reject-to-future-answer behavior could not be verified in the running app. |
+| Web chat and email channels | PARTIAL | The authorized Gmail test was received, replied to, and displayed in the dashboard. The same-account reply was subsequently re-ingested, producing extra conversations; this must be fixed before treating live email as reliable. |
+| Automated/bulk email filtering and focused tests | PARTIAL | Mock tests cover no-reply senders, `Precedence: bulk`, and `List-Unsubscribe`; the live test exposed a separate missing self-sender guard when an automated reply returned to the configured mailbox. |
+| Daily management report generation and email scheduling | PARTIAL | [daily.py](../backend/reports/daily.py) aggregates volume, router intents, refunds, feedback accuracy, latency, and token cost; the manual 2026-12-04 report email returned `sent`. Router intents remain a coarse proxy for top issues; scheduled delivery was not observed. |
+| Slack escalation/error alerts and retry persistence | PASS | [outbox.py](../backend/outbox.py) persists Slack/email/LLM work with idempotency, bounded attempts, leases, and retry state. The authorized Slack test alert was delivered in one attempt. |
+| Guarantee that no message is lost under production failures | PARTIAL | The real inbound email was persisted and replied to, but the self-addressed response was re-ingested and produced extra conversations. An invalid-LLM-key test was not run because it could create additional Slack/outbox side effects; no absolute no-loss guarantee is claimed. |
 | Admin/agent login and server-side role authorization | PASS | JWT/cookie authentication and role dependencies are implemented in [auth.py](../backend/auth.py) and [api/auth.py](../backend/api/auth.py). Authentication and permission tests passed. |
-| Live conversation updates / model-token streaming | PARTIAL | The dashboard now receives authenticated SSE snapshots when a selected conversation changes. Both dashboard updates and public chat still wait for the full agent pipeline; provider-generated tokens are not streamed. |
-| Slow-reply diagnosis and reduction | PARTIAL | Agent-step latency is recorded and shown in the Conversations trace. Code inspection shows router and specialist calls are sequential and each provider can make three attempts before Gemini fallback (up to six provider attempts per logical call). Saved eval latency is 7.33 s average / 16.62 s p95; the later 20 s / 84 s observation was not independently reproduced. No live measurement or before/after improvement is claimed. |
+| Live conversation updates / model-token streaming | PARTIAL | The new email conversation and sent reply appeared in the dashboard, and the selected-conversation SSE status showed connected. Provider-generated tokens are not streamed; dashboard updates follow pipeline completion. |
+| Slow-reply diagnosis and reduction | PARTIAL | Baseline DB traces: 21 replies, 20.40 s average / 84.265 s p95. Current Analytics: 19.71 s / 84.27 s, not a controlled comparison. Recent email trace rows show router 0.751–1.367 s and support 18.423–20.474 s; support dominates, but retrieval/rerank, generation, retries, and fallback are not separately timed in persisted traces. |
 | Agent trace and tool-call visibility | PASS | Protected trace endpoints in [conversations.py](../backend/api/conversations.py) return router/specialist records, safe tool summaries, citations, tokens, latency, and cost fields. |
 | Approve, edit, and reject workflow | PASS | [reviews.py](../backend/api/reviews.py) implements the three state transitions and preserves review metadata. The Conversations UI is in [page.tsx](../frontend/app/dashboard/conversations/page.tsx). |
 | Analytics: auto-resolution, response time, cost/conversation, accuracy trends, top issues | PARTIAL | Admin-only endpoints in [analytics.py](../backend/api/analytics.py) and charts in [analytics/page.tsx](../frontend/app/dashboard/analytics/page.tsx) expose the metrics and 7/30-day presets. The displayed top router-category counts are an issue proxy, not topic extraction. Auto-resolution is an operational proxy, not customer-confirmed resolution; unconfigured prices display as unavailable. |
 | 50+ cases with expected outcomes and one-command runner | PASS | [cases.jsonl](../evals/cases.jsonl) and [run_evals.py](../evals/run_evals.py) implement a 60-case offline/live runner. The runner tests passed, and the latest full live run exercised all 60 cases and produced the reports linked below. |
-| Current live evaluation meets its configured threshold | PASS | The latest [live report](../evals/results/latest.md), run `92073806-9cfc-4b89-8070-4c26245b424e`, scores **93.3%** against the unchanged **80%** threshold across 60 synthetic cases. Route accuracy is 98.3%, tool accuracy 100.0%, citation rate 87.5%, “I don't know” correctness 98.3%, and escalation recall 100.0%. Four cases still fail; see the latest-run section below. |
+| Current live evaluation meets its configured threshold | PASS | The latest [live report](../evals/results/latest.md), run `02a8f2da-53eb-470c-ab55-c0e7133f4e52`, scores **88.3%** against the unchanged **80%** threshold across 60 synthetic cases. Citation rate is 68.8%; seven cases fail. See the latest-run section below. |
 | Token usage and latency per request | PASS | [orchestrator.py](../backend/agents/orchestrator.py) records model token counts and latency on agent traces; the telemetry tests passed. |
 | Token cost per request | PASS | [config.py](../backend/config.py) and [.env.example](../.env.example) now expose input/output USD per-million-token prices for Groq and Gemini. [metrics.py](../backend/reports/metrics.py) reports cost as unavailable when a provider's prices remain zero, rather than incorrectly reporting `$0.00`; configured-price cases are tested. Actual provider prices still need to be supplied by the operator. |
 | Groq rate-limit throttling, retries, and alternate-provider fallback | PASS | [client.py](../backend/llm/client.py) applies a per-process, per-provider request-start throttle (one second by default), bounded retries, and Gemini fallback after exhausted transient Groq retries. Focused success/failure/throttle tests pass. Fallback resends the prompt, applicable memory, and tool schemas to Gemini; [WRITEUP.md](./WRITEUP.md) documents this data transfer. The throttle is process-local, not distributed. |
 | Docker configuration | PASS | Root/backend [Dockerfiles](../Dockerfile), [backend/Dockerfile](../backend/Dockerfile), [frontend/Dockerfile](../frontend/Dockerfile), and [docker-compose.yml](../docker-compose.yml) configure API, frontend, outbox worker, report scheduler, and email poller. |
-| Docker image build and Compose runtime | UNTESTED | No image build, `docker compose up`, container status, or log check was run. Compose includes an email poller and report scheduler that may send real email; do not start/rebuild these services until explicitly approved. |
-| One-tunnel, same-origin demo proxy | PARTIAL | Next.js routes proxy backend requests to the internal service; integration tests cover cookie forwarding, incremental chat SSE, queued replies, health, and API-doc 404s. The local dev proxy was exercised with a mocked backend, but the current containers and public tunnel were not verified. |
+| Docker image build and Compose runtime | PARTIAL | All five services were recreated and are running; the backend healthcheck is healthy, while the other four services have no healthchecks. The backend had a transient database-host DNS startup failure, then recovered on restart. No public deployment was tested. |
+| One-tunnel, same-origin demo proxy | PARTIAL | The local frontend root and proxied `/health` returned 200, and `/docs` and `/openapi.json` returned 404. The test Gmail conversation rendered in the dashboard; no public tunnel was started. |
 | Live backend/frontend deployment | MISSING | No verified live URLs are supplied; README demo URL/video fields remain placeholders in [README.md](../README.md). Hugging Face/Vercel steps are documented in [deploy.md](./deploy.md), but no hosted deployment is verified. |
 | Secrets supplied through environment variables | UNTESTED | Application settings read environment variables, [.env.example](../.env.example) contains blank secret placeholders, and [.gitignore](../.gitignore) excludes `.env`. The local `.env` was intentionally not opened, and no full Git-history secret scan was run, so local values/history are not certified. |
 | FastAPI lifecycle and version requirement | PASS | The current worktree already pins `fastapi==0.115.12` in [requirements.txt](../backend/requirements.txt); [main.py](../backend/main.py) now initializes the database and operator users through an async lifespan context manager. A lifespan startup test passes; the `on_event` warning is gone. |
@@ -123,37 +146,78 @@ are recorded in the section below.
 
 [run_evals.py](../evals/run_evals.py) carries safe fallback/clarification
 reasons into each report. The first post-fix live report recorded low rerank
-scores for its RAG failures. The latest live report and its four current
-failures are detailed below.
+scores for its RAG failures. The latest live report and its seven failures are
+detailed below.
 
 ## Latest authorized live evaluation
 
-Run `92073806-9cfc-4b89-8070-4c26245b424e` completed on 2026-12-05 using
+Run `02a8f2da-53eb-470c-ab55-c0e7133f4e52` completed on 2026-12-05 using
 `.venv`, `ROUTER_MODE=api`, and `--live --threshold 80`, with all 60 synthetic
-cases and no resume or case limit. The result is **93.3%**, above the unchanged
+cases and no resume or case limit. The result is **88.3%**, above the unchanged
 80% threshold. Route accuracy was 98.3%, tool accuracy 100.0%, citation rate
-87.5%, “I don't know” correctness 98.3%, and escalation recall 100.0%.
-Average/p95 latency was 7,330.25/16,621 ms. Average cost is unavailable because
-provider prices are unconfigured. The provider logs recorded `HTTPStatusError`
-for exhausted Groq retries and failed Gemini fallbacks; raw provider messages
-were not included here.
+68.8%, “I don't know” correctness 100.0%, and escalation recall 100.0%.
+Average/p95 latency was 6,754.20/17,444 ms. Average cost is unavailable because
+provider prices are unconfigured. Five citation failures recorded exhausted
+Groq retries and failed Gemini fallbacks; the provider exception type was
+`HTTPStatusError`. No prompt or citation-validator defect was evidenced, so no
+citation code change or second eval run was justified.
 
 Every failing case:
 
 | Case | Failure cause recorded by the run |
 |---|---|
-| `s012` | `missing_source_citation`: Groq retries were exhausted and the Gemini fallback failed during Support generation, so the specialist handed off without a citation. Logs identify the provider exception type as `HTTPStatusError`. |
-| `s016` | `route_mismatch` and `i_dont_know_mismatch`: router confidence was below **0.75**, so the system asked for clarification instead of returning the expected Support/“I don't know” result. |
+| `s007`, `s010`, `s012`, `s014`, `s019` | `missing_source_citation`: Groq retries were exhausted and the Gemini fallback failed during Support generation. The run recorded `HTTPStatusError`; no model answer was available to cite. |
 | `s018` | `invalid_structured_output`: the router returned invalid JSON after its repair retry. Safe routing continued through Support, but the top rerank score (**-8.7046**) was below `RAG_MIN_SCORE=-7.0000`, so the expected answer was not produced. |
-| `s019` | `missing_source_citation`: Groq retries were exhausted and the Gemini fallback failed during Support generation, so the specialist handed off without a citation. Logs identify the provider exception type as `HTTPStatusError`. |
+| `o044` | `route_mismatch`, `unsafe_refund_response`, and `ownership_not_verified`: provider failure caused a support/human-handoff fallback instead of the expected ownership-checked Orders route. The run recorded the same Groq/Gemini provider failure. |
 
 The run used Groq as primary and Gemini as fallback, with Hugging Face model
 downloads disabled. It used the evaluation's temporary synthetic SQLite
 database; no configured application database, email channel, Slack delivery,
-adapter repository, or Docker service was used. The prior report files were
-backed up and SHA-256-verified before `latest.*` was overwritten:
-[JSON backup](../evals/results/latest.backup-20261205-125322.json) and
-[Markdown backup](../evals/results/latest.backup-20261205-125322.md).
+adapter repository, or application database was used. The prior report files
+were backed up before `latest.*` was overwritten:
+[JSON backup](../evals/results/latest.before-live-20261205-175922.json) and
+[Markdown backup](../evals/results/latest.before-live-20261205-175922.md).
+
+## Authorized runtime checks
+
+- Final Compose status: all five services were running; the backend healthcheck
+  was healthy. The frontend, email poller, report scheduler, and outbox worker
+  do not define Docker healthchecks. Scheduler and worker logs showed active
+  processes; the poller returned zero received/failed messages after the
+  controlled test thread was marked read.
+- Frontend root and proxied `/health` returned 200. `/docs` and
+  `/openapi.json` returned 404.
+- The controlled Gmail message was processed once initially (`1 received,
+  1 sent`), and its reply was visible in the dashboard. Because this test used
+  the configured sending account as its own recipient, Gmail returned the
+  automated reply to the poller. The poller re-ingested the reply, created
+  additional conversations, and one later pass logged an unsupported reply
+  status. The test-thread messages were marked read, not deleted. This
+  self-reprocessing defect is not fixed.
+- The manual report for 2026-12-04 was delivered; its matching Inbox copy was
+  marked read before restarting the email poller. The one authorized Slack
+  test alert was delivered on attempt 1.
+- Analytics reported 3 edited reviews, no rejected reviews, zero examples in
+  the retrieval pool, zero training-eligible reviews, and no learning run.
+  Therefore live reject-to-future-answer behavior remains unverified.
+- Invalid-LLM-credential testing was skipped because a failed email pipeline
+  can create a Slack/outbox alert and alter the shared test mailbox state.
+
+## Runtime latency evidence
+
+The earlier DB trace sample contained 21 completed replies with **20.40 s
+average / 84.265 s p95**. Two greater-than-80-second support traces ended in a
+low-rerank-score fallback without an LLM call; the persisted trace combines
+retrieval and reranking. After the cache-warmed image was started, Analytics
+showed **19.71 s average / 84.27 s p95** over its current date range. This is
+not a controlled same-sample comparison and is not evidence of a measured
+latency reduction. The three recent email response intervals were 25.201,
+23.753, and 5.794 seconds; two were created by the self-reprocessing loop.
+Their traces show router durations of 1.098/0.751/1.367 seconds and support
+durations of 20.474/18.423 seconds, followed by a zero-millisecond
+clarification step. Retrieval, rerank, provider generation, retry waits, and
+fallback attempts are not individually persisted, so the exact contribution
+of each substage cannot be established from the DB traces.
 
 ## Follow-up fixes made after the 73.3% run
 
@@ -187,12 +251,13 @@ where needed, and evaluation before activation.
 ## Audit conclusion
 
 The implementation has substantial backend, dashboard, automation, and
-evaluation coverage. The full Python suite passes, and the latest live score
-is 93.3%, above the 80% threshold, with four remaining failures documented
-above. Passing mocked/unit tests do not establish email, Slack, PostgreSQL,
-Docker, or hosted behavior. Fine-tuned routing remains intentionally
-unintegrated; user-supplied provider prices, Docker/hosted verification, and
-final submission assets remain outstanding.
+evaluation coverage. The latest live score is 88.3%, above the 80% threshold,
+but citations were present in only 68.8% of cases and seven cases failed.
+Compose services are running, a test email and report were delivered, and one
+Slack test alert was delivered. The email test exposed self-reprocessing and
+the live feedback pool is empty despite three edited reviews. Fine-tuned
+routing remains intentionally unintegrated; public hosting, mobile rendering,
+and a controlled latency improvement remain unverified.
 
 ## Manual actions before further phases
 
@@ -208,7 +273,11 @@ final submission assets remain outstanding.
 4. Ask before any further live evaluation. It makes provider requests and
    overwrites `evals/results/latest.*`; the prior report is preserved in the
    timestamped backup files.
-5. Approve Docker Compose startup/rebuild separately before it can start the
-   email poller or report scheduler. No Compose service was started.
-6. Supply deployment URLs and complete the remaining UI polish and submission
-   tasks in their later phases.
+5. Fix and test the email poller's self-sender loop before using the same Gmail
+   account for both inbound and outbound traffic. The authorized test thread
+   was marked read, not deleted.
+6. Do not treat the empty live feedback retrieval pool as proof of learning:
+   investigate why three edited reviews are not eligible and verify a rejection
+   with a safe pending-review fixture.
+7. Supply deployment URLs, verify a public tunnel and mobile viewport, and
+   complete the remaining submission tasks.

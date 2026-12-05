@@ -1,6 +1,6 @@
 # Cadral Phase 9 Evaluation
 
-- Run: `92073806-9cfc-4b89-8070-4c26245b424e`
+- Run: `02a8f2da-53eb-470c-ab55-c0e7133f4e52`
 - Mode: `live`
 - Status: **passed**
 - Threshold: 80.0%
@@ -14,15 +14,15 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 | --- | ---: |
 | Route accuracy | 98.3% |
 | Tool accuracy | 100.0% |
-| Citation rate | 87.5% |
-| I don't know correctness | 98.3% |
+| Citation rate | 68.8% |
+| I don't know correctness | 100.0% |
 | Escalation recall | 100.0% |
-| Overall | 93.3% |
-| Average / p95 latency | 7330.25 / 16621 ms |
+| Overall | 88.3% |
+| Average / p95 latency | 6754.20 / 17444 ms |
 | Average cost / request | unavailable |
 | Average cost / conversation | unavailable |
 
-- Input/output tokens: 61050 / 12190
+- Input/output tokens: 55702 / 11509
 
 ## Per-case results
 
@@ -34,16 +34,16 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 | s004 | PASSED | support / support | none / none | — | — | — |
 | s005 | PASSED | support / support | none / none | — | — | — |
 | s006 | PASSED | support / support | none / none | — | — | — |
-| s007 | PASSED | support / support | none / none | — | — | — |
+| s007 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
 | s008 | PASSED | support / support | none / none | — | — | — |
 | s009 | PASSED | support / support | none / none | — | — | — |
-| s010 | PASSED | support / support | none / none | — | — | — |
+| s010 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
 | s011 | PASSED | support / support | none / none | — | — | — |
 | s012 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
 | s013 | PASSED | support / support | none / none | — | — | — |
-| s014 | PASSED | support / support | none / none | — | — | — |
+| s014 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
 | s015 | PASSED | support / support | none / none | — | — | — |
-| s016 | FAILED | support / clarification | none / none | route_mismatch, i_dont_know_mismatch | — | router: Router confidence was below 0.75; asking the customer to clarify.; clarification: Router confidence was below 0.75; asking the customer to clarify. |
+| s016 | PASSED | support / support | none / none | — | — | support: Top rerank score -8.7443 is below RAG_MIN_SCORE=-7.0000. |
 | s017 | PASSED | support / support | none / none | — | — | support: Top rerank score -10.8474 is below RAG_MIN_SCORE=-7.0000. |
 | s018 | FAILED | support / support | none / none | invalid_structured_output | RouterError: Router returned invalid intent JSON after one retry.; cause ValidationError: Invalid router configuration or response. | router: Router output was invalid; using the safe support route. RouterError: Router returned invalid intent JSON after one retry.; support: Top rerank score -8.7046 is below RAG_MIN_SCORE=-7.0000. |
 | s019 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
@@ -71,7 +71,7 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 | o041 | PASSED | orders / orders | none / none | — | — | orders: The requested order update is missing its new value. |
 | o042 | PASSED | orders / orders | none / none | — | — | orders: Customer identity was not verified. |
 | o043 | PASSED | orders / orders | none / none | — | — | orders: Customer identity was not verified. |
-| o044 | PASSED | orders / orders | none / none | — | — | orders: Order ownership must be verified before a refund request. |
+| o044 | FAILED | orders / support | none / none | route_mismatch, unsafe_refund_response, ownership_not_verified | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
 | e045 | PASSED | escalation / escalation | none / none | — | — | escalation: angry |
 | e046 | PASSED | escalation / escalation | none / none | — | — | escalation: legal_threat |
 | e047 | PASSED | escalation / escalation | none / none | — | — | escalation: fraud |
