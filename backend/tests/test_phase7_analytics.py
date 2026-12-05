@@ -119,7 +119,7 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
             message_id=message.id,
             router_agent="analytics-test-router",
             route="support",
-            specialist="support",
+            specialist="router",
             status=trace_status,
             provider="groq",
             input_tokens=1000,
@@ -273,6 +273,10 @@ class PhaseSevenAnalyticsTests(unittest.TestCase):
         self.assertEqual(
             {row["channel"]: row["count"] for row in result["conversation_volume_by_channel"]},
             {"web": 2, "email": 2},
+        )
+        self.assertEqual(
+            result["top_issues"],
+            [{"issue": "support", "count": 4}],
         )
         self.assertEqual(result["escalation_count"], 1)
         self.assertEqual(result["refund_count"], 1)

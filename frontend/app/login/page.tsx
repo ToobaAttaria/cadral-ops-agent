@@ -52,7 +52,7 @@ export default function LoginPage() {
             Email address
             <input
               autoComplete="username"
-              className="h-11 w-full rounded-lg border border-line bg-white px-3 font-normal text-ink placeholder:text-slate-400"
+              className="h-11 w-full rounded-lg border border-line bg-white px-3 font-normal text-ink placeholder:text-stone-400"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -63,7 +63,7 @@ export default function LoginPage() {
             Password
             <input
               autoComplete="current-password"
-              className="h-11 w-full rounded-lg border border-line bg-white px-3 font-normal text-ink placeholder:text-slate-400"
+              className="h-11 w-full rounded-lg border border-line bg-white px-3 font-normal text-ink placeholder:text-stone-400"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -76,7 +76,7 @@ export default function LoginPage() {
             </p>
           ) : null}
           <button
-            className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             type="submit"
             disabled={isSubmitting}
           >

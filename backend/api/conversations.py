@@ -1,14 +1,17 @@
 import json
 import logging
+import time
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, literal, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
+from starlette.responses import StreamingResponse
 
 from backend.auth import require_roles
-from backend.db.database import get_db
+from backend.db.database import SessionLocal, get_db
 from backend.db.models import AgentTrace, Conversation, Customer, Message, ToolCall
 
 
@@ -104,6 +107,23 @@ def list_conversations(
         "limit": limit,
         "total": total,
     }
+
+
+@router.get("/stream")
+def stream_conversation(
+    conversation_id: str = Query(min_length=1, max_length=36),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    if db.get(Conversation, conversation_id) is None:
+        raise HTTPException(status_code=404, detail="Conversation was not found.")
+    return StreamingResponse(
+        _stream_conversation(conversation_id),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.get("/{conversation_id}")
@@ -237,6 +257,37 @@ def get_conversation_traces(
     }
 
 
+def _stream_conversation(conversation_id: str) -> Iterator[str]:
+    previous_snapshot: str | None = None
+    last_event_at = time.monotonic()
+    while True:
+        db = SessionLocal()
+        try:
+            snapshot = get_conversation(conversation_id, db)
+        except HTTPException as error:
+            if error.status_code != 404:
+                raise
+            yield _sse_event("error", {"detail": error.detail})
+            return
+        finally:
+            db.close()
+
+        serialized = json.dumps(
+            snapshot,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        if serialized != previous_snapshot:
+            yield f"event: conversation\ndata: {serialized}\n\n"
+            previous_snapshot = serialized
+            last_event_at = time.monotonic()
+        elif time.monotonic() - last_event_at >= 15:
+            yield ": keep-alive\n\n"
+            last_event_at = time.monotonic()
+        time.sleep(1)
+
+
 def _parse_status_filter(status: str | None) -> list[str]:
     if not status:
         return []
@@ -303,6 +354,13 @@ def _timestamp(value: datetime | None) -> str | None:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc).isoformat()
+
+
+def _sse_event(event: str, data: dict[str, Any]) -> str:
+    return (
+        f"event: {event}\n"
+        f"data: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\n\n"
+    )
 
 
 def _reply_trace(reply: Message, traces: list[AgentTrace]) -> dict[str, Any]:

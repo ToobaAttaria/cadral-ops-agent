@@ -62,6 +62,11 @@ class ChannelVolume(BaseModel):
     count: int
 
 
+class TopIssue(BaseModel):
+    issue: str
+    count: int
+
+
 class AnalyticsSummaryResponse(BaseModel):
     from_date: date
     to_date: date
@@ -75,6 +80,7 @@ class AnalyticsSummaryResponse(BaseModel):
     token_cost_status: str
     unpriced_providers: list[str]
     conversation_volume_by_channel: list[ChannelVolume]
+    top_issues: list[TopIssue]
     escalation_count: int
     refund_count: int
     refund_total_gbp: float
@@ -143,6 +149,19 @@ def get_analytics_summary(
         ChannelVolume(channel=channel, count=count)
         for channel, count in sorted(channel_counts.items())
     ]
+    top_issue_rows = db.execute(
+        select(AgentTrace.route, func.count(func.distinct(Message.id)))
+        .join(Message, Message.id == AgentTrace.message_id)
+        .where(
+            AgentTrace.specialist == "router",
+            Message.role == "customer",
+            Message.created_at >= start_at,
+            Message.created_at < end_at,
+        )
+        .group_by(AgentTrace.route)
+        .order_by(func.count(func.distinct(Message.id)).desc(), AgentTrace.route)
+        .limit(5)
+    ).all()
 
     return AnalyticsSummaryResponse(
         from_date=from_date,
@@ -164,6 +183,10 @@ def get_analytics_summary(
         ),
         unpriced_providers=list(unpriced_providers),
         conversation_volume_by_channel=channel_volume,
+        top_issues=[
+            TopIssue(issue=str(issue), count=int(count))
+            for issue, count in top_issue_rows
+        ],
         escalation_count=sum(data["escalations_by_day"].values()),
         refund_count=refund_count,
         refund_total_gbp=float(

@@ -97,8 +97,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 aria-current={isActive ? "page" : undefined}
                 className={`flex min-h-10 items-center rounded-lg px-3 font-semibold ${
                   isActive
-                    ? "bg-blue-50 text-primary md:border-l-[3px] md:border-primary"
-                    : "text-muted hover:bg-slate-50 hover:text-ink"
+                    ? "bg-primary/10 text-primary md:border-l-[3px] md:border-primary"
+                    : "text-muted hover:bg-stone-50 hover:text-ink"
                 }`}
                 href={item.href}
               >
@@ -113,7 +113,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <p className="text-xs capitalize text-muted">{user.role}</p>
           </div>
           <button
-            className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-muted hover:bg-slate-50 hover:text-ink disabled:opacity-60"
+            className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-muted hover:bg-stone-50 hover:text-ink disabled:opacity-60"
             type="button"
             onClick={handleLogout}
             disabled={isLoggingOut}

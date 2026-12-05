@@ -133,8 +133,13 @@ flowchart LR
 - Short-lived JWTs authenticate operators; role dependencies distinguish admin
   from admin/agent access. Customer `POST /chat` and `POST /api/v1/chat/stream`
   remain public. Conversation list/detail endpoints require an admin or agent.
-- Dashboard browser sessions use HttpOnly cookies; API credentials and frontend
-  origins are configured through environment variables.
+- Dashboard browser sessions use HttpOnly cookies. Browser API calls use
+  same-origin `/api/...` paths, which Next.js rewrites to the internal backend
+  service; the chat stream has a pass-through route handler to preserve SSE
+  chunking. `BACKEND_INTERNAL_URL` is used by the Next.js server, not exposed to
+  browser code. Direct cross-origin API clients remain controlled by CORS.
+- FastAPI Swagger, ReDoc, and OpenAPI HTTP endpoints are disabled; the Python
+  `app.openapi()` method remains available for internal schema generation.
 - Conversation list filtering, latest-message previews, details, and message
   status/timestamps use the existing schema; no migration is required.
 - Conversation traces are paginated per assistant reply and expose safe
@@ -207,17 +212,18 @@ flowchart LR
   plus persisted citations, polls for approved replies, and acknowledges
   receipt without requiring operator login. The customer email is remembered
   in that browser's local storage.
-- Protected Conversations workspace filters/paginates the inbox and polls the
-  list and selected message history every five seconds.
+- Protected Conversations workspace filters/paginates the inbox, refreshes the
+  list every five seconds, and receives selected-conversation snapshots over
+  authenticated SSE.
 - Each assistant reply displays its trace; pending replies offer approve, edit,
   and reject controls with persisted success/error status.
-- Live conversation updates with streaming display.
+- Conversation snapshots stream when persisted messages or statuses change;
+  LLM generation is not token-streamed from the provider.
 - Agent trace, retrieved chunks, tool calls, model, cost, and latency.
 - Approve/edit/reject feedback controls.
-- Administrator analytics date filters, KPI cards, and charts for accuracy,
-  channel volume, cost per conversation, response time, auto-resolution
-  availability,
-  escalations, and refunds.
+- Administrator analytics includes 7/30-day presets, KPI cards, and charts for
+  router-category counts, accuracy, channel volume, cost per conversation,
+  response time, auto-resolution availability, escalations, and refunds.
 - The Analytics feedback-learning card shows review counts, the eligible
   de-identified example pool, per-prompt cap, and last learn run.
 

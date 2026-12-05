@@ -78,7 +78,9 @@ flowchart LR
 The database stores conversations, messages, traces, review feedback, order
 records, escalations, and outbox work. The outbox is a database table, not a
 separate queue service. The dashboard talks to FastAPI; it does not connect
-directly to the database.
+directly to the database. Browser API calls use same-origin `/api/...` paths.
+Next.js rewrites proxy them to the backend service; the streaming chat endpoint
+uses a response-streaming route handler to avoid buffering.
 
 ## Fresh clone setup
 
@@ -128,7 +130,7 @@ directly to the database.
      `GROQ_OUTPUT_PRICE_PER_MILLION_USD`,
      `GEMINI_INPUT_PRICE_PER_MILLION_USD`,
      `GEMINI_OUTPUT_PRICE_PER_MILLION_USD`.
-   - Frontend and Compose ports: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`,
+   - Frontend and Compose ports: `NEXT_PUBLIC_APP_URL`, `BACKEND_INTERNAL_URL`,
      `BACKEND_HOST_PORT`, `FRONTEND_HOST_PORT`.
 
    The sample `DATABASE_URL` targets the Compose `/data` volume. For local
@@ -136,6 +138,10 @@ directly to the database.
    path. Set provider credentials only in `.env`; keep all credentials out of
    source control. Configure email and Slack only if you intend to use those
    integrations.
+
+   Local Next.js development proxies API requests to `http://localhost:8000`.
+   Docker Compose builds the frontend proxy target as the internal `backend`
+   service, so the browser never needs a public backend URL.
 
 3. Build the local RAG index from the checked-in sources:
 

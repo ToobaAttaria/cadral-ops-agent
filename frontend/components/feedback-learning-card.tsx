@@ -60,7 +60,7 @@ export function FeedbackLearningCard() {
         </div>
         {error ? (
           <button
-            className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-primary hover:bg-slate-50"
+            className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-primary hover:bg-stone-50"
             onClick={() => setReloadId((current) => current + 1)}
             type="button"
           >

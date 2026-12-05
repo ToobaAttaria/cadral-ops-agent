@@ -9,6 +9,11 @@ reranker, and citation validation. Orders uses server-side tools and ownership
 and refund-policy checks. Risk signals create a human handoff. The Next.js
 dashboard supports operator roles, review actions, traces, and analytics.
 
+The Conversations dashboard receives authenticated server-sent snapshots when
+persisted messages or statuses change. The agent pipeline completes and stores
+the assistant reply before the snapshot is emitted; provider token generation
+is not streamed.
+
 ## Auto-resolution metric
 
 The Analytics auto-resolution percentage is the share of conversations in the
@@ -36,11 +41,13 @@ temporary SQLite database with synthetic customers and orders.
 ## Provider reliability and prompt disclosure
 
 LLM requests are throttled to one request start per provider per second in each
-Python process by default. Transient errors receive up to three retries after
-the initial attempt, with bounded exponential delays. If Groq still fails, the
-client sends the same request to Gemini, with its own retry limit. If Gemini is
-unavailable or also fails, the call fails visibly and the normal durable retry
-path is used when enabled.
+Python process by default. Each provider request has a 15-second default
+timeout and up to two retries after the initial attempt, with 1- and 2-second
+backoffs. If Groq still fails, the client sends the same request to Gemini,
+with the same retry limit. A logical request can therefore make up to three
+Groq attempts followed by three Gemini attempts. If Gemini is unavailable or
+also fails, the call fails visibly and the normal durable retry path is used
+when enabled.
 
 **Prompts can be sent to a second provider.** A Groq-to-Gemini fallback resends
 the customer message, applicable conversation/customer context, tool
@@ -80,11 +87,11 @@ invalid-JSON repair, transient retries, and fallback success vary. For 60 cases:
   The prior stored run had one malformed-router response, giving up to 97
   requests under that no-transient-retry assumption. This is an estimate, not a
   guaranteed count.
-- With three retries plus the initial attempt at each provider, a logical
-  request can use up to four Groq calls and, if Groq is exhausted, four Gemini
-  calls. A router request can be repeated once for JSON repair. The
+- With two retries plus the initial attempt at each provider, a logical
+  request can use up to three Groq calls and, if Groq is exhausted, three
+  Gemini calls. A router request can be repeated once for JSON repair. The
   conservative maximum for 60 cases is therefore
-  `60 × (2 router requests + 1 specialist request) × 8 provider calls = 1,440`
+  `60 × (2 router requests + 1 specialist request) × 6 provider calls = 1,080`
   inference API requests. This assumes every case reaches a specialist and
   every request exhausts both providers; ordinary runs should be far lower.
 
@@ -162,3 +169,11 @@ capacity, and deployment-level database and outbox testing. The temporary
 database and synthetic fixtures make the live eval safer than production chat,
 but it still incurs external model requests and overwrites the default latest
 report files.
+
+The router and specialist calls run sequentially. The saved live evaluation
+reports 7.33 s average and 16.62 s p95; the user's later Analytics observation
+of 20 s average and 84 s p95 has not been independently reproduced. Per-step
+latency is recorded in traces and shown in the Conversations view. The retry
+and fallback path can extend tail latency, but no fresh live measurement or
+before/after performance claim was made because live evaluation was not
+authorized.

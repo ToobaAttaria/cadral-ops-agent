@@ -20,6 +20,11 @@ type ChatMessage = {
 
 const EMAIL_STORAGE_KEY = "cadral-customer-email";
 const EMAIL_STORAGE_EVENT = "cadral-customer-email-change";
+const SUGGESTED_QUESTIONS = [
+  "Where is my order?",
+  "How do I return an item?",
+  "What are the delivery options?"
+];
 
 function getSavedEmail(): string {
   return window.localStorage.getItem(EMAIL_STORAGE_KEY) ?? "";
@@ -230,7 +235,7 @@ export default function ChatPage() {
             </p>
           </div>
           <button
-            className="min-h-10 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-slate-50"
+            className="min-h-10 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-stone-50"
             type="button"
             disabled={isSending}
             onClick={() => {
@@ -255,9 +260,9 @@ export default function ChatPage() {
           messages.map((message) => (
             <article
               key={message.id}
-              className={`max-w-[90%] rounded-xl border p-4 ${
+              className={`max-w-[90%] rounded-2xl border p-4 shadow-sm ${
                 message.sender === "customer"
-                  ? "ml-auto border-blue-100 bg-blue-50"
+                  ? "ml-auto border-primary/20 bg-primary/10"
                   : "border-line bg-white"
               }`}
             >
@@ -301,7 +306,7 @@ export default function ChatPage() {
                         <li key={citation.id ?? `${citation.source}-${index}`}>
                           {/^https?:\/\//i.test(citation.source) ? (
                             <a
-                              className="inline-flex max-w-full rounded-full border border-line bg-slate-50 px-3 py-1 text-xs text-primary underline"
+                              className="inline-flex max-w-full rounded-full border border-line bg-stone-50 px-3 py-1 text-xs text-primary underline"
                               href={citation.source}
                               rel="noreferrer"
                               target="_blank"
@@ -309,7 +314,7 @@ export default function ChatPage() {
                               {label}
                             </a>
                           ) : (
-                            <span className="inline-flex max-w-full rounded-full border border-line bg-slate-50 px-3 py-1 text-xs text-secondary">
+                            <span className="inline-flex max-w-full rounded-full border border-line bg-stone-50 px-3 py-1 text-xs text-secondary">
                               {label}
                             </span>
                           )}
@@ -322,11 +327,28 @@ export default function ChatPage() {
             </article>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-line bg-white p-8 text-center">
-            <p className="font-semibold text-ink">How can we help?</p>
-            <p className="mt-2 text-sm text-muted">
-              Your conversation will appear here.
+          <div className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-wide text-accent">
+              Northfield Home &amp; Living
             </p>
+            <p className="mt-2 text-xl font-semibold text-ink">
+              Hello! What can we help you with today?
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              Choose a starting point or type your question below.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {SUGGESTED_QUESTIONS.map((question) => (
+                <button
+                  className="min-h-10 rounded-full border border-line bg-canvas px-4 py-2 text-left text-sm font-medium text-secondary transition-colors hover:border-primary/40 hover:bg-primary/5"
+                  key={question}
+                  onClick={() => setText(question)}
+                  type="button"
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </section>

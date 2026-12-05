@@ -18,8 +18,8 @@ local `.env`; do not commit it. The example uses a SQLite database at
 Open:
 
 - Frontend: `http://localhost:3000`
-- Backend: `http://localhost:8000`
-- Backend health: `http://localhost:8000/health`
+- Proxied backend health: `http://localhost:3000/health`
+- Direct local backend health: `http://localhost:8000/health`
 
 Compose starts the backend API, standalone Next.js frontend, outbox worker,
 daily report scheduler, and email poller. The API health check must pass before
@@ -27,6 +27,26 @@ the frontend and workers start. Initial image builds need internet access to
 install CPU-only Python dependencies and build the RAG index from the included
 `data/` sources. Embedding and reranker weights are downloaded on the first
 support request rather than copied into the runtime image.
+
+Browser calls stay on the frontend origin. Next.js rewrites `/api/...` and
+`/health` to the backend service using `BACKEND_INTERNAL_URL`, which defaults
+to the Compose service address `http://backend:7860`. Local `next dev` defaults
+to `http://localhost:8000`. The chat-stream route uses a Next.js pass-through
+handler rather than an external rewrite so SSE chunks are forwarded as they
+arrive. FastAPI's `/docs`, `/redoc`, and `/openapi.json` HTTP endpoints are
+disabled.
+
+### Single-tunnel local demo
+
+1. Start the Compose services and confirm the frontend works at
+   `http://localhost:3000`.
+2. Set `AUTH_COOKIE_SECURE` for HTTPS and use an ngrok tunnel only to port
+   `3000`. Do not expose the backend port through a second tunnel.
+3. Share the frontend's HTTPS URL. Login, chat streaming, and queued-reply
+   polling use that same origin; the backend remains reachable only to the
+   Next.js container over the Compose network.
+4. Keep the computer, containers, and tunnel running for the demo. This is a
+   temporary link, not a hosted deployment.
 
 Stop the containers while preserving the database volume:
 
@@ -72,9 +92,8 @@ REST keys are not required.
    - `LLM_PROVIDER=groq` (or `gemini` when using Gemini)
    - `DATABASE_URL` to the Supabase URI
    - `CHROMA_PATH=/app/chroma_db`
-   - `CORS_ALLOWED_ORIGINS=https://<your-vercel-domain>`
    - `AUTH_COOKIE_SECURE=true`
-   - `AUTH_COOKIE_SAMESITE=none`
+   - `AUTH_COOKIE_SAMESITE=lax`
    - `JWT_ACCESS_TOKEN_MINUTES=30`
    - `ENVIRONMENT=production`
 
@@ -88,7 +107,7 @@ REST keys are not required.
      and `REPORT_RECIPIENT` when using those integrations
 
    Keep all credentials in Space secrets, not repository files or Docker build
-   arguments. Use the Space's public app URL for the Vercel API origin below.
+   arguments.
 4. After the Space starts, verify `https://<space-domain>/health` reports
    `"db": "connected"`. A disconnected database returns HTTP 503; verify the
    Supabase URI and network configuration in the Space's secret settings
@@ -98,19 +117,18 @@ REST keys are not required.
 
 1. Import the repository in Vercel and set the project Root Directory to
    `frontend`.
-2. Add these **public** environment variables in the Vercel project:
+2. Set `BACKEND_INTERNAL_URL` as a server-side build and runtime environment
+   variable pointing to the backend's public HTTPS origin. Do not expose it
+   under a `NEXT_PUBLIC_` name.
 
-   - `NEXT_PUBLIC_API_URL=https://<space-domain>`
-   - `NEXT_PUBLIC_APP_URL=https://<your-vercel-domain>`
-
-   The Next.js build inlines `NEXT_PUBLIC_API_URL`; set it before building or
-   redeploy after changing it. Do not add backend credentials to Vercel.
-3. In the Hugging Face Space, set `CORS_ALLOWED_ORIGINS` to the exact Vercel
-   origin, for example `https://<project>.vercel.app` (no trailing slash).
-   Include additional trusted origins as a comma-separated list if needed.
-4. Because the frontend and API are on different sites, set
-   `AUTH_COOKIE_SECURE=true` and `AUTH_COOKIE_SAMESITE=none` on the backend.
-   These settings require HTTPS.
+   Rewrites are resolved during the frontend build, so provide this value
+   during build and at runtime for the streaming handler. The frontend uses
+   same-origin requests, so `NEXT_PUBLIC_API_URL` is no longer used and CORS is
+   not needed for browser calls through the proxy.
+   Keep backend credentials only in the backend's secret settings.
+3. Set `AUTH_COOKIE_SECURE` for HTTPS. The browser session cookie is issued by
+   the backend and forwarded through the same-origin frontend proxy; `lax`
+   SameSite cookies work for this same-origin flow.
 
 ## Background workers in production
 

@@ -11,7 +11,11 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.api.chat import router as chat_router
-from backend.api.conversations import router as conversations_router
+from backend.api.conversations import (
+    _stream_conversation,
+    router as conversations_router,
+    stream_conversation,
+)
 from backend.auth import JWT_ALGORITHM, JWT_ISSUER, get_current_user
 from backend.config import settings
 from backend.db.database import get_db
@@ -222,6 +226,32 @@ class PhaseSevenConversationTests(unittest.TestCase):
             assigned_search.json()["items"][0]["id"],
             "conversation-web",
         )
+
+    def test_conversation_stream_emits_snapshots_and_disables_buffering(self):
+        conversation = self._add_conversation(
+            "conversation-stream",
+            channel="web",
+            status="open",
+            updated_at=self.now,
+            message_text="Where is my order?",
+        )
+
+        with patch(
+            "backend.api.conversations.SessionLocal",
+            self.session_factory,
+        ):
+            stream = _stream_conversation(conversation.id)
+            try:
+                event = next(stream)
+            finally:
+                stream.close()
+
+        response = stream_conversation(conversation.id, self.db)
+        payload = json.loads(event.split("data:", 1)[1])
+        self.assertEqual(payload["id"], conversation.id)
+        self.assertEqual(payload["messages"][0]["content"], "Where is my order?")
+        self.assertEqual(response.media_type, "text/event-stream")
+        self.assertEqual(response.headers["x-accel-buffering"], "no")
 
     def test_detail_returns_ordered_messages_with_sender_status_and_timestamps(self):
         conversation = self._add_conversation(

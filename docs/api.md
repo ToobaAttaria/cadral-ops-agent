@@ -357,6 +357,16 @@ Response `200`:
 
 Auth: bearer/session. Roles: agent, admin.
 
+### `GET /api/v1/conversations/stream?conversation_id={id}`
+
+Authenticated server-sent events for one selected conversation. The endpoint
+emits a `conversation` event containing the current conversation snapshot when
+its content changes, and sends keep-alive comments while idle. The event stream
+updates the dashboard as persisted messages/statuses change; LLM generation
+itself is still completed before the assistant message is stored.
+
+Response content type: `text/event-stream`. Roles: agent, admin.
+
 ### `GET /api/v1/conversations/{conversation_id}/traces`
 
 Query parameters: `page=1`, `limit=20` (maximum `100`).
@@ -580,6 +590,10 @@ Response `200`:
     {"channel": "web", "count": 120},
     {"channel": "email", "count": 64}
   ],
+  "top_issues": [
+    {"issue": "support", "count": 120},
+    {"issue": "orders", "count": 42}
+  ],
   "escalation_count": 12,
   "refund_count": 3,
   "refund_total_gbp": 45.0,
@@ -607,6 +621,8 @@ cost and an explanatory `token_cost_status`. Response time is measured from the
 first trace start to the last trace finish per customer message; p95 uses the
 nearest-rank percentile. Cost per conversation divides the period token cost
 by conversations created in the period.
+`top_issues` reports the most common router categories, not extracted or
+customer-confirmed issue topics.
 
 Auth: bearer/session. Roles: admin.
 

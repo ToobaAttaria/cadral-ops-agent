@@ -27,14 +27,19 @@ type ChartPoint = AnalyticsTimeseries["items"][number] & {
   email_volume: number;
 };
 
-function defaultRange(): { from: string; to: string } {
+function rangeForDays(days: number): { from: string; to: string } {
   const to = new Date().toISOString().slice(0, 10);
   const start = new Date(`${to}T00:00:00.000Z`);
-  start.setUTCDate(start.getUTCDate() - 29);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
   return {
     from: start.toISOString().slice(0, 10),
     to
   };
+}
+
+function isRangeForDays(from: string, to: string, days: number): boolean {
+  const preset = rangeForDays(days);
+  return from === preset.from && to === preset.to;
 }
 
 function formatDay(value: string): string {
@@ -99,15 +104,20 @@ function KpiCard({
 function ChartCard({
   title,
   children,
-  emptyMessage
+  emptyMessage,
+  detail
 }: {
   title: string;
   children: React.ReactNode;
   emptyMessage?: string;
+  detail?: string;
 }) {
   return (
     <article className="rounded-xl border border-line bg-white p-5">
       <h2 className="mb-4 text-base font-bold text-ink">{title}</h2>
+      {detail ? (
+        <p className="mb-3 text-xs text-muted">{detail}</p>
+      ) : null}
       {emptyMessage ? (
         <p className="flex h-[260px] items-center justify-center text-sm text-muted">
           {emptyMessage}
@@ -120,7 +130,7 @@ function ChartCard({
 }
 
 export default function AnalyticsPage() {
-  const [initialRange] = useState(defaultRange);
+  const [initialRange] = useState(() => rangeForDays(30));
   const [fromDate, setFromDate] = useState(initialRange.from);
   const [toDate, setToDate] = useState(initialRange.to);
   const [reloadId, setReloadId] = useState(0);
@@ -186,6 +196,7 @@ export default function AnalyticsPage() {
   const hasResponseTimes = chartRows.some(
     (point) => point.average_response_time_ms !== null
   );
+  const xAxisInterval = Math.max(0, Math.ceil(chartRows.length / 7) - 1);
   const hasAnyData =
     summary !== null &&
     (summary.conversation_count > 0 ||
@@ -211,6 +222,30 @@ export default function AnalyticsPage() {
       <FeedbackLearningCard />
 
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-white p-4">
+        <div className="flex items-center gap-2" aria-label="Date range presets">
+          {[7, 30].map((days) => {
+            const selected = isRangeForDays(fromDate, toDate, days);
+            return (
+              <button
+                aria-pressed={selected}
+                className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${
+                  selected
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-line text-secondary hover:bg-stone-50"
+                }`}
+                key={days}
+                onClick={() => {
+                  const range = rangeForDays(days);
+                  setFromDate(range.from);
+                  setToDate(range.to);
+                }}
+                type="button"
+              >
+                {days} days
+              </button>
+            );
+          })}
+        </div>
         <label className="grid gap-1 text-xs font-semibold text-secondary">
           From
           <input
@@ -340,6 +375,35 @@ export default function AnalyticsPage() {
             <div className="mt-6 grid gap-4 xl:grid-cols-2">
               <ChartCard
                 emptyMessage={
+                  summary.top_issues.length
+                    ? undefined
+                    : "No routed messages in this date range."
+                }
+                detail="Counts use router categories (support, orders, escalation), not extracted customer topics."
+                title="Top issues by router category"
+              >
+                <ResponsiveContainer height="100%" width="100%">
+                  <BarChart data={summary.top_issues} layout="vertical">
+                    <CartesianGrid stroke="#e8ded3" strokeDasharray="3 3" />
+                    <XAxis allowDecimals={false} type="number" />
+                    <YAxis
+                      dataKey="issue"
+                      tickFormatter={(value: string) =>
+                        value.charAt(0).toUpperCase() + value.slice(1)
+                      }
+                      type="category"
+                      width={100}
+                    />
+                    <Tooltip
+                      formatter={(value) => [Number(value), "Conversations"]}
+                    />
+                    <Bar dataKey="count" fill="#28776F" name="Conversations" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartCard>
+
+              <ChartCard
+                emptyMessage={
                   hasAccuracy
                     ? undefined
                     : "Not enough feedback yet to chart accuracy."
@@ -349,7 +413,11 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer height="100%" width="100%">
                   <LineChart data={chartRows}>
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={formatDay} />
+                    <XAxis
+                      dataKey="date"
+                      interval={xAxisInterval}
+                      tickFormatter={formatDay}
+                    />
                     <YAxis domain={[0, 100]} tickFormatter={(value: number) => `${value}%`} />
                     <Tooltip
                       labelFormatter={(value) => formatDay(String(value))}
@@ -375,7 +443,11 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer height="100%" width="100%">
                   <BarChart data={chartRows}>
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={formatDay} />
+                    <XAxis
+                      dataKey="date"
+                      interval={xAxisInterval}
+                      tickFormatter={formatDay}
+                    />
                     <YAxis allowDecimals={false} />
                     <Tooltip labelFormatter={(value) => formatDay(String(value))} />
                     <Legend />
@@ -396,7 +468,11 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer height="100%" width="100%">
                   <LineChart data={chartRows}>
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={formatDay} />
+                    <XAxis
+                      dataKey="date"
+                      interval={xAxisInterval}
+                      tickFormatter={formatDay}
+                    />
                     <YAxis tickFormatter={(value: number) => `$${value}`} />
                     <Tooltip
                       labelFormatter={(value) => formatDay(String(value))}
@@ -429,7 +505,11 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer height="100%" width="100%">
                   <LineChart data={chartRows}>
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={formatDay} />
+                    <XAxis
+                      dataKey="date"
+                      interval={xAxisInterval}
+                      tickFormatter={formatDay}
+                    />
                     <YAxis tickFormatter={(value: number) => formatMilliseconds(value)} />
                     <Tooltip
                       labelFormatter={(value) => formatDay(String(value))}

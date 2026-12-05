@@ -122,6 +122,11 @@ export type AnalyticsChannelVolume = {
   count: number;
 };
 
+export type AnalyticsTopIssue = {
+  issue: string;
+  count: number;
+};
+
 export type AnalyticsSummary = {
   from_date: string;
   to_date: string;
@@ -135,6 +140,7 @@ export type AnalyticsSummary = {
   token_cost_status: string;
   unpriced_providers: string[];
   conversation_volume_by_channel: AnalyticsChannelVolume[];
+  top_issues: AnalyticsTopIssue[];
   escalation_count: number;
   refund_count: number;
   refund_total_gbp: number;
@@ -221,12 +227,8 @@ type LoginResponse = {
   user: PublicUser;
 };
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ??
-  "http://localhost:8000";
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(path, {
     ...init,
     credentials: "include",
     headers: {
@@ -284,6 +286,38 @@ export function getConversation(
   return request<ConversationDetails>(
     `/api/v1/conversations/${encodeURIComponent(conversationId)}`
   );
+}
+
+export function subscribeToConversation(
+  conversationId: string,
+  onSnapshot: (snapshot: ConversationDetails) => void,
+  onStatus: (status: "connected" | "reconnecting") => void,
+  onError: (error: Error) => void
+): () => void {
+  const params = new URLSearchParams({ conversation_id: conversationId });
+  const source = new EventSource(
+    `/api/v1/conversations/stream?${params.toString()}`,
+    { withCredentials: true }
+  );
+  source.onopen = () => onStatus("connected");
+  source.onerror = () => onStatus("reconnecting");
+  source.addEventListener("conversation", (event: MessageEvent<string>) => {
+    try {
+      const snapshot = JSON.parse(event.data) as ConversationDetails;
+      if (snapshot.id !== conversationId) {
+        throw new Error("Conversation update did not match the selected chat.");
+      }
+      onSnapshot(snapshot);
+    } catch (error) {
+      source.close();
+      onError(
+        error instanceof Error
+          ? error
+          : new Error("The live conversation update was invalid.")
+      );
+    }
+  });
+  return () => source.close();
 }
 
 export function getAnalyticsSummary(
@@ -375,7 +409,7 @@ export async function streamChatMessage(
   },
   onToken: (token: string) => void
 ): Promise<ChatStreamCompletion> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/chat/stream`, {
+  const response = await fetch("/api/v1/chat/stream", {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },

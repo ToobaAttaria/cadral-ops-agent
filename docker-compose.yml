@@ -31,10 +31,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:7860}
     environment:
       PORT: "3000"
       HOSTNAME: 0.0.0.0
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:7860}
     ports:
       - "${FRONTEND_HOST_PORT:-3000}:3000"
     depends_on:

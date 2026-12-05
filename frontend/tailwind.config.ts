@@ -5,12 +5,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F8FAFC",
-        ink: "#0F172A",
-        muted: "#475569",
-        line: "#CBD5E1",
-        primary: "#2563EB",
-        accent: "#0891B2",
+        canvas: "#FAF7F2",
+        ink: "#302A25",
+        secondary: "#574C42",
+        muted: "#756A60",
+        line: "#E8DED3",
+        primary: "#A45132",
+        "primary-hover": "#8C4028",
+        accent: "#28776F",
         warning: "#D97706",
         success: "#059669",
         danger: "#DC2626"

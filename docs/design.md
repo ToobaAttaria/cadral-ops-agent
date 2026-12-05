@@ -6,8 +6,8 @@ Cadral is an operational workspace, not a marketing page. The interface should m
 
 Use:
 
-- neutral surfaces and borders;
-- restrained cyan/indigo for interactive and AI states;
+- warm neutral surfaces and borders;
+- terracotta for primary actions and muted teal for AI/trace emphasis;
 - amber for review/escalation;
 - emerald for success/approved;
 - red for failure/rejection/high risk;
@@ -21,17 +21,17 @@ The interface must remain readable in dense live-conversation and trace views.
 
 | Role | Hex | Usage |
 |---|---|---|
-| Primary | `#2563EB` | Main actions, active tabs, links |
-| Primary hover | `#1D4ED8` | Hovered primary action |
-| Accent | `#0891B2` | AI/trace emphasis and streaming indicator |
-| Navy text | `#0F172A` | Main headings and conversation text |
-| Secondary text | `#475569` | Labels, metadata, timestamps |
-| Muted text | `#64748B` | De-emphasised text and placeholders |
-| Page background | `#F8FAFC` | App/page background |
+| Primary | `#A45132` | Main actions, active tabs, links |
+| Primary hover | `#8C4028` | Hovered primary action |
+| Accent | `#28776F` | AI/trace emphasis and streaming indicator |
+| Main text | `#302A25` | Main headings and conversation text |
+| Secondary text | `#574C42` | Labels, metadata, timestamps |
+| Muted text | `#756A60` | De-emphasised text and placeholders |
+| Page background | `#FAF7F2` | App/page background |
 | Surface | `#FFFFFF` | Cards, panels, and modals |
-| Surface alt | `#F1F5F9` | Message/tool/trace grouping |
-| Border | `#CBD5E1` | Dividers and inputs |
-| Border strong | `#94A3B8` | Focused controls and selected states |
+| Surface alt | `#F5EFE7` | Message/tool/trace grouping |
+| Border | `#E8DED3` | Dividers and inputs |
+| Border strong | `#B8A99A` | Focused controls and selected states |
 | Success | `#059669` | Approved, resolved, healthy |
 | Success surface | `#ECFDF5` | Success context |
 | Warning | `#D97706` | Needs review, pending refund |

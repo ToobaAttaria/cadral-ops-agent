@@ -4,6 +4,7 @@ Last updated: 2026-12-05
 
 ## Completed
 
+- Implemented one-tunnel same-origin API access. Browser requests now use relative `/api/...` paths; Next.js rewrites these and `/health` to `BACKEND_INTERNAL_URL`, defaulting to `http://localhost:8000` for local development and the Compose `backend` service for containers. The chat SSE endpoint uses a dedicated Node route handler to stream the upstream response directly. Integration tests through Next dev verify HttpOnly/Secure cookie header forwarding and cookie request forwarding, incremental SSE chunks, queued-reply GET/ack, health, and unavailable docs routes. The observed Next external rewrite buffered the test SSE stream, so the stream route is intentionally handled separately. Disabled FastAPI `/docs`, `/redoc`, and `/openapi.json`; `app.openapi()` remains usable internally. Removed `NEXT_PUBLIC_API_URL`, configured the backend internal URL in Compose/Docker build and runtime, and updated deployment documentation. Validation: frontend tests 2 passed; lint passed; production build passed with the built rewrite manifest targeting `http://backend:7860`; relevant backend suite 65 passed and 22 subtests passed. No Docker command/rebuild, deployment, commit, or push.
 - Fixed the duplicate web-chat assistant reply caused by overlapping SSE completion and queued-reply polling. When polling inserts a server-ID message before SSE remaps the temporary streamed-message ID, the state updates now deduplicate by message ID while retaining the first (streamed) message. Added a focused Node regression test and `npm test` script. Confirmed in `backend/agents/tools.py` that refunds require customer ownership and `delivered` status and enforce currency, per-refund limit, remaining balance, and idempotency, but do not require proof of return; documented that limitation in `docs/WRITEUP.md`. Validation: frontend test passed, ESLint passed, and Next.js production build passed. No Docker, commit, or push.
 - Implemented the requested assessment auto-resolution percentage. The denominator is all conversations created in the selected range; the numerator requires a sent/queued assistant reply and no escalation, any feedback-based human review (including approval/edit/rejection), failed agent trace, failed tool call, failed reply delivery, or failed conversation status. The API returns `null` only for an empty range (`no_conversations`); otherwise it reports the computed percentage including 0.0%. Added Analytics helper text and updated API/architecture/design/database/agent/status documentation. `docs/WRITEUP.md` explicitly says this operational proxy is not customer-confirmed resolution. Added tests covering each exclusion. Full pytest passed: 157 tests and 33 subtests; frontend lint/build passed. No commit/push/Docker/live eval.
 - Completed the user's eight requested reliability/chat items. Added root autouse pytest network isolation that blocks external DNS/network and allows loopback connections only to sockets bound by tests; fixed contextual order/refund follow-ups and unrelated-question refusal; reduced provider timeout/retry defaults and cached the RAG retriever; enabled reviewed fallback-trace examples with PII redaction; made web reply delivery queued until client acknowledgement and withheld both `pending_review` and `needs_human` drafts; changed auto-resolution to `null`/`not_tracked` because customer-confirmed outcomes are absent; and updated UK dates, message/status styling, new-chat, remembered email, citation chips, and home links. Added focused regression coverage and updated the API, architecture, agent, design, database, and status docs. Full pytest: 156 passed, 33 subtests passed; frontend lint and production build passed. Only warning was a third-party Starlette/AnyIO deprecation. No live eval, Docker command, commit, push, or secret read occurred.
@@ -163,20 +164,20 @@ Last updated: 2026-12-05
 
 ## In Progress
 
-- **Current phase:** The requested reliability/chat remediation, auto-resolution definition, and duplicate chat reply fix are complete. The current branch remains `main`; no commit or push was made.
-- **Current files:** This follow-up changed the chat message state handling, added `frontend/lib/chat-messages.ts` and `frontend/tests/chat-messages.test.mjs`, added the frontend Node test script, and documented the return-verification limitation in `docs/WRITEUP.md`. Existing eval backups and generated `frontend/AGENTS.md` were preserved.
-- `npm test` passed (1 regression test); `npm run lint` passed; `npm run build` passed. The full `.venv` suite passed previously (157 tests and 33 subtests); one Starlette/AnyIO deprecation warning remains there.
-- Manual browser validation was not run. Test the running web chat by sending one question and confirming the assistant response appears once.
+- **Current phase:** Targeted chat reliability fixes, the analytics definition, and single-tunnel API proxy are implemented and validated. The current branch remains `main`; no commit or push was made.
+- **Current files:** The current follow-up changed the frontend API proxy configuration/client, added the SSE proxy route and integration test, disabled public API docs, updated Compose/Docker build/runtime settings, and refreshed deployment documentation. Existing eval backups and generated `frontend/AGENTS.md` were preserved.
+- `npm test` passed (2 tests); `npm run lint` passed; `npm run build` passed. The targeted backend suite passed (65 tests and 22 subtests); one Starlette/AnyIO deprecation warning remains.
+- Docker runtime validation was not run. The user's running containers still use the old image until an explicitly authorized rebuild/restart.
 - The private adapter remains untouched and unsupported by `ROUTER_MODE=finetuned`; provider prices remain unconfigured and are reported unavailable.
 - No live evaluation, Docker startup/rebuild, email/Slack service call, commit, or push was performed. The user reports the containers are running; do not alter them without approval.
 
 ## Next
 
-1. Manually confirm the duplicate-reply fix in the user's running web chat without rebuilding or restarting Docker.
+1. Ask before rebuilding/restarting Docker to activate the tested proxy in the user's running containers.
 2. Keep the auto-resolution helper and write-up aligned with the defined operational proxy; never label it customer-confirmed resolution.
 3. Keep `ROUTER_MODE=api`; do not access/download/integrate the private adapter without authorization.
 4. Ask before another live evaluation because it calls providers and overwrites `evals/results/latest.*`; never change eval cases, expected outcomes, or thresholds.
-5. Ask before Docker startup/rebuild, live email/Slack checks, commit, or push.
+5. Ask before live email/Slack checks, deployment, commit, or push.
 
 ## Known Bugs
 
@@ -231,3 +232,42 @@ which variables belong in each deployment platform and how to configure the
 SQLite and PostgreSQL connection URLs.
 
 Do not add provider credentials or webhook URLs to commits, logs, screenshots, eval exports, or fine-tuning datasets.
+
+## Assessment audit and UI validation
+
+Completed the authorized assessment audit and UI polish without changing eval
+cases, expected outcomes, or thresholds. Added authenticated conversation SSE
+snapshots and a same-origin frontend proxy, dashboard queue counts and latency
+trace display, analytics 7/30-day presets and router-category counts, chat
+suggestions, and the shared warm theme. Updated the audit evidence to keep
+provider-token streaming, extracted top issues, mobile rendering, citations on
+every answer, and latency improvement explicitly partial or unverified.
+
+Validation:
+
+- The pytest network-isolation fixture's focused tests passed (**5 passed**)
+  before running the full suite. Full suite via
+  `.venv\Scripts\python.exe -m pytest -q`: **159 passed**, 36 subtests passed,
+  1 third-party deprecation warning.
+- Frontend tests: **2 passed**; lint and production build passed.
+- `git diff --check` passed.
+- System `python -m pytest -q` failed before collection because the global
+  Python 3.13 environment could not import its standard-library `tempfile`;
+  the project virtual environment completed the suite successfully.
+
+No live evaluation, Docker build/start, deployment, mailbox/Slack call, commit,
+or push was performed. Untracked eval backups and `frontend/AGENTS.md` were
+left untouched. The current running containers/public demo were not verified.
+
+Current files: assessment evidence in `docs/STATUS.md` and `docs/WRITEUP.md`;
+analytics and conversation SSE backend/API tests; same-origin proxy route and
+tests; dashboard, analytics, chat, and theme UI; project context and this
+memory log.
+
+Next: Ask before rebuilding/restarting containers, deploying, running a live
+evaluation, sending real email/Slack, committing, or pushing. Remaining
+limitations include the saved evaluation's 87.5% citation rate, snapshot-only
+dashboard updates (no provider-token streaming), router categories as a proxy
+for top issues, unverified mobile rendering, and no independently measured
+latency reduction. The later user-reported 20 s average / 84 s p95 was not
+reproduced; step latency is available in conversation traces.

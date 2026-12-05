@@ -22,7 +22,7 @@ export default function HomePage() {
             Customer chat
           </Link>
           <Link
-            className="rounded-lg border border-line px-5 py-3 font-semibold text-ink hover:bg-slate-50"
+            className="rounded-lg border border-line px-5 py-3 font-semibold text-ink hover:bg-stone-50"
             href="/login"
           >
             Staff login

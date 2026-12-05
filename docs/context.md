@@ -65,7 +65,7 @@ cadral-ops-agent/
 │   └── Dockerfile    (Python 3.12 slim backend image)
 ├── scripts/         (ingestion utilities and test-order listing)
 ├── frontend/        (Next.js + Tailwind public chat and protected dashboard)
-│   ├── app/         (chat, login, conversations, analytics charts)
+│   ├── app/         (chat, login, same-origin stream proxy, dashboard pages)
 │   ├── components/  (role-aware dashboard navigation)
 │   ├── lib/         (credentialed API client)
 │   ├── tests/       (Node regression tests for chat message handling)
@@ -104,11 +104,11 @@ Overall: Phase 5 implementation assets are complete. The user reports that GPU t
 - [ ] Phase 10: Docker + Deploy + Submission
   - [x] Phase 10A: backend/frontend Dockerfiles, Compose services, environment examples, and deployment documentation
 
-Current phase: The user's targeted reliability, delivery, analytics, learning, and UI fixes are implemented and validated. Fine-tuned routing remains outside scope.
-Currently working on: Fixed duplicate web-chat assistant bubbles when SSE completion remaps a temporary message ID after queued-reply polling has already inserted the server message ID; polling upserts and SSE completion now deduplicate by ID. Verified refund implementation requires delivered status and enforces ownership, limits, and remaining balance, but does not check whether an item was returned; documented this limitation in the write-up. Added a Node regression test and test script. Frontend test, lint, and production build pass. No Docker command, commit, or push.
-Last file touched: `frontend/app/chat/page.tsx`, `frontend/lib/chat-messages.ts`, `frontend/tests/chat-messages.test.mjs`, `frontend/package.json`, and `docs/WRITEUP.md`.
-Next step: On the running web chat, send a question expected to receive a single assistant response and confirm it appears once; no rebuild/restart is authorized. Do not run a live eval, Docker command, commit, or push without authorization.
-Blockers / bugs: Browser-level manual validation was not run. Delivered-order refunds do not verify item return; this behavior is now documented. The user's reported 21 s average / 152 s p95 was not reproduced in the three local traces (8.7 s average / 18.1 s p95); warm retriever construction improved from 119–156 ms to about 0.07 ms, but no end-to-end provider before/after measurement was made. Containers are reported running by the user; this task did not inspect or interact with Docker. The private adapter was not accessed, and all unrelated eval backups and generated `frontend/AGENTS.md` remain untouched.
+Current phase: Assessment audit and UI polish. The requested dashboard live snapshots, same-origin stream proxy, analytics/router-category summary, queue counts, chat suggestions, and warm theme are implemented. The auto-resolution metric and delivered-refund limitation remain documented. Fine-tuned routing remains outside scope.
+Currently working on: All authorized changes are complete. Backend verification passed with the project virtual environment: 159 tests and 36 subtests. Frontend proxy/message tests (2), lint, and production build passed. The system Python 3.13 command could not import its standard-library `tempfile`, so it was not used for verification. No Docker command, live eval, deployment, real email, commit, or push was run.
+Last file touched: Assessment evidence and limitations in `docs/STATUS.md` and `docs/WRITEUP.md`; analytics and conversation SSE endpoints/tests; dashboard, analytics, chat, and theme components; the same-origin conversation stream proxy/tests; and `docs/context.md`/`docs/memory.md`.
+Next step: Ask before rebuilding/restarting the user's running containers or deploying. No public tunnel test was run; running containers may not include current workspace code. Do not deploy, commit, or push without authorization.
+Blockers / bugs: Live RAG citations were 87.5% in the saved evaluation, not every answer. Dashboard conversation updates send stored snapshots after the agent pipeline finishes, not model tokens. Analytics and daily-report "top issues" are coarse router-category proxies, not extracted topics. The user's latest reported 20 s average / 84 s p95 was not independently reproduced and no before/after improvement is claimed; per-step latency is visible in the conversation trace. Mobile rendering is unverified. Delivered-order refunds do not verify item return. Docker/runtime/public-tunnel checks, live mailbox/Slack checks, and final hosted URLs remain unverified. The private adapter was not accessed, and unrelated eval backups and generated `frontend/AGENTS.md` remain untouched.
 
 ## 5. Update rule (MANDATORY)
 At the end of every task or session, update:
