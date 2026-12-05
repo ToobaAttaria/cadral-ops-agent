@@ -118,6 +118,12 @@ understanding and customer-facing generation; it remains the current routing
 path as well. Groq stays the configured primary provider and Gemini remains the
 fallback after Groq retries are exhausted.
 
+## RAG cutoff tuning and evaluation interpretation
+
+The RAG cutoff (`RAG_MIN_SCORE`, currently defaulting to -7.0) was changed from
+1.5 after inspecting evaluation failures and retrieval scores. The current
+score is therefore a post-tuning result, not an untouched holdout measurement.
+
 ## Evaluation score and scaling limits
 
 The latest authorized live run (`92073806-9cfc-4b89-8070-4c26245b424e`) scored
