@@ -5,6 +5,10 @@ business. A FastAPI service receives web-chat and email messages, routes them
 to specialist agents, records the conversation and trace, and exposes a
 role-protected operator dashboard.
 
+## Demo video
+
+[▶ Watch the 3–4 minute demo video](https://drive.google.com/file/d/19ya6anA04iS_OmruE1OZnreQyD0QZBHL/view?usp=sharing)
+
 ## Features
 
 - **Three-agent workflow:** an API-backed router selects Support, Orders, or
@@ -20,8 +24,10 @@ role-protected operator dashboard.
   poller handles inbound email. Email replies and Slack alerts use a persistent
   outbox with retry handling.
 - **Human review and learning:** operators can approve, edit, or reject replies.
-  Reviewed corrections can guide future specialist replies; suggested prompt
-  rules and de-identified training exports remain review-controlled.
+  Customer text is stored as written; emails, phone numbers, order IDs,
+  postcodes, street addresses, and known customer values are masked when
+  feedback is reused in prompts or exported for training. Suggested prompt
+  rules and training exports remain review-controlled.
 - **Operator dashboard:** admin/agent access, conversation workspace, traces,
   reply review, and admin analytics.
 - **Operations:** a daily management-report scheduler, outbox worker, synthetic
@@ -230,8 +236,6 @@ Live demo: [Cadral customer operations demo](https://drench-sizzling-skid.ngrok-
 The demo runs from the author's laptop through ngrok and is available only
 while that computer and the app are running. Demo login details are sent
 privately to reviewers; they are not included in this repository.
-
-Demo video: _Add the video link when available._
 
 See the [technical write-up](./docs/WRITEUP.md) for the assessment
 requirements table, author-tested manual scenarios, and known limitations.

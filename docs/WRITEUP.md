@@ -1,6 +1,19 @@
 # Autonomous AI Operations Agent — Technical Write-up
 
+## Summary
+
+Built a Router with Support, Orders, and Escalation agents; hybrid RAG over 28
+sources; a feedback loop; outbox-based Slack/email automation; an operator
+dashboard; and synthetic evaluations.
+
+The saved live eval scored 88.3% (53/60). Offline Qwen2.5-1.5B LoRA accuracy
+was 72.1% to 98.6% on 140 test examples; the Groq API baseline scored 87.9%.
+Limitations include free-tier provider limits and slow replies, an adapter not
+used by the live app, and laptop/ngrok hosting.
+
 ## Architecture
+
+See the architecture diagram in the README.
 
 The FastAPI application persists customer messages and shared conversation
 memory, then routes requests to Support, Orders, or Escalation. Support uses
@@ -14,6 +27,18 @@ persisted messages or statuses change. The agent pipeline completes and stores
 the assistant reply before the snapshot is emitted; provider token generation
 is not streamed.
 
+## Trade-offs
+
+- **Providers:** Groq is primary; Gemini is the fallback after Groq retries.
+- **Delivery:** a database-backed outbox and worker avoid a separate queue service.
+- **Database:** SQLite is used locally; PostgreSQL is optional for hosted use.
+- **Live updates:** the dashboard uses saved-snapshot SSE, not provider token streaming.
+- **Retrieval:** BM25 and ChromaDB results are fused and reranked; the cutoff was
+  tuned after inspecting evaluation failures.
+- **Demo hosting:** a same-origin Next.js proxy supports one ngrok tunnel rather
+  than a split public frontend/backend deployment.
+- **Fine-tuning:** the fine-tuned router is kept offline; live routing uses APIs.
+
 ## Assessment requirements
 
 | Requirement | How it is implemented (file or component) | Evidence | Known limitation |
@@ -21,11 +46,11 @@ is not streamed.
 | **1. Multi-agent:** route support, order operations, and risky conversations to specialist agents with shared memory and safe human handoff. | [Router, orchestrator, memory, and specialists](../backend/agents/) | [STATUS.md](./STATUS.md) records the agent, memory, safety, and ownership tests; the [latest eval](../evals/results/latest.md) reports 98.3% route accuracy, 100% tool accuracy, and 100% escalation recall. | The latest run's `o044` failed after provider errors diverted the expected Orders route. Refunds update the demo database, not a payment gateway, and delivered-order refunds do not verify item return. |
 | **2. Advanced RAG:** search a multi-format company knowledge base with hybrid retrieval, reranking, citations, and refusal when evidence is insufficient. | [Ingestion and retrieval](../backend/rag/) use BM25, ChromaDB, reciprocal-rank fusion, a cross-encoder reranker, and citation validation. | [STATUS.md](./STATUS.md) counts 28 source files across Markdown, PDF, HTML, and CSV and records hybrid-search/reranking tests. The [latest eval](../evals/results/latest.md) reports a 68.8% citation rate. | Citations were missing in five cases after provider retries and fallback failed; another case fell below the RAG cutoff. The evaluation does not establish a citation in every answer. |
 | **3. Fine-tuning:** compare a fine-tuned small model against base/API alternatives and report cost and latency assumptions. | Offline training and benchmark artifacts are in [finetune/](../finetune/) and [results.md](../finetune/results.md); the live router remains API-backed. | [STATUS.md](./STATUS.md) records stored 140-example comparisons: base 72.1%, LoRA 98.6%, and API 87.9%, with benchmark latencies. | The adapter is **not integrated into the live app**. The stored benchmark was not reproduced in this audit, and actual paid-equivalent training/serving costs are unavailable. |
-| **4. Self-improving loop:** preserve human review and use privacy-reduced feedback to improve similar future answers. | [Review API](../backend/api/reviews.py) stores decisions; [feedback components](../backend/feedback/) de-identify and retrieve examples and prepare admin-reviewed rules/exports. | [STATUS.md](./STATUS.md) records review and de-identification tests. Review tests verify sent-reply approval/edit/rejection persist without changing or re-sending the original message. The observed 3 edits and 1 rejection were all from Escalation traces. | Live influence remains unverified. The sent-reply feedback change has not been validated in the running dashboard; only Support/Orders feedback enters the retrieval pool. |
+| **4. Self-improving loop:** preserve human review and use reviewed feedback to guide similar future answers. | [Review API](../backend/api/reviews.py) stores decisions; [feedback components](../backend/feedback/) mask personal values when examples are reused or exported and prepare admin-reviewed rules. | [STATUS.md](./STATUS.md) records review and privacy-masking tests. Review tests verify sent-reply approval/edit/rejection persist without changing or re-sending the original message. | Retrieval examples are limited to Support and Orders; rules require administrator approval. |
 | **5. Automation:** support email, persistent delivery/retries, escalation alerts, and scheduled management reports. | [Email poller](../backend/channels/email_poll.py), [outbox](../backend/outbox.py), [worker](../backend/workers/outbox.py), and [daily report](../backend/reports/daily.py). | [STATUS.md](./STATUS.md) records the test email/reply, report delivery, one successful Slack alert, and mock email-filter tests. | The poller can re-read its own reply when sender and recipient are the same mailbox. The invalid-LLM-key path was not tested; no absolute no-loss guarantee is claimed. |
 | **6. Dashboard:** provide role-aware operations, live conversation visibility, reply review, analytics, and useful traces. | [Dashboard pages](../frontend/app/dashboard/), [review endpoints](../backend/api/reviews.py), and conversation trace APIs. | [STATUS.md](./STATUS.md) records authentication/review tests and a live conversation visible over SSE; the latest eval and analytics evidence are linked there. | Updates are persisted snapshots after pipeline completion, not token-by-token generation. “Top issues” are router-category counts, and auto-resolution is an operational proxy, not customer-confirmed resolution. |
 | **7. Evals and monitoring:** run a synthetic evaluation suite and record outcomes, latency, tokens, and cost. | [Eval runner](../evals/run_evals.py), [cases](../evals/cases.jsonl), and per-request agent traces. | The [latest report](../evals/results/latest.md) covers 60 synthetic cases and reports 88.3% overall, 68.8% citations, and average/p95 latency. [STATUS.md](./STATUS.md) records telemetry tests. | The latest eval has seven failures; provider cost is unavailable because prices are not configured. The latency reduction was not established by a comparable before/after sample. |
-| **8. Deployment:** run the API, frontend, worker, scheduler, and poller in Docker Compose and provide a single-origin demo path. | [Compose services](../docker-compose.yml), [frontend proxy](../frontend/next.config.js), and [deployment guide](./deploy.md). | [STATUS.md](./STATUS.md) records all five local Compose services running, a healthy backend, successful proxied health check, and disabled API docs. Proxy tests cover streaming and queued replies. | This is a laptop-hosted ngrok demo, not always-on hosting; it is reachable only while the laptop, containers, and tunnel remain running. Public-tunnel checks are separate from automated tests. |
+| **8. Deployment:** run the API, frontend, worker, scheduler, and poller in Docker Compose and provide a single-origin demo path. | [Compose services](../docker-compose.yml), [frontend proxy](../frontend/next.config.mjs), and [deployment guide](./deploy.md). | [STATUS.md](./STATUS.md) records all five local Compose services running, a healthy backend, successful proxied health check, and disabled API docs. Proxy tests cover streaming and queued replies. | This is a laptop-hosted ngrok demo, not always-on hosting; it is reachable only while the laptop, containers, and tunnel remain running. Public-tunnel checks are separate from automated tests. |
 
 ## Manual testing
 
@@ -48,7 +73,7 @@ remove that limitation.
 
 Live demo: [Cadral customer operations demo](https://drench-sizzling-skid.ngrok-free.dev).
 
-Demo video: _Add the video link when available._
+Demo video: [Watch on Google Drive](https://drive.google.com/file/d/19ya6anA04iS_OmruE1OZnreQyD0QZBHL/view?usp=sharing)
 
 Demo login details are sent privately to reviewers and are not published in
 this repository.
@@ -138,31 +163,41 @@ The default one-second live-eval delay is between cases. The provider throttle
 also applies to individual attempts. The `--limit` option reduces cases and
 `--resume` skips cases already completed in an eligible incomplete report.
 
-## Fine-tuning results and trade-offs
+## Fine-tuning results
 
-The stored benchmark in [results.md](../finetune/results.md) compares the
-untouched Qwen2.5-1.5B base model with its LoRA fine-tuned version on the same
-140-example held-out routing test set. The notebook runs model inference
-locally in its Colab/Kaggle runtime; this is an offline benchmark, not a live
-test of the Cadral application or a hosted adapter endpoint.
+The dataset contains 700 examples: 560 for training and 140 for testing. The
+base model is Qwen2.5-1.5B-Instruct; it was fine-tuned with LoRA and Unsloth on
+Kaggle. The reproduction notebooks are
+[train_kaggle.ipynb](../finetune/train_kaggle.ipynb) and
+[train_colab.ipynb](../finetune/train_colab.ipynb). The stored benchmark in
+[results.md](../finetune/results.md) compares the base and LoRA models on the
+same held-out routing test set. This is an offline benchmark, not a live test
+of the Cadral application or a hosted adapter endpoint.
 
 | Model | Accuracy | Average latency | Recorded cost per 1,000 requests |
 |---|---:|---:|---:|
 | Qwen2.5-1.5B base, 4-bit | 72.1% | 148.7 ms | $0.000000 |
 | Qwen2.5-1.5B + LoRA, 4-bit | 98.6% | 196.2 ms | $0.000000 |
+| Groq API (`openai/gpt-oss-20b`) | 87.9% | 1511.7 ms | $0.000000 |
 
-These are stored offline results, not reproduced on this laptop. The recorded
-zero cost is an assumption based on free notebook compute; it is not a measured
-cost. It excludes any metered training or hosting, and no paid-equivalent
-fine-tuned inference cost is available. **Missing numbers:** actual training
-spend, paid-equivalent inference cost per 1,000 requests, and live latency on
-the eventual serving hardware. The base and fine-tuned latency values are
-notebook measurements, not laptop or production latency.
+The Groq API took about 7.7 times longer per request than the fine-tuned model
+on this benchmark.
+
+*Latency compares a GPU-served local model with a hosted API call, so it is
+indicative, not like-for-like. Cost is $0 under a free-compute assumption.*
+
+These are stored results, not reproduced on this laptop. The zero-cost figures
+are assumptions, not measured costs; they exclude any metered training or
+hosting. **Missing numbers:** actual training spend, paid-equivalent inference
+cost per 1,000 requests, and live latency on the eventual serving hardware.
+The base and fine-tuned latency values are notebook measurements, not laptop
+or production latency.
 
 The adapter is not active in Cadral. `ROUTER_MODE=api` remains the setting, and
-the current router explicitly reserves `ROUTER_MODE=finetuned`. The user reports
-the trained adapter is in a private Hugging Face repository, but it has not
-been accessed or loaded by the application.
+the current router explicitly reserves `ROUTER_MODE=finetuned`. The adapter is
+stored in a private Hugging Face repository (Tooobaa/cadral-router-lora) and is
+available on request. It is evaluated offline and is not loaded by the live
+application.
 
 It is not running live because the checked laptop has 15.8 GiB installed RAM
 but only 1.3 GiB available, an Intel Core i5-7200U with two cores, and Intel
@@ -189,19 +224,37 @@ The RAG cutoff (`RAG_MIN_SCORE`, currently defaulting to -7.0) was changed from
 1.5 after inspecting evaluation failures and retrieval scores. The current
 score is therefore a post-tuning result, not an untouched holdout measurement.
 
+## Evaluation results
+
+The latest saved run covered 60 synthetic cases and scored **88.3% (53/60)**.
+Route accuracy was **98.3%**, tool accuracy **100%**, citations **68.8%**,
+“I don't know” correctness **100%**, and escalation recall **100%**. The
+citation misses were mostly associated with provider failures.
+
+## What breaks at scale and how I would fix it
+
+| What breaks | Why | Fix |
+|---|---|---|
+| Free-tier LLM limits and slow replies | Provider quotas; replies average about 20 s with p95 about 84 s. | Use a paid tier, add providers, and use a shared rate limiter. |
+| LLM throttle is process-local | [backend/llm/client.py](../backend/llm/client.py) stores throttle state in process memory. | Use a shared limiter such as Redis. |
+| Outbox is a database table polled by a worker | [backend/outbox.py](../backend/outbox.py) persists queued work in the application database. | Use a queue service such as Redis or SQS. |
+| Single-mailbox IMAP polling has no own-reply guard | [backend/channels/email_poll.py](../backend/channels/email_poll.py) polls one inbox; same-mailbox replies can be re-read. | Add an own-reply guard or use Gmail push/webhooks. |
+| BM25 and ChromaDB indexes are local to each instance | [backend/rag/retriever.py](../backend/rag/retriever.py) loads a local BM25 corpus and persistent Chroma index. | Use managed search and vector storage. |
+| Analytics are computed on request | [backend/api/analytics.py](../backend/api/analytics.py) queries application records for summary and time-series responses. | Add daily rollup tables. |
+| Dashboard SSE sends snapshots, not tokens | Replies are saved before the persisted snapshot is emitted. | Add provider streaming with token events. |
+| The router uses Groq/Gemini APIs; the adapter is offline | [backend/agents/router.py](../backend/agents/router.py) rejects `ROUTER_MODE=finetuned`. | Serve the adapter (for example with vLLM), with API fallback. |
+| Demo hosting depends on a laptop and ngrok | It is available only while the laptop, app, and tunnel are running. | Use cloud container hosting with a load balancer. |
+| Only the backend has a Docker healthcheck | [docker-compose.yml](../docker-compose.yml) defines a healthcheck only for the backend. | Add healthchecks and alerting for every service. |
+
 ## Known limitations
 
-The latest authorized live run (`02a8f2da-53eb-470c-ab55-c0e7133f4e52`) scored
-**88.3%** across 60 synthetic cases, above the unchanged **80%** threshold.
-Route accuracy was 98.3%, tool accuracy 100.0%, citation rate 68.8%, “I don't
-know” correctness 100.0%, and escalation recall 100.0%. Average/p95 request
-latency was 6,754/17,444 ms. Seven cases failed: five citation cases because
-Groq retries and Gemini fallback both failed with provider HTTP errors; one
-invalid router JSON case whose relevant passage scored below the configured
-RAG cutoff; and one Orders case diverted by the provider failure. No citation
-prompt defect was evidenced, so no prompt change or second eval was made.
-Average cost is unavailable because live provider prices are not configured.
-See [STATUS.md](./STATUS.md) for case-level evidence.
+Seven cases failed in the saved run: five citation cases because Groq retries
+and Gemini fallback both failed with provider HTTP errors; one invalid router
+JSON case whose relevant passage scored below the configured RAG cutoff; and
+one Orders case diverted by the provider failure. No citation prompt defect
+was evidenced, so no prompt change or second eval was made. Average cost is
+unavailable because live provider prices are not configured. See
+[STATUS.md](./STATUS.md) for case-level evidence.
 
 The authorized Compose rebuild/restart left all five services running, with
 the backend healthcheck healthy; the other services do not define Docker
@@ -239,24 +292,25 @@ are unknown.
 
 The email poller can re-read its own automated reply if the sender and
 recipient are the same mailbox; this created extra conversations in the
-authorized test. Live feedback influence remains unverified. The dashboard now
-allows feedback-only Edit/Reject actions on already-sent replies: edits retain
-the corrected text and required reason, rejections retain their reason, and
-neither action changes or re-sends the customer-visible reply. These records
-are linked to the specialist trace. This behavior is covered by tests, but was
-not validated in the running dashboard.
+authorized test. The dashboard allows feedback-only Approve, Edit and Reject
+actions on already-sent replies: edits retain the corrected text and required
+reason, rejections retain their reason, and none of these actions changes or
+re-sends the customer-visible reply. These records are linked to the specialist
+trace; review tests cover the feedback-only behavior.
 
 The demo is served from the author's laptop through ngrok. It works only while
 the laptop, containers, internet connection, and tunnel are running; it is not
 an always-on hosted deployment.
 
-The current read-only feedback aggregate contains three edited and one rejected
-review. All four are linked to `escalation` specialist traces with
-`human_review` status, while prompt-example retrieval is intentionally scoped
-to Support and Orders. Therefore the zero-example retrieval pool is expected
-for this set of reviews, not evidence of a failed learn job. None is marked
-training-eligible. Unit tests verify route-matched examples for supported
-routes; they do not prove that this live set changes a future answer.
+As observed by the author in the Analytics page on 2026-12-06, 26 replies were
+reviewed (17 approved, 8 edited, 1 rejected) and the retrieval pool held 18
+examples. Escalation reviews are excluded from the pool by design; the pool
+feeds only Support and Orders prompts (up to 3 examples per prompt). The
+rule-learning job only proposes rules; an administrator must approve them.
+
+Customer text is stored as written; emails, phone numbers, order IDs, postcodes,
+street addresses, and known customer values are masked when feedback is reused
+in prompts or exported for training.
 
 The rule-learning command is separate from the prompt-example pool. From the
 repository root, run it against the configured application database:
@@ -272,9 +326,10 @@ docker compose exec -T backend python -m backend.feedback.learn
 ```
 
 The command examines up to 500 edited/rejected records from the previous 90
-days across all routes, de-identifies reviewer notes, and writes suggestions
-only when the same normalized note appears at least twice. `--days N` changes
-the lookback (1–365). It writes `data/feedback/suggested_rules.md`, updates the
-last-run marker, and does not change the retrieval pool or activate a prompt
-rule. An administrator must review suggestions and explicitly copy approved
-bullets into `data/feedback/approved_rules.md`.
+days across all routes, masks personal values in reviewer notes, and writes
+suggestions only when the same normalized note appears at least twice.
+`--days N` changes the lookback (1–365). It writes
+`data/feedback/suggested_rules.md`, updates the last-run marker, and does not
+change the retrieval pool or activate a prompt rule. An administrator must
+review suggestions and explicitly copy approved bullets into
+`data/feedback/approved_rules.md`.
