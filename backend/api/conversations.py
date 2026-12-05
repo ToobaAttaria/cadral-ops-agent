@@ -135,7 +135,7 @@ def get_conversation(
         select(Conversation)
         .options(
             joinedload(Conversation.customer),
-            selectinload(Conversation.messages),
+            selectinload(Conversation.messages).selectinload(Message.feedback),
         )
         .where(Conversation.id == conversation_id)
     )
@@ -170,6 +170,7 @@ def get_conversation(
                 "channel": _public_channel(message.channel),
                 "status": message.delivery_status,
                 "delivery_status": message.delivery_status,
+                "review_action": _message_review_action(message),
                 "created_at": _timestamp(message.created_at),
             }
             for message in sorted(
@@ -178,6 +179,15 @@ def get_conversation(
             )
         ],
     }
+
+
+def _message_review_action(message: Message) -> str | None:
+    feedback = max(
+        message.feedback,
+        key=lambda item: (item.created_at, item.id),
+        default=None,
+    )
+    return feedback.action if feedback else None
 
 
 @router.get("/{conversation_id}/traces")

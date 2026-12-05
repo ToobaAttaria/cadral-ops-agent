@@ -339,6 +339,7 @@ Response `200`:
       "channel": "email",
       "status": "sent",
       "delivery_status": "sent",
+      "review_action": null,
       "created_at": "2026-12-03T12:25:10Z"
     },
     {
@@ -349,6 +350,7 @@ Response `200`:
       "channel": "email",
       "status": "sent",
       "delivery_status": "sent",
+      "review_action": null,
       "created_at": "2026-12-03T12:25:12Z"
     }
   ]
@@ -436,11 +438,18 @@ Request:
 }
 ```
 
-Edit follows the same web/email delivery behavior as approval. Reject stores the
-reason and original text, leaves `final_text` null, marks the reply rejected,
-and does not queue or send it. All three actions require a pending assistant
-reply; stale/conflicting actions return `409`. Email review requires persisted
-sender/thread context or returns `409` without changing the pending reply.
+For a pending reply, Edit follows the same web/email delivery behavior as
+approval. Reject stores the reason and original text, leaves `final_text` null,
+marks the reply rejected, and does not queue or send it. Pending replies are the
+only ones that can be approved.
+
+For an already-sent assistant reply, Edit and Reject save feedback only. The
+customer-visible message and sent status stay unchanged, and no new delivery is
+queued. A sent-reply edit requires a reason; the corrected text is stored in
+`feedback.final_text`. Conversation details expose the saved action as
+`review_action` so the dashboard does not offer a second review after refresh.
+Stale/conflicting actions return `409`. Email review of a pending reply requires
+persisted sender/thread context or returns `409` without changing the reply.
 
 All three endpoints return the feedback ID, action, message/delivery status,
 conversation status, and an `idempotent` flag.

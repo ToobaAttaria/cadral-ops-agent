@@ -145,7 +145,10 @@ flowchart LR
 - Conversation traces are paginated per assistant reply and expose safe
   tool summaries, citations, router/specialist steps, latency, token usage, and
   estimated cost. Admin and agent-only review endpoints persist feedback and
-  transition only pending assistant replies.
+  deliver approved/edited pending replies through their channel. Edit and
+  reject actions on an already-sent reply are feedback-only: the customer-visible
+  message and sent status are preserved, and no additional delivery is queued.
+  Conversation details expose the saved review action to prevent repeat controls.
 - Administrator-only analytics summary and daily timeseries endpoints use
   inclusive UTC date ranges and existing conversation, trace, feedback,
   escalation, and refund data. Shared report helpers keep accuracy,
@@ -217,6 +220,8 @@ flowchart LR
   authenticated SSE.
 - Each assistant reply displays its trace; pending replies offer approve, edit,
   and reject controls with persisted success/error status.
+- Already-sent replies offer Edit and Reject as feedback-only actions; the
+  original customer-visible message is not changed or resent.
 - Conversation snapshots stream when persisted messages or statuses change;
   LLM generation is not token-streamed from the provider.
 - Agent trace, retrieved chunks, tool calls, model, cost, and latency.

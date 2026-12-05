@@ -26,6 +26,7 @@ export type ConversationMessage = {
   channel: "web" | "email";
   status: string;
   delivery_status: string;
+  review_action: "approved" | "edited" | "rejected" | null;
   created_at: string | null;
 };
 

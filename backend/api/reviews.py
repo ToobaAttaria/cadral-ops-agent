@@ -122,59 +122,69 @@ def _review_message(
             return _review_response(message, existing, idempotent=True)
         raise HTTPException(status_code=409, detail="This reply has already been reviewed.")
 
-    if message.delivery_status != "pending":
+    sent_feedback_only = (
+        message.delivery_status == "sent" and action in {"edited", "rejected"}
+    )
+    if message.delivery_status != "pending" and not sent_feedback_only:
         raise HTTPException(status_code=409, detail="This reply is not awaiting review.")
+    if sent_feedback_only and action == "edited" and not reason:
+        raise HTTPException(
+            status_code=422,
+            detail="A reason is required when correcting a sent reply.",
+        )
 
     approved_text = message.content if action == "approved" else final_text
-    delivery_status = "rejected"
+    delivery_status = "sent" if sent_feedback_only else "rejected"
     email_payload: dict[str, str] | None = None
     email_idempotency_key: str | None = None
     if action != "rejected":
         if not approved_text:
             raise HTTPException(status_code=422, detail="The approved reply cannot be blank.")
-        if message.channel == "email":
-            context = _email_review_context(message.delivery_context_json)
-            try:
-                email_payload = build_reply_payload(
-                    sender=context["sender"],
-                    subject=context["subject"],
-                    original_message_id=context["original_message_id"],
-                    assistant_message_id=message.id,
-                    reply={
-                        "text": approved_text,
-                        "citations": _citations_for_message(db, message),
-                    },
+        if not sent_feedback_only:
+            if message.channel == "email":
+                context = _email_review_context(message.delivery_context_json)
+                try:
+                    email_payload = build_reply_payload(
+                        sender=context["sender"],
+                        subject=context["subject"],
+                        original_message_id=context["original_message_id"],
+                        assistant_message_id=message.id,
+                        reply={
+                            "text": approved_text,
+                            "citations": _citations_for_message(db, message),
+                        },
+                    )
+                except EmailDeliveryError as error:
+                    raise HTTPException(
+                        status_code=503,
+                        detail="The email reply could not be prepared for delivery.",
+                    ) from error
+                email_idempotency_key = (
+                    "email-reply:"
+                    + hashlib.sha256(
+                        context["original_message_id"].encode("utf-8")
+                    ).hexdigest()
                 )
-            except EmailDeliveryError as error:
+                email_payload["idempotency_key"] = email_idempotency_key
+                delivery_status = "queued"
+            elif message.channel in {"web", "webchat"}:
+                delivery_status = "queued"
+            else:
                 raise HTTPException(
-                    status_code=503,
-                    detail="The email reply could not be prepared for delivery.",
-                ) from error
-            email_idempotency_key = (
-                "email-reply:"
-                + hashlib.sha256(
-                    context["original_message_id"].encode("utf-8")
-                ).hexdigest()
-            )
-            email_payload["idempotency_key"] = email_idempotency_key
-            delivery_status = "queued"
-        elif message.channel in {"web", "webchat"}:
-            delivery_status = "queued"
-        else:
-            raise HTTPException(
-                status_code=409,
-                detail="This reply uses an unsupported delivery channel.",
-            )
+                    status_code=409,
+                    detail="This reply uses an unsupported delivery channel.",
+                )
 
     values: dict[str, Any] = {"delivery_status": delivery_status}
-    if action == "edited":
+    if action == "edited" and not sent_feedback_only:
         values["content"] = final_text
     try:
         result = db.execute(
             update(Message)
             .where(
                 Message.id == message.id,
-                Message.delivery_status == "pending",
+                Message.delivery_status
+                == ("sent" if sent_feedback_only else "pending"),
             )
             .values(**values)
         )
@@ -194,12 +204,13 @@ def _review_message(
             )
 
         message.delivery_status = delivery_status
-        if action == "edited":
+        if action == "edited" and not sent_feedback_only:
             message.content = final_text or ""
-        message.conversation.status = (
-            "escalated" if action == "rejected" else "open"
-        )
-        message.conversation.last_message_at = utc_now()
+        if not sent_feedback_only:
+            message.conversation.status = (
+                "escalated" if action == "rejected" else "open"
+            )
+            message.conversation.last_message_at = utc_now()
 
         if email_payload is not None and email_idempotency_key is not None:
             enqueue_outbox(
@@ -209,7 +220,7 @@ def _review_message(
                 payload=email_payload,
                 idempotency_key=email_idempotency_key,
             )
-        if message.channel == "email":
+        if message.channel == "email" and not sent_feedback_only:
             message.delivery_context_json = None
 
         source_message_id = _source_message_id(message)

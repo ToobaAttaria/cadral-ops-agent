@@ -236,6 +236,7 @@ function TracePanel({
 }
 
 function ReviewControls({ message }: { message: ConversationMessage }) {
+  const isSentReply = message.status === "sent";
   const [mode, setMode] = useState<"edit" | "reject" | null>(null);
   const [editText, setEditText] = useState(message.content);
   const [reason, setReason] = useState("");
@@ -272,17 +273,21 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
     const deliveryStatus =
       message.status === "pending" ? completed.delivery_status : message.status;
     const outcome =
-      completed.action === "rejected"
-        ? "Reply rejected; nothing was sent."
-        : deliveryStatus === "sent"
-          ? message.channel === "email"
-            ? "Email delivery confirmed."
-            : "Customer receipt confirmed."
-          : deliveryStatus === "queued"
+      isSentReply
+        ? completed.action === "edited"
+          ? "Correction saved as feedback; the original sent reply was not changed."
+          : "Rejection saved as feedback; no additional reply was sent."
+        : completed.action === "rejected"
+          ? "Reply rejected; nothing was sent."
+          : deliveryStatus === "sent"
             ? message.channel === "email"
-              ? "Email reply queued."
-              : "Web reply queued; awaiting customer receipt."
-            : "Reply delivery status is pending.";
+              ? "Email delivery confirmed."
+              : "Customer receipt confirmed."
+            : deliveryStatus === "queued"
+              ? message.channel === "email"
+                ? "Email reply queued."
+                : "Web reply queued; awaiting customer receipt."
+              : "Reply delivery status is pending.";
     return (
       <div className="mt-3 text-xs text-emerald-700">
         <p className="font-semibold" role="status">
@@ -309,11 +314,22 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
       </div>
     );
   }
-  if (message.status !== "pending") return null;
+  if (message.review_action) {
+    return (
+      <p className="mt-3 text-xs text-secondary" role="status">
+        Previously reviewed: {message.review_action}.
+      </p>
+    );
+  }
+  if (message.status !== "pending" && !isSentReply) return null;
 
   return (
     <div className="mt-3 border-t border-primary/20 pt-3">
-      <p className="text-xs font-semibold text-amber-800">Pending approval</p>
+      <p className="text-xs font-semibold text-amber-800">
+        {isSentReply
+          ? "Already sent. Editing or rejecting records feedback only; it will not change the customer-visible reply or send another message."
+          : "Pending approval"}
+      </p>
       {error ? (
         <p className="mt-2 text-xs text-danger" role="alert">
           {error}
@@ -336,7 +352,11 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
           <input
             id={`edit-reason-${message.id}`}
             className="min-h-10 w-full rounded-lg border border-line bg-white px-2 text-sm text-ink"
-            placeholder="Optional edit reason"
+            placeholder={
+              isSentReply
+                ? "Why is this correction needed? (required)"
+                : "Optional edit reason"
+            }
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           />
@@ -344,10 +364,18 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
             <button
               type="button"
               className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white disabled:opacity-60"
-              disabled={isSaving || !editText.trim()}
+              disabled={
+                isSaving ||
+                !editText.trim() ||
+                (isSentReply && !reason.trim())
+              }
               onClick={() => void runAction("edit")}
             >
-              {isSaving ? "Saving…" : "Save edit"}
+              {isSaving
+                ? "Saving…"
+                : isSentReply
+                  ? "Save feedback"
+                  : "Save edit"}
             </button>
             <button
               type="button"
@@ -395,14 +423,16 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
-            disabled={isSaving}
-            onClick={() => void runAction("approve")}
-          >
-            {isSaving ? "Saving…" : "Approve"}
-          </button>
+          {!isSentReply ? (
+            <button
+              type="button"
+              className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
+              disabled={isSaving}
+              onClick={() => void runAction("approve")}
+            >
+              {isSaving ? "Saving…" : "Approve"}
+            </button>
+          ) : null}
           <button
             type="button"
             className="min-h-9 rounded-lg border border-primary px-3 text-xs font-semibold text-primary"

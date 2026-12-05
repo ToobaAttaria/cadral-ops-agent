@@ -88,7 +88,7 @@ checks; they do not imply that untested external services have been verified.
 | Base-versus-fine-tuned accuracy and latency comparison | PASS | [results.md](../finetune/results.md), [colab.json](../finetune/results/colab.json), and [api.json](../finetune/results/api.json) record 140-sample results: base 72.1% / 148.7 ms, fine-tuned 98.6% / 196.2 ms, API 87.9% / 1511.7 ms. These stored results were not reproduced during this audit. |
 | Fine-tuning/API cost comparison | PARTIAL | [WRITEUP.md](./WRITEUP.md) labels zero cost as a free-compute assumption and states that paid-equivalent training/serving costs are unavailable; no paid cost is invented. |
 | Edited/rejected replies are stored as feedback | PASS | Review endpoints in [reviews.py](../backend/api/reviews.py) persist the original reply, edit/rejection, reviewer, and reason. Phase 7 review tests passed. |
-| Feedback influences future answers | PARTIAL | Unit tests cover route-matched, de-identified feedback examples. A subsequent read-only aggregate found **3 edited and 1 rejected**; all four are linked to `escalation` traces with `human_review` status. Retrieval intentionally supports only Support/Orders, so the **0-example pool is expected** for these records, not evidence that the learning job failed. All four are not training eligible. |
+| Feedback influences future answers | PARTIAL | Unit tests cover route-matched, de-identified feedback examples and now verify that Edit/Reject on an already-sent reply records feedback without changing or re-sending the customer-visible reply. A read-only aggregate found **3 edited and 1 rejected**; all four are linked to `escalation` traces with `human_review` status. Retrieval intentionally supports only Support/Orders, so the **0-example pool is expected** for those records. Live influence from the newly enabled sent-reply review path remains unverified. |
 | Web chat and email channels | PARTIAL | The authorized Gmail test was received, replied to, and displayed in the dashboard. The same-account reply was subsequently re-ingested, producing extra conversations; this must be fixed before treating live email as reliable. |
 | Automated/bulk email filtering and focused tests | PARTIAL | Mock tests cover no-reply senders, `Precedence: bulk`, and `List-Unsubscribe`; the live test exposed a separate missing self-sender guard when an automated reply returned to the configured mailbox. |
 | Daily management report generation and email scheduling | PARTIAL | [daily.py](../backend/reports/daily.py) aggregates volume, router intents, refunds, feedback accuracy, latency, and token cost; the manual 2026-12-04 report email returned `sent`. Router intents remain a coarse proxy for top issues; scheduled delivery was not observed. |
@@ -98,7 +98,7 @@ checks; they do not imply that untested external services have been verified.
 | Live conversation updates / model-token streaming | PARTIAL | The new email conversation and sent reply appeared in the dashboard, and the selected-conversation SSE status showed connected. Provider-generated tokens are not streamed; dashboard updates follow pipeline completion. |
 | Slow-reply diagnosis and reduction | PARTIAL | Baseline DB traces: 21 replies, 20.40 s average / 84.265 s p95. Current Analytics: 19.71 s / 84.27 s, not a controlled comparison. Recent email trace rows show router 0.751–1.367 s and support 18.423–20.474 s; support dominates, but retrieval/rerank, generation, retries, and fallback are not separately timed in persisted traces. |
 | Agent trace and tool-call visibility | PASS | Protected trace endpoints in [conversations.py](../backend/api/conversations.py) return router/specialist records, safe tool summaries, citations, tokens, latency, and cost fields. |
-| Approve, edit, and reject workflow | PASS | [reviews.py](../backend/api/reviews.py) implements the three state transitions and preserves review metadata. The Conversations UI is in [page.tsx](../frontend/app/dashboard/conversations/page.tsx). |
+| Approve, edit, and reject workflow | PASS | [reviews.py](../backend/api/reviews.py) implements pending-reply delivery reviews and feedback-only Edit/Reject for sent replies; [test_phase7_review.py](../backend/tests/test_phase7_review.py) verifies the sent reply is unchanged, feedback links to its trace, and no delivery is queued. The Conversations UI is in [page.tsx](../frontend/app/dashboard/conversations/page.tsx). |
 | Analytics: auto-resolution, response time, cost/conversation, accuracy trends, top issues | PARTIAL | Admin-only endpoints in [analytics.py](../backend/api/analytics.py) and charts in [analytics/page.tsx](../frontend/app/dashboard/analytics/page.tsx) expose the metrics and 7/30-day presets. The displayed top router-category counts are an issue proxy, not topic extraction. Auto-resolution is an operational proxy, not customer-confirmed resolution; unconfigured prices display as unavailable. |
 | 50+ cases with expected outcomes and one-command runner | PASS | [cases.jsonl](../evals/cases.jsonl) and [run_evals.py](../evals/run_evals.py) implement a 60-case offline/live runner. The runner tests passed, and the latest full live run exercised all 60 cases and produced the reports linked below. |
 | Current live evaluation meets its configured threshold | PASS | The latest [live report](../evals/results/latest.md), run `02a8f2da-53eb-470c-ab55-c0e7133f4e52`, scores **88.3%** against the unchanged **80%** threshold across 60 synthetic cases. Citation rate is 68.8%; seven cases fail. See the latest-run section below. |
@@ -197,9 +197,9 @@ were backed up before `latest.*` was overwritten:
 - The manual report for 2026-12-04 was delivered; its matching Inbox copy was
   marked read before restarting the email poller. The one authorized Slack
   test alert was delivered on attempt 1.
-- Analytics reported 3 edited reviews, no rejected reviews, zero examples in
-  the retrieval pool, zero training-eligible reviews, and no learning run.
-  Therefore live reject-to-future-answer behavior remains unverified.
+- An earlier Analytics snapshot reported 3 edited reviews, no rejected
+  reviews, zero examples in the retrieval pool, zero training-eligible reviews,
+  and no learning run.
 - Invalid-LLM-credential testing was skipped because a failed email pipeline
   can create a Slack/outbox alert and alter the shared test mailbox state.
 - A subsequent read-only aggregate of the current review records found three
@@ -261,10 +261,13 @@ The implementation has substantial backend, dashboard, automation, and
 evaluation coverage. The latest live score is 88.3%, above the 80% threshold,
 but citations were present in only 68.8% of cases and seven cases failed.
 Compose services are running, a test email and report were delivered, and one
-Slack test alert was delivered. The email test exposed self-reprocessing and
-the live feedback pool is empty despite three edited reviews. Fine-tuned
-routing remains intentionally unintegrated; public hosting, mobile rendering,
-and a controlled latency improvement remain unverified.
+Slack test alert was delivered. The email test exposed self-reprocessing. The
+read-only feedback aggregate's empty pool is explained by all four observed
+reviews belonging to Escalation traces; source and tests now support
+feedback-only Edit/Reject on sent replies, but the updated dashboard has not
+been verified in the running app. Fine-tuned routing remains intentionally
+unintegrated; public hosting, mobile rendering, and a controlled latency
+improvement remain unverified.
 
 ## Manual actions before further phases
 
@@ -283,8 +286,7 @@ and a controlled latency improvement remain unverified.
 5. Fix and test the email poller's self-sender loop before using the same Gmail
    account for both inbound and outbound traffic. The authorized test thread
    was marked read, not deleted.
-6. Do not treat the empty live feedback retrieval pool as proof of learning:
-   investigate why three edited reviews are not eligible and verify a rejection
-   with a safe pending-review fixture.
+6. Rebuild/restart only when requested, then verify sent-reply feedback in the
+   dashboard and confirm that a Support/Orders review enters future retrieval.
 7. Supply deployment URLs, verify a public tunnel and mobile viewport, and
    complete the remaining submission tasks.
