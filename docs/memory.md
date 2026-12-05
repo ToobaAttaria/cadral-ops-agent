@@ -164,8 +164,8 @@ Last updated: 2026-12-05
 
 ## In Progress
 
-- **Current phase:** Authorized runtime checks and documentation are complete. Runtime evidence was committed locally as `1b36da0`; the current branch remains `main`; do not push.
-- **Current files:** Runtime evidence and limitations are committed in `docs/STATUS.md`, `docs/WRITEUP.md`, and this log. `backend/Dockerfile` preloads embedding/reranker caches. The current eval result is in `evals/results/latest.*`. Existing eval backups and generated `frontend/AGENTS.md` are preserved and excluded from the commit.
+- **Current phase:** Authorized runtime checks and documentation are complete. Runtime evidence was committed locally as `1b36da0`; deployment instructions have been aligned with the cached-model image and single-tunnel workflow. The current branch remains `main`; do not push.
+- **Current files:** Runtime evidence and limitations are committed in `docs/STATUS.md`, `docs/WRITEUP.md`, and this log. `backend/Dockerfile` preloads embedding/reranker caches. The current eval result is in `evals/results/latest.*`. `docs/deploy.md` documents the current model-cache build, ngrok command, and safe operator-password rotation. Existing eval backups and generated `frontend/AGENTS.md` are preserved and excluded from the commit.
 - `npm test` passed (2 tests); `npm run lint` passed; `npm run build` passed. The targeted backend suite passed (65 tests and 22 subtests); one Starlette/AnyIO deprecation warning remains.
 - The authorized local Docker Compose rebuild/restart completed; all five services are running and the backend healthcheck is healthy. The other four services have no healthchecks. The public deployment was not tested.
 - The private adapter remains untouched and unsupported by `ROUTER_MODE=finetuned`; provider prices remain unconfigured and are reported unavailable.
@@ -307,3 +307,7 @@ latency improvement.
 - The authorized local commit was created as `1b36da0`
   (`docs: record authorized runtime verification`), with the required
   co-author trailer. No push was made.
+- Deployment instructions were then corrected for the cached embedding and
+  reranker models, one ngrok tunnel on port 3000, and operator password
+  rotation through the startup seeder. These follow-up doc updates are being
+  committed separately; no deployment or tunnel was started.

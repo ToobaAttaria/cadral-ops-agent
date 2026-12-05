@@ -25,8 +25,9 @@ Compose starts the backend API, standalone Next.js frontend, outbox worker,
 daily report scheduler, and email poller. The API health check must pass before
 the frontend and workers start. Initial image builds need internet access to
 install CPU-only Python dependencies and build the RAG index from the included
-`data/` sources. Embedding and reranker weights are downloaded on the first
-support request rather than copied into the runtime image.
+`data/` sources. The backend image build also downloads and caches the
+embedding and reranker weights so the first support request does not need to
+download them.
 
 Browser calls stay on the frontend origin. Next.js rewrites `/api/...` and
 `/health` to the backend service using `BACKEND_INTERNAL_URL`, which defaults
@@ -40,13 +41,28 @@ disabled.
 
 1. Start the Compose services and confirm the frontend works at
    `http://localhost:3000`.
-2. Set `AUTH_COOKIE_SECURE` for HTTPS and use an ngrok tunnel only to port
-   `3000`. Do not expose the backend port through a second tunnel.
+2. Set `AUTH_COOKIE_SECURE=true` in the local `.env` for the HTTPS tunnel, then
+   recreate the backend so the setting takes effect:
+
+   ```powershell
+   docker compose up -d --force-recreate backend
+   ngrok http --domain=your-reserved-domain.ngrok-free.app 3000
+   ```
+
+   Replace the example domain with the one reserved in the ngrok account. Use
+   only this tunnel to port `3000`; do not expose the backend port separately.
 3. Share the frontend's HTTPS URL. Login, chat streaming, and queued-reply
    polling use that same origin; the backend remains reachable only to the
    Next.js container over the Compose network.
 4. Keep the computer, containers, and tunnel running for the demo. This is a
    temporary link, not a hosted deployment.
+5. To rotate weak demo operator passwords, replace `ADMIN_PASSWORD` and
+   `AGENT_PASSWORD` in the ignored local `.env` with new unique values, then
+   run `docker compose up -d --force-recreate backend`. Backend startup
+   updates the stored password hashes for the configured operator emails; it
+   does not require deleting the database volume. Keep the credentials out of
+   shell history, screenshots, and Git. For plain-HTTP local development,
+   restore `AUTH_COOKIE_SECURE=false` and recreate the backend.
 
 Stop the containers while preserving the database volume:
 
