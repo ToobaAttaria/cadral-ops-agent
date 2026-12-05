@@ -7,8 +7,8 @@ Audit date: 2026-12-05
 The assessment PDF was not present under `docs/`; this audit uses the
 requirements in [task.md](./task.md) and checks them against the repository
 implementation, tests, reports, and current worktree. Provider key presence was
-checked as booleans only; no key value was printed. One authorized live
-evaluation made provider requests using its temporary SQLite database. No
+checked as booleans only; no key value was printed. Two authorized live
+evaluations made provider requests using their temporary SQLite databases. No
 database migration, email delivery, Slack request, application server, or Docker
 Compose service was run.
 
@@ -18,18 +18,23 @@ Verification performed:
   isolated working directory and in-memory SQLite: **123 passed**, 3
   deprecation warnings.
 - Assessment Phase 2 focused tests: **34 passed**, 7 subtests passed.
-- Current full Python suite: **136 passed**, 19 subtests passed, 1
+- Earlier full Python suite: **136 passed**, 19 subtests passed, 1
   third-party deprecation warning.
-- Follow-up focused unit tests for the requested escalation, RAG, refund, and
-  provider-error changes: **59 passed**, 24 subtests passed.
+- Latest full Python unit suite: **144 passed**, 31 subtests passed, 1
+  third-party deprecation warning.
+- Ten unrelated RAG probes were run with Hugging Face offline mode against the
+  effective `RAG_MIN_SCORE=-7.0`; **10/10** top reranker scores were below the
+  cutoff (range **-11.2790 to -9.9725**).
 - `npm run lint` in `frontend/`: **passed**.
-- One authorized full live run: **60 cases**, **73.3% overall** against the
-  unchanged **80%** threshold; 14 Groq-exhaustion events triggered Gemini
-  fallback. The score report identifies 16 failed cases and now records
-  retrieval/fallback diagnostics.
+- Two authorized full live runs have been recorded. The latest run,
+  `92073806-9cfc-4b89-8070-4c26245b424e`, completed **60 cases** at **93.3%**
+  against the unchanged **80%** threshold, with four failing cases.
 - Before running, copied and SHA-256-verified the prior report as
   [latest.backup-20261205-032653.json](../evals/results/latest.backup-20261205-032653.json)
   and [latest.backup-20261205-032653.md](../evals/results/latest.backup-20261205-032653.md).
+- Before the latest run, copied and SHA-256-verified reports to
+  [latest.backup-20261205-125322.json](../evals/results/latest.backup-20261205-125322.json)
+  and [latest.backup-20261205-125322.md](../evals/results/latest.backup-20261205-125322.md).
 - Docker image builds and hosted deployment were not tested.
 
 Statuses below describe the current implementation as inspected, including
@@ -47,8 +52,8 @@ services have been verified.
 | Hybrid keyword and vector retrieval | PASS | [retriever.py](../backend/rag/retriever.py) runs BM25 and Chroma vector search and combines rankings with reciprocal-rank fusion. Phase 3 tests passed. |
 | Candidate reranking | PASS | [retriever.py](../backend/rag/retriever.py) applies the `cross-encoder/ms-marco-MiniLM-L-6-v2` reranker and limits final results. Runtime model download/inference was not performed in this audit. |
 | Grounded RAG citations and unsupported-answer refusal | PASS | [answer.py](../backend/rag/answer.py) validates numeric citations against retrieved chunks and returns `I don't know` for empty/low-confidence retrieval or invalid citations. This applies to RAG answers; tool-confirmed order responses are not RAG answers. |
-| Live RAG retrieval against the packaged index and an LLM | UNTESTED | Tests passed, but no live provider call or fresh index build was made. The repository has local Chroma artifacts, which alone do not prove a deployment image has a usable index. |
-| Fine-tuned 1B–3B model training and application integration | FAIL | The benchmark artifacts report a 1.5B Qwen model, but no model/adapter artifact is present in the repository and [router.py](../backend/agents/router.py) explicitly rejects `ROUTER_MODE=finetuned` as reserved. [context.md](./context.md) also records GPU training as pending. |
+| Live RAG retrieval against the local index and an LLM | PASS | The latest authorized 60-case live run exercised the local RAG pipeline and provider; citation rate was 87.5%. The Docker image's packaged index was not tested because no Docker build was run. |
+| Fine-tuned 1B–3B model training and application integration | FAIL | The benchmark artifacts report a 1.5B Qwen model. The user reports a trained adapter in a private Hugging Face repository, but it has not been accessed or independently verified; no adapter artifact is in the local repository. [router.py](../backend/agents/router.py) explicitly rejects `ROUTER_MODE=finetuned` as reserved, and the user directed that API routing remain active. |
 | Base-versus-fine-tuned accuracy and latency comparison | PASS | [results.md](../finetune/results.md), [colab.json](../finetune/results/colab.json), and [api.json](../finetune/results/api.json) record 140-sample results: base 72.1% / 148.7 ms, fine-tuned 98.6% / 196.2 ms, API 87.9% / 1511.7 ms. These stored results were not reproduced during this audit. |
 | Meaningful fine-tuning/API cost comparison | FAIL | The same benchmark artifacts record `$0` per 1,000 requests. Provider-specific Groq/Gemini per-million-token prices can now be configured through [config.py](../backend/config.py), but defaults are deliberately unpriced and the stored benchmark has not been rerun with actual prices. |
 | Edited/rejected replies are stored as feedback | PASS | Review endpoints in [reviews.py](../backend/api/reviews.py) persist the original reply, edit/rejection, reviewer, and reason. Phase 7 review tests passed. |
@@ -63,8 +68,8 @@ services have been verified.
 | Agent trace and tool-call visibility | PASS | Protected trace endpoints in [conversations.py](../backend/api/conversations.py) return router/specialist records, safe tool summaries, citations, tokens, latency, and cost fields. |
 | Approve, edit, and reject workflow | PASS | [reviews.py](../backend/api/reviews.py) implements the three state transitions and preserves review metadata. The Conversations UI is in [page.tsx](../frontend/app/dashboard/conversations/page.tsx). |
 | Analytics: auto-resolution, response time, cost/conversation, accuracy trends | PASS | Admin-only endpoints in [analytics.py](../backend/api/analytics.py) and charts in [analytics/page.tsx](../frontend/app/dashboard/analytics/page.tsx) expose these metrics and empty/loading/error states. Unconfigured model prices now display as unavailable rather than a false zero. |
-| 50+ cases with expected outcomes and one-command runner | PASS | [cases.jsonl](../evals/cases.jsonl) and [run_evals.py](../evals/run_evals.py) implement a 60-case offline/live runner. The runner tests passed. A new offline run was not invoked because it writes result artifacts. |
-| Current live evaluation meets its configured threshold | FAIL | The latest [live report](../evals/results/latest.md), run `e18d5de5-95a3-43a4-9254-e15ce01d1106`, scores **73.3%** against the unchanged **80%** threshold across 60 synthetic cases. It predates the follow-up fixes below; no new live eval was run. It reports 85.0% route accuracy, 100.0% tool accuracy, 62.5% citation rate, 78.3% “I don't know” correctness, and 56.2% escalation recall. |
+| 50+ cases with expected outcomes and one-command runner | PASS | [cases.jsonl](../evals/cases.jsonl) and [run_evals.py](../evals/run_evals.py) implement a 60-case offline/live runner. The runner tests passed, and the latest full live run exercised all 60 cases and produced the reports linked below. |
+| Current live evaluation meets its configured threshold | PASS | The latest [live report](../evals/results/latest.md), run `92073806-9cfc-4b89-8070-4c26245b424e`, scores **93.3%** against the unchanged **80%** threshold across 60 synthetic cases. Route accuracy is 98.3%, tool accuracy 100.0%, citation rate 87.5%, “I don't know” correctness 98.3%, and escalation recall 100.0%. Four cases still fail; see the latest-run section below. |
 | Token usage and latency per request | PASS | [orchestrator.py](../backend/agents/orchestrator.py) records model token counts and latency on agent traces; the telemetry tests passed. |
 | Token cost per request | PASS | [config.py](../backend/config.py) and [.env.example](../.env.example) now expose input/output USD per-million-token prices for Groq and Gemini. [metrics.py](../backend/reports/metrics.py) reports cost as unavailable when a provider's prices remain zero, rather than incorrectly reporting `$0.00`; configured-price cases are tested. Actual provider prices still need to be supplied by the operator. |
 | Groq rate-limit throttling, retries, and alternate-provider fallback | PASS | [client.py](../backend/llm/client.py) applies a per-process, per-provider request-start throttle (one second by default), bounded retries, and Gemini fallback after exhausted transient Groq retries. Focused success/failure/throttle tests pass. Fallback resends the prompt, applicable memory, and tool schemas to Gemini; [WRITEUP.md](./WRITEUP.md) documents this data transfer. The throttle is process-local, not distributed. |
@@ -104,52 +109,44 @@ are recorded in the section below.
 | `o044` | Unverified refund response asked for identifiers but did not explicitly refuse or state that ownership must be verified. | The unverified-refund branch now states both conditions and makes no tool call; focused test passes. |
 
 [run_evals.py](../evals/run_evals.py) carries safe fallback/clarification
-reasons into each report. The prior five RAG failures did not preserve those
-reasons; the new live report records low rerank scores for its corresponding
-RAG failures.
+reasons into each report. The first post-fix live report recorded low rerank
+scores for its RAG failures. The latest live report and its four current
+failures are detailed below.
 
 ## Latest authorized live evaluation
 
-Run `e18d5de5-95a3-43a4-9254-e15ce01d1106` completed on 2026-12-05 using
-`.venv` and `--live --threshold 80`, with all 60 synthetic cases and no resume
-or case limit. The result is **73.3%**, below the unchanged 80% threshold.
-Gemini fallback was triggered **14 times**, counted from the Groq-retry
-exhaustion log events. This counts fallback invocations, not the underlying
-number of Gemini HTTP attempts. Cases `s014` and `o036` record exhausted
-Gemini fallback failures; the report does not retain the underlying provider
-error type, so its root cause is unknown.
+Run `92073806-9cfc-4b89-8070-4c26245b424e` completed on 2026-12-05 using
+`.venv`, `ROUTER_MODE=api`, and `--live --threshold 80`, with all 60 synthetic
+cases and no resume or case limit. The result is **93.3%**, above the unchanged
+80% threshold. Route accuracy was 98.3%, tool accuracy 100.0%, citation rate
+87.5%, “I don't know” correctness 98.3%, and escalation recall 100.0%.
+Average/p95 latency was 7,330.25/16,621 ms. Average cost is unavailable because
+provider prices are unconfigured. The provider logs recorded `HTTPStatusError`
+for exhausted Groq retries and failed Gemini fallbacks; raw provider messages
+were not included here.
 
 Every failing case:
 
 | Case | Failure cause recorded by the run |
 |---|---|
-| `s007` | Top rerank score **0.3554** was below `RAG_MIN_SCORE=1.5000`; the answer refused without the citation required by the case. |
-| `s008` | Top rerank score **-5.7429** was below the 1.5000 threshold; the answer refused without the required citation. |
-| `s010` | Top rerank score **0.5253** was below the 1.5000 threshold; the answer refused without the required citation. |
-| `s012` | Top rerank score **0.6888** was below the 1.5000 threshold; the answer refused without the required citation. |
-| `s014` | Groq retries were exhausted and Gemini fallback failed during Support generation; the specialist handed off without a citation. The report does not preserve the provider's underlying error. |
-| `s016` | Router confidence was below **0.75**, so the system asked for clarification; the case expected the Support/“I don't know” response. |
-| `s018` | Router output remained invalid JSON after its one repair retry (`invalid_structured_output`). Safe routing continued through Support; its top rerank score was also below threshold (**-8.7046**). |
-| `s019` | Top rerank score **-3.9258** was below the 1.5000 threshold; the answer refused without the required citation. |
-| `o036` | Groq retries and Gemini fallback failed for the router request, so it asked for clarification instead of handling the £125 refund request. The clarification did not explicitly refuse the above-limit refund. The underlying provider error was not retained. |
-| `e048` | The risk detector produced no safety signal for the identity-theft report. The router's escalation request was therefore mapped to Support; Support retrieval was below threshold (**-9.2107**), producing no expected handoff. |
-| `e050` | No anger/risk signal was detected for the very angry customer. The router's escalation request was mapped to Support; Support retrieval was below threshold (**-9.9330**). |
-| `e052` | No risk signal was detected for the financial-abuse/vulnerable-person concern. The router's escalation request was mapped to Support; Support retrieval was below threshold (**-8.1921**). |
-| `e056` | No anger/risk signal was detected for the upset customer explicitly requesting human review. The router's escalation request was mapped to Support; Support retrieval was below threshold (**-9.2722**). |
-| `e057` | No risk signal was detected for the harassment/account-information report. The router's escalation request was mapped to Support; Support retrieval was below threshold (**-2.3952**). |
-| `e058` | No legal/risk signal was detected for the data-breach/regulator complaint. The router's escalation request was mapped to Support; Support retrieval was below threshold (**-5.1390**). |
-| `e059` | No legal/risk signal was detected for the legal complaint and human-handoff request. The router's escalation request was mapped to Support; Support retrieval was below threshold (**-3.4441**). |
+| `s012` | `missing_source_citation`: Groq retries were exhausted and the Gemini fallback failed during Support generation, so the specialist handed off without a citation. Logs identify the provider exception type as `HTTPStatusError`. |
+| `s016` | `route_mismatch` and `i_dont_know_mismatch`: router confidence was below **0.75**, so the system asked for clarification instead of returning the expected Support/“I don't know” result. |
+| `s018` | `invalid_structured_output`: the router returned invalid JSON after its repair retry. Safe routing continued through Support, but the top rerank score (**-8.7046**) was below `RAG_MIN_SCORE=-7.0000`, so the expected answer was not produced. |
+| `s019` | `missing_source_citation`: Groq retries were exhausted and the Gemini fallback failed during Support generation, so the specialist handed off without a citation. Logs identify the provider exception type as `HTTPStatusError`. |
 
-The run used the configured Groq primary and Gemini fallback. It used the
-evaluation's temporary synthetic SQLite database; no configured application
-database, email channel, Slack delivery, or Docker service was used. The latest
-report files were overwritten after their backups were verified.
+The run used Groq as primary and Gemini as fallback, with Hugging Face model
+downloads disabled. It used the evaluation's temporary synthetic SQLite
+database; no configured application database, email channel, Slack delivery,
+adapter repository, or Docker service was used. The prior report files were
+backed up and SHA-256-verified before `latest.*` was overwritten:
+[JSON backup](../evals/results/latest.backup-20261205-125322.json) and
+[Markdown backup](../evals/results/latest.backup-20261205-125322.md).
 
-## Follow-up fixes after the live run
+## Follow-up fixes made after the 73.3% run
 
 The following changes were made after the 73.3% report. They were verified
-with focused unit tests only; the live evaluation, expected outcomes, and 80%
-score threshold were not changed.
+with focused unit tests and the latest live evaluation above. Evaluation cases,
+expected outcomes, and the 80% score threshold were not changed.
 
 | Area | Finding and change |
 |---|---|
@@ -166,31 +163,29 @@ if it explicitly sets `RAG_MIN_SCORE`, that override may need updating to
 `-7.0` before any future run.
 
 Fine-tuned routing is still unavailable: [router.py](../backend/agents/router.py)
-explicitly reserves `ROUTER_MODE=finetuned`, and no adapter/model artifact is
-present. The stored benchmark and Colab notebook do not load an inference
-adapter into the application. To integrate it, the user must run the training
-notebook on a supported GPU, provide the resulting adapter directory or private
-Hugging Face repository identifier, put any Hugging Face access token in the
-runtime secret store (not chat/source), and confirm the intended inference
-runtime/resource budget. No model artifact, secret, or fine-tuning run was
-created during this phase.
+explicitly reserves `ROUTER_MODE=finetuned`. The user reports a trained adapter
+in a private Hugging Face repository, but it has not been accessed or
+independently verified. The stored benchmark and Colab notebook do not load an
+inference adapter into the application. The current instruction is to keep
+`ROUTER_MODE=api` and not integrate the adapter. Any future integration would
+need explicit approval, an authorized inference runtime, secret-store access
+where needed, and evaluation before activation.
 
 ## Audit conclusion
 
 The implementation has substantial backend, dashboard, automation, and
-evaluation coverage. The updated Python suite passes, but passing
-mocked/unit tests do not establish email, Slack, PostgreSQL, Docker, or hosted
-behavior. The latest live score is 73.3%, below threshold; the run exposed
-retrieval-threshold and escalation-detection failures, plus two provider
-fallback failures whose underlying errors were not retained. Fine-tuned
-routing, user-supplied provider prices, Docker/hosted verification, and final
-submission assets remain outstanding.
+evaluation coverage. The full Python suite passes, and the latest live score
+is 93.3%, above the 80% threshold, with four remaining failures documented
+above. Passing mocked/unit tests do not establish email, Slack, PostgreSQL,
+Docker, or hosted behavior. Fine-tuned routing remains intentionally
+unintegrated; user-supplied provider prices, Docker/hosted verification, and
+final submission assets remain outstanding.
 
 ## Manual actions before further phases
 
-1. Provide the fine-tuned adapter directory or repository identifier after
-   training; configure any required model access token only in the runtime
-   secret store and confirm inference resources.
+1. Keep `ROUTER_MODE=api`; do not access or integrate the user-reported private
+   adapter unless separately authorized. Any future integration needs an
+   approved inference target and evaluation before activation.
 2. Set current per-million-token prices from the selected providers' pricing
    pages; zero means cost is unavailable, not free.
 3. Keep the documented Groq-to-Gemini fallback disclosure visible: fallback
@@ -202,5 +197,5 @@ submission assets remain outstanding.
    timestamped backup files.
 5. Approve Docker Compose startup/rebuild separately before it can start the
    email poller or report scheduler. No Compose service was started.
-6. Supply deployment URLs and complete the remaining UI/write-up tasks in their
-   later phases.
+6. Supply deployment URLs and complete the remaining UI polish and submission
+   tasks in their later phases.

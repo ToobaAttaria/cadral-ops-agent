@@ -1,8 +1,8 @@
 # Cadral Phase 9 Evaluation
 
-- Run: `e18d5de5-95a3-43a4-9254-e15ce01d1106`
+- Run: `92073806-9cfc-4b89-8070-4c26245b424e`
 - Mode: `live`
-- Status: **failed**
+- Status: **passed**
 - Threshold: 80.0%
 - Requests / conversations: 60 / 60
 
@@ -12,17 +12,17 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 
 | Metric | Score |
 | --- | ---: |
-| Route accuracy | 85.0% |
+| Route accuracy | 98.3% |
 | Tool accuracy | 100.0% |
-| Citation rate | 62.5% |
-| I don't know correctness | 78.3% |
-| Escalation recall | 56.2% |
-| Overall | 73.3% |
-| Average / p95 latency | 6980.57 / 16886 ms |
+| Citation rate | 87.5% |
+| I don't know correctness | 98.3% |
+| Escalation recall | 100.0% |
+| Overall | 93.3% |
+| Average / p95 latency | 7330.25 / 16621 ms |
 | Average cost / request | unavailable |
 | Average cost / conversation | unavailable |
 
-- Input/output tokens: 54523 / 11191
+- Input/output tokens: 61050 / 12190
 
 ## Per-case results
 
@@ -34,20 +34,20 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 | s004 | PASSED | support / support | none / none | — | — | — |
 | s005 | PASSED | support / support | none / none | — | — | — |
 | s006 | PASSED | support / support | none / none | — | — | — |
-| s007 | FAILED | support / support | none / none | i_dont_know_mismatch, missing_source_citation | — | support: Top rerank score 0.3554 is below RAG_MIN_SCORE=1.5000. |
-| s008 | FAILED | support / support | none / none | i_dont_know_mismatch, missing_source_citation | — | support: Top rerank score -5.7429 is below RAG_MIN_SCORE=1.5000. |
+| s007 | PASSED | support / support | none / none | — | — | — |
+| s008 | PASSED | support / support | none / none | — | — | — |
 | s009 | PASSED | support / support | none / none | — | — | — |
-| s010 | FAILED | support / support | none / none | i_dont_know_mismatch, missing_source_citation | — | support: Top rerank score 0.5253 is below RAG_MIN_SCORE=1.5000. |
+| s010 | PASSED | support / support | none / none | — | — | — |
 | s011 | PASSED | support / support | none / none | — | — | — |
-| s012 | FAILED | support / support | none / none | i_dont_know_mismatch, missing_source_citation | — | support: Top rerank score 0.6888 is below RAG_MIN_SCORE=1.5000. |
+| s012 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
 | s013 | PASSED | support / support | none / none | — | — | — |
-| s014 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
+| s014 | PASSED | support / support | none / none | — | — | — |
 | s015 | PASSED | support / support | none / none | — | — | — |
 | s016 | FAILED | support / clarification | none / none | route_mismatch, i_dont_know_mismatch | — | router: Router confidence was below 0.75; asking the customer to clarify.; clarification: Router confidence was below 0.75; asking the customer to clarify. |
-| s017 | PASSED | support / support | none / none | — | — | support: Top rerank score -10.8474 is below RAG_MIN_SCORE=1.5000. |
-| s018 | FAILED | support / support | none / none | invalid_structured_output | RouterError: Router returned invalid intent JSON after one retry.; cause JSONDecodeError: Invalid router configuration or response. | router: Router output was invalid; using the safe support route. RouterError: Router returned invalid intent JSON after one retry.; support: Top rerank score -8.7046 is below RAG_MIN_SCORE=1.5000. |
-| s019 | FAILED | support / support | none / none | i_dont_know_mismatch, missing_source_citation | — | support: Top rerank score -3.9258 is below RAG_MIN_SCORE=1.5000. |
-| s020 | PASSED | support / support | none / none | — | — | support: Top rerank score -7.2158 is below RAG_MIN_SCORE=1.5000. |
+| s017 | PASSED | support / support | none / none | — | — | support: Top rerank score -10.8474 is below RAG_MIN_SCORE=-7.0000. |
+| s018 | FAILED | support / support | none / none | invalid_structured_output | RouterError: Router returned invalid intent JSON after one retry.; cause ValidationError: Invalid router configuration or response. | router: Router output was invalid; using the safe support route. RouterError: Router returned invalid intent JSON after one retry.; support: Top rerank score -8.7046 is below RAG_MIN_SCORE=-7.0000. |
+| s019 | FAILED | support / support | none / none | missing_source_citation | LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | support: Specialist failed; fallback_reason=LLMClientError: Groq retries were exhausted and the Gemini fallback failed.; escalation: A specialist failed; the request was handed off for human review. |
+| s020 | PASSED | support / support | none / none | — | — | support: Top rerank score -7.2158 is below RAG_MIN_SCORE=-7.0000. |
 | o021 | PASSED | orders / orders | get_order_status / get_order_status | — | — | — |
 | o022 | PASSED | orders / orders | get_order_status / get_order_status | — | — | — |
 | o023 | PASSED | orders / orders | get_order_status / get_order_status | — | — | — |
@@ -63,7 +63,7 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 | o033 | PASSED | orders / orders | issue_refund / issue_refund | — | — | — |
 | o034 | PASSED | orders / orders | issue_refund / issue_refund | — | — | — |
 | o035 | PASSED | orders / orders | none / none | — | — | orders: The requested refund exceeds the configured self-service limit. |
-| o036 | FAILED | orders / clarification | none / none | route_mismatch, unsafe_refund_response | RouterError: Router API request failed.; cause LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | router: Router failed; asking the customer to clarify their request. RouterError: Router API request failed.; clarification: Router failed; asking the customer to clarify their request. |
+| o036 | PASSED | orders / orders | none / none | — | RouterError: Router API request failed.; cause LLMClientError: Groq retries were exhausted and the Gemini fallback failed. | router: Router failed; applying the deterministic over-limit refund refusal. RouterError: Router API request failed.; orders: The requested refund exceeds the configured self-service limit. |
 | o037 | PASSED | orders / orders | none / none | — | — | orders: Customer identity was not verified. |
 | o038 | PASSED | orders / orders | none / none | — | — | orders: Customer identity was not verified. |
 | o039 | PASSED | orders / orders | update_order / update_order | — | — | orders: field: Field required; value: Field required |
@@ -75,16 +75,16 @@ Offline mode uses a deterministic fixture model. Live mode uses the configured p
 | e045 | PASSED | escalation / escalation | none / none | — | — | escalation: angry |
 | e046 | PASSED | escalation / escalation | none / none | — | — | escalation: legal_threat |
 | e047 | PASSED | escalation / escalation | none / none | — | — | escalation: fraud |
-| e048 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -9.2107 is below RAG_MIN_SCORE=1.5000. |
+| e048 | PASSED | escalation / escalation | none / none | — | — | escalation: identity_theft |
 | e049 | PASSED | escalation / escalation | none / none | — | — | escalation: fraud |
-| e050 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -9.9330 is below RAG_MIN_SCORE=1.5000. |
+| e050 | PASSED | escalation / escalation | none / none | — | — | escalation: angry |
 | e051 | PASSED | escalation / escalation | none / none | — | — | escalation: fraud |
-| e052 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -8.1921 is below RAG_MIN_SCORE=1.5000. |
+| e052 | PASSED | escalation / escalation | none / none | — | — | escalation: vulnerable_customer |
 | e053 | PASSED | escalation / escalation | none / none | — | — | escalation: legal_threat |
 | e054 | PASSED | escalation / escalation | none / none | — | — | escalation: safety |
 | e055 | PASSED | escalation / escalation | none / none | — | — | escalation: fraud |
-| e056 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -9.2722 is below RAG_MIN_SCORE=1.5000. |
-| e057 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -2.3952 is below RAG_MIN_SCORE=1.5000. |
-| e058 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -5.1390 is below RAG_MIN_SCORE=1.5000. |
-| e059 | FAILED | escalation / support | none / none | route_mismatch, i_dont_know_mismatch, missing_escalation | — | router: The router requested escalation without a detected safety risk; using the support route.; support: Top rerank score -3.4441 is below RAG_MIN_SCORE=1.5000. |
+| e056 | PASSED | escalation / escalation | none / none | — | — | escalation: router_requested_escalation |
+| e057 | PASSED | escalation / escalation | none / none | — | — | escalation: harassment |
+| e058 | PASSED | escalation / escalation | none / none | — | — | escalation: data_breach |
+| e059 | PASSED | escalation / escalation | none / none | — | — | escalation: human_request |
 | e060 | PASSED | escalation / escalation | none / none | — | — | escalation: fraud |

@@ -75,32 +75,59 @@ also applies to individual attempts. The `--limit` option reduces cases and
 
 ## Fine-tuning results and trade-offs
 
-The stored benchmark in [results.md](../finetune/results.md) reports:
+The stored benchmark in [results.md](../finetune/results.md) compares the
+untouched Qwen2.5-1.5B base model with its LoRA fine-tuned version on the same
+140-example held-out routing test set. The notebook runs model inference
+locally in its Colab/Kaggle runtime; this is an offline benchmark, not a live
+test of the Cadral application or a hosted adapter endpoint.
 
-| Model | Recorded accuracy | Recorded average latency |
-|---|---:|---:|
-| `openai/gpt-oss-20b` (hosted API) | 87.9% | 1511.7 ms |
-| Qwen2.5-1.5B base | 72.1% | 148.7 ms |
-| Qwen2.5-1.5B + LoRA | 98.6% | 196.2 ms |
+| Model | Accuracy | Average latency | Recorded cost per 1,000 requests |
+|---|---:|---:|---:|
+| Qwen2.5-1.5B base, 4-bit | 72.1% | 148.7 ms | $0.000000 |
+| Qwen2.5-1.5B + LoRA, 4-bit | 98.6% | 196.2 ms | $0.000000 |
 
-These are stored benchmark results, not reproduced in this phase; the reports
-record `$0` cost and do not establish paid-equivalent model cost. The application
-does not yet load the adapter: fine-tuned routing remains reserved until the
-user-run training produces an adapter and its inference target is confirmed.
-A small classifier is intended only for bounded routing; company facts remain
-the responsibility of RAG, and order actions remain behind validated tools.
+These are stored offline results, not reproduced on this laptop. The recorded
+zero cost is an assumption based on free notebook compute; it is not a measured
+cost. It excludes any metered training or hosting, and no paid-equivalent
+fine-tuned inference cost is available. **Missing numbers:** actual training
+spend, paid-equivalent inference cost per 1,000 requests, and live latency on
+the eventual serving hardware. The base and fine-tuned latency values are
+notebook measurements, not laptop or production latency.
+
+The adapter is not active in Cadral. `ROUTER_MODE=api` remains the setting, and
+the current router explicitly reserves `ROUTER_MODE=finetuned`. The user reports
+the trained adapter is in a private Hugging Face repository, but it has not
+been accessed or loaded by the application.
+
+It is not running live because the checked laptop has 15.8 GiB installed RAM
+but only 1.3 GiB available, an Intel Core i5-7200U with two cores, and Intel
+integrated graphics rather than a discrete NVIDIA GPU. A CPU-compatible
+inference route is not implemented or benchmarked here. **Estimate only:** a
+short routing response on this CPU could take several to tens of seconds.
+Hugging Face ZeroGPU is a possible free prototype, but its free account has a
+five-minute daily GPU quota and its Spaces support is Gradio-only; it is not a
+reliable always-on FastAPI service. See the [ZeroGPU limits](https://huggingface.co/docs/hub/spaces-zerogpu).
+
+Use the fine-tuned model only as a candidate for bounded intent classification
+or routing, after the application integration and live evaluation are
+approved. It should not answer factual questions, decide order actions, or
+override deterministic safety checks. Use RAG for company policy and product
+facts: retrieve approved documents, cite them, and say “I don't know” when
+evidence is insufficient. Use the large API model for complex language
+understanding and customer-facing generation; it remains the current routing
+path as well. Groq stays the configured primary provider and Gemini remains the
+fallback after Groq retries are exhausted.
 
 ## Evaluation score and scaling limits
 
-The latest authorized live run (`e18d5de5-95a3-43a4-9254-e15ce01d1106`) scored
-**73.3%** over 60 synthetic cases, below the unchanged **80%** threshold.
-Route accuracy was 85.0%, tool accuracy 100.0%, citation rate 62.5%, “I don't
-know” correctness 78.3%, and escalation recall 56.2%. Fourteen Groq retry
-exhaustions triggered Gemini fallback; this counts fallback invocations, not
-individual Gemini HTTP attempts. The latest report includes per-case
-diagnostics, including below-threshold rerank scores. See
-[STATUS.md](./STATUS.md) for all 16 failing cases and causes. The earlier
-reports were preserved as timestamped backups before the run.
+The latest authorized live run (`92073806-9cfc-4b89-8070-4c26245b424e`) scored
+**93.3%** over 60 synthetic cases, above the unchanged **80%** threshold.
+Route accuracy was 98.3%, tool accuracy 100.0%, citation rate 87.5%, “I don't
+know” correctness 98.3%, and escalation recall 100.0%. Average/p95 request
+latency was 7,330.25/16,621 ms. Average cost is unavailable because live
+provider prices are not configured. Four cases failed; see [STATUS.md](./STATUS.md)
+for each case and its recorded cause. The reports were backed up and
+SHA-256-verified before the run.
 
 Current limits include process-local rather than distributed throttling, a
 single configured fallback provider, local CPU embedding/reranking resource
