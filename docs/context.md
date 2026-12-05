@@ -104,10 +104,10 @@ Overall: Phase 5 implementation assets are complete. The user reports that GPU t
 - [ ] Phase 10: Docker + Deploy + Submission
   - [x] Phase 10A: backend/frontend Dockerfiles, Compose services, environment examples, and deployment documentation
 
-Current phase: Final assessment documentation. The runtime audit and UI work remain documented; fine-tuned routing remains outside scope.
-Currently working on: Updating README and the technical write-up with the eight assessment areas, user-reported manual checks, current demo URL, and evidence-based limitations. This documentation task does not change code, run Docker or live evaluation, deploy, or push.
+Current phase: Final assessment documentation is complete. The runtime audit and UI work remain documented; fine-tuned routing remains outside scope.
+Currently working on: The README and technical write-up updates were committed locally as `4e2bd79`. No code changes, Docker, live eval, deploy, or push were made for this documentation task.
 Last file touched: `README.md`, `docs/WRITEUP.md`, `docs/context.md`, and `docs/memory.md`. Previous untracked eval backups and generated `frontend/AGENTS.md` remain untouched.
-Next step: Report the local commit and documentation changes. Do not push. The email self-sender loop and empty live feedback retrieval pool remain outstanding implementation limitations.
+Next step: Review the committed assessment table, manually tested scenarios, and live demo link; do not push without authorization. The email self-sender loop and empty live feedback retrieval pool remain outstanding implementation limitations.
 Blockers / bugs: The live eval scored 88.3% with 68.8% citation rate and seven failed cases (provider fallback failures, one router/RAG cutoff failure, and one Orders route affected by provider failure). The email poller re-ingested its own reply when the same mailbox sent and received the test message. Live Analytics showed three edited reviews but zero retrieval-pool examples, zero eligible reviews, and no learning run. Baseline traces measured 20.40 s average / 84.265 s p95; later Analytics showed 19.71 s / 84.27 s on a non-comparable sample, so no latency improvement is claimed. Snapshot updates are not provider-token streaming; top issues remain router-category proxies. Mobile rendering, public hosting, and the private adapter remain unverified. Unrelated eval backups and `frontend/AGENTS.md` remain untouched.
 
 ## 5. Update rule (MANDATORY)

@@ -322,3 +322,5 @@ latency improvement.
   statement that login details are sent privately to reviewers.
 - No code, eval data/cases, Docker, deployment, or live external service was
   changed or run. Documentation diff check is the applicable validation.
+- Committed locally as `4e2bd79` (`docs: add assessment evidence and demo
+  details`) with the required co-author trailer. No push was made.
