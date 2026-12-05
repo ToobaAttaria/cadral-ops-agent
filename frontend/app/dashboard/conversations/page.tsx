@@ -329,7 +329,7 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
     <div className="mt-3 border-t border-primary/20 pt-3">
       <p className="text-xs font-semibold text-amber-800">
         {isSentReply
-          ? "Already sent. Editing or rejecting records feedback only; it will not change the customer-visible reply or send another message."
+          ? "Already sent. Approving, editing or rejecting records feedback only; it will not change the customer-visible reply or send another message."
           : "Pending approval"}
       </p>
       {error ? (
@@ -425,16 +425,14 @@ function ReviewControls({ message }: { message: ConversationMessage }) {
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
-          {!isSentReply ? (
-            <button
-              type="button"
-              className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
-              disabled={isSaving}
-              onClick={() => void runAction("approve")}
-            >
-              {isSaving ? "Saving…" : "Approve"}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
+            disabled={isSaving}
+            onClick={() => void runAction("approve")}
+          >
+            {isSaving ? "Saving…" : "Approve"}
+          </button>
           <button
             type="button"
             className="min-h-9 rounded-lg border border-primary px-3 text-xs font-semibold text-primary"
